@@ -1,0 +1,30 @@
+{
+  "name": "qvitrn-mode1",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Q-VITRN Mode 1 hash-lock token on Midnight Preview: contracts, keyOf checker, desktop custody library, read-only Preview checks, and the desk page.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test src/mode1/custody.test.ts src/mode1/successor.test.ts src/mode1/desk-cli.test.ts && node --test scripts/keyof.test.mjs",
+    "keyof": "node scripts/keyof.mjs",
+    "read-preview": "node scripts/read-preview.mjs",
+    "proof-server:check": "node scripts/midnight-proof-server-check.mjs",
+    "compile:mode1": "compact compile --skip-zk contracts/qvitrn-hybrid-3.compact managed/mode1",
+    "compile:mode2": "compact compile --skip-zk contracts/qvitrn-rev-3.compact managed/mode2",
+    "compile:grade2": "compact compile --skip-zk contracts/qvitrn-grade2.compact managed/grade2",
+    "compile:mode1:keys": "compact compile contracts/qvitrn-hybrid-3.compact managed/mode1",
+    "desk": "node scripts/serve-desk.mjs",
+    "desk-cli": "node scripts/qvitrn-desk.mjs",
+    "build:desk": "node scripts/build-desk.mjs",
+    "check-evidence": "node scripts/check-evidence.mjs",
+    "check-verifier-keys": "node scripts/check-verifier-keys.mjs"
+  },
+  "dependencies": {
+    "@midnightntwrk/ledger-v9": "^1.0.2",
+    "@noble/hashes": "^2.0.1",
+    "@noble/post-quantum": "^0.7.1"
+  }
+}

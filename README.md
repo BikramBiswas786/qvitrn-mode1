@@ -1,0 +1,68 @@
+# Q-VITRN Mode 1 (review repo)
+
+A token and asset contract for **Midnight Preview** where every spend has to pass two checks:
+
+1. **A hash lock.** Each account stores `keyOf = Keccak-256(domain, contract, account, secret)`. To spend, the holder proves they know `secret` (a private input to the proof) and commits to the next one, `nextKey = keyOf(..., nextSecret)`. The commitment rotates on every spend, so a secret opens the account once.
+2. **An Ed25519 signature** over the same 13-field intent (chain, contract, account, asset, token, previous state, recipient, data, op, amount, nonce, next key).
+
+Both are asserted inside the Compact circuit (`contracts/qvitrn-hybrid-3.compact`, `register` at line 83, `spend` at line 101). The hash half is the part meant to survive a quantum attacker who recovers the Ed25519 key. The proof system itself is not post-quantum (see Limits).
+
+This repo is for review. It has the contracts, an independent `keyOf` checker, the desktop custody library with its tests, a read-only check of the live Preview contracts, and a local build of the desk page. **Setup and test steps are in [SETUP.md](./SETUP.md).** Custody rules and known issues are in [SECURITY.md](./SECURITY.md).
+
+The proposal text is MIP pull request [midnightntwrk/midnight-improvement-proposals#462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462) (open, not accepted).
+
+## Deployed on Midnight Preview
+
+| Profile | Contract | Source | Indexer reading on 2026-12-06 (IST) |
+|---|---|---|---|
+| Mode 1 | `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` | `contracts/qvitrn-hybrid-3.compact` | maintenance committee **1** key; accounts `account-a` (17), `account-user` (8), `user` (0); minter `account-a` |
+| Mode 2 (optional) | `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2` | `contracts/qvitrn-rev-3.compact` | maintenance committee **1** key |
+| Grade 2 | `8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a` | `contracts/qvitrn-grade2.compact` | maintenance committee **0** |
+
+Recheck these yourself with `npm run read-preview` (SETUP.md step 5). Mode 1 was deployed with Compact 0.36.1 (`pragma language_version 0.28.0`, run log of job 47347481270); the compiler used for Mode 2 is not recorded in this repo. The files here carry `0.29.0` so they compile with Compact 0.37.0; that pragma line is the only difference from the copies in MIP #462. Grade 2 was deployed with Compact 0.37.0. For Mode 1, the `register` and `spend` verifier keys from compiling `contracts/qvitrn-hybrid-3.compact` with Compact 0.37.0 byte-match the ones stored on `f125cd8d…` (`npm run check-verifier-keys -- mode1`, SETUP.md step 5b). Mode 2 and Grade 2 were not compared.
+
+The desk page from this repo is hosted at <https://qvitrn-mode1-desk.netlify.app/>. It is a corrected build of the earlier page at <https://qvitrn-standard.netlify.app/>; see "Desk page" below. Evidence for the Preview runs, with a read-only re-check, is in [EVIDENCE.md](./EVIDENCE.md).
+
+## Layout
+
+```
+contracts/            Compact source: Mode 1 (qvitrn-hybrid-3), Mode 2 (qvitrn-rev-3), Grade 2
+checker/              check-keyof.py and vectors-hybrid3.json, copied from MIP #462
+scripts/keyof.mjs     the same checks in JavaScript (+ keyof.test.mjs)
+scripts/read-preview.mjs        read-only indexer check of the three contracts
+scripts/midnight-proof-server-check.mjs   refuses a non-loopback proof server, expects 9.0.2 on /version
+scripts/qvitrn-desk.mjs         CLI for the custody library (store next secret + sealed backup)
+scripts/serve-desk.mjs          serves desk/ on 127.0.0.1 (and forwards /proof-server/* to 127.0.0.1:6300)
+scripts/build-desk.mjs          static copy of the desk for hosting (desk-site/)
+scripts/check-evidence.mjs      looks up every run transaction in evidence/runs.json on the indexer
+scripts/check-verifier-keys.mjs compares locally compiled verifier keys to a deployed contract
+evidence/runs.json    transaction identifiers from the Preview run logs
+src/mode1/            custody.ts, backup.ts, successor.ts and their tests
+desk/                 review build of the desk page (index.html, app.js)
+```
+
+## Limits
+
+- **Preview only.** Nothing here is on mainnet. Do not use real funds.
+- **The Compact proof is an elliptic-curve zk-SNARK.** End-to-end, a spend is not post-quantum until Midnight replaces its prover. The Ed25519 half is classical.
+- **No ML-DSA check on chain.** Compact cannot verify ML-DSA-65. `successor.ts` cuts and seals an ML-DSA-65 key off chain for a future exit; the contract does not check it.
+- **Mode 1 and Mode 2 are not locked.** Each still has a one-key maintenance committee on Preview, so that key can still change them. Only Grade 2 shows an empty committee.
+- **Phones cannot prove a Mode 1 spend.** The spend proving key is about 529 MiB (553,678,623 bytes on the 5 Dec 2026 run). Proofs ran on an 8 GB GitHub runner with 10 GB of added swap. A separate hash-only circuit measured 412 MiB peak in the proof server; it is a different profile, not Mode 1, and was not run on a phone.
+- **The desktop sender is not finished.** `src/mode1/custody.ts` stores the next secret and a sealed backup before a proof and refuses on failure, but it is **not wired into any spend path** in this repo. Its keychain code calls `secret-tool` (Linux), `security` (macOS) and PasswordVault (Windows); only the 0600-file fallback and a test hook were run here. No spend has been made from a laptop through the OS keychain.
+- **No spend script here.** The spends on Preview were run by a separate private runner whose scripts carry wallet material, so they are not included. See SETUP.md, "Optional: a spend".
+- **Not audited.**
+
+## Desk page
+
+`desk/index.html` is based on the page deployed at <https://qvitrn-standard.netlify.app/>, with these changes so it only shows what it actually does:
+
+- The live page's **Send** button only fetches `/proof-versions` and then says "Next secret rotated". Nothing is proved or submitted. Here Send stays disabled and says it is not built.
+- The live page keeps a "next secret" in `localStorage` and offers it as an unencrypted download. That secret is never used on chain. Removed here; this page holds no secret.
+- The live **keyOf checker** hashes `f125cd8d…` / `0x…01` / `0x…02` but compares against the published vector for `0x11…` / `account-a` / `0x07…`, so it shows **FAIL**. Here it uses the vector's real inputs, and the refusal lines are computed instead of fixed text.
+- The live **Balance** shows the word "live". Here it says the page does not read balances; `npm run read-preview` does.
+- The live sample text says "A builder wrote this book". Who wrote it is not shown in any source, so it is described as a sample.
+- `@noble/hashes` is served from `node_modules` instead of a CDN.
+
+## License
+
+No license has been chosen yet. The source repositories have none. Until one is added, all rights are reserved by the author.

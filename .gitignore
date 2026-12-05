@@ -1,0 +1,31 @@
+# Build output
+node_modules/
+managed/
+*.log
+
+# Anything that can hold a key, secret, preimage, seed or passphrase. Never commit these.
+.env
+.env.*
+keys.json
+keys-user.json
+keys*.json
+desk-next.key
+desk-passphrase.txt
+desk-backup.json
+secrets-live.json
+secrets*.json
+*.secret
+*.successor
+*.backup.json
+*.receipt.json
+pass.txt
+*passphrase*
+*.key
+*.pem
+prior/
+custody/
+.qvitrn/
+result*.json
+.venv/
+desk-site/
+.netlify/
