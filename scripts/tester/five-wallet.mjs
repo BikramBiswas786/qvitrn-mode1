@@ -14,6 +14,8 @@ import { preflight, loadPassphrase, loadOrCreateFive, saveFive, evidencePath, wr
 import { loadFunderSeed } from "./wallet-file.mjs";
 import { openWallet, balances, sendNight, registerForDust, waitForDust, contractProviders, indexerLookup, log, sleep, idOf } from "./midnight.mjs";
 import { authorityOf, assertAuthorityLocked, keyForStorage, lockAuthority } from "./authority.mjs";
+import { ensureSealedDeployKey, loadSealedDeployKey, sealThenLock } from "./deploy-key.mjs";
+import { labelRun } from "../evidence-labels.mjs";
 import { deployMode1, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { installCliErrorHandler } from "./common.mjs";
@@ -35,7 +37,10 @@ const outPath = evidencePath();
 const evidence = existsSync(outPath)
   ? JSON.parse(readFileSync(outPath, "utf8"))
   : { network: "preview", profile: "qvitrn-hybrid-3", proofServer: proofServerVersion, runs: [] };
+// --prepare: fund, deploy, seal the deploy key, then stop BEFORE the lock (CI uploads the sealed key in between).
+const PREPARE = process.argv.includes("--prepare");
 const run = { startedAt: new Date().toISOString(), contract: five.contract ?? null, wallets: [], entries: [] };
+labelRun(run, null); // "tester, non-canonical"; conforming false until committee length 0 is read back
 evidence.runs.push(run);
 const record = async (entry) => {
   const found = entry.tx ? await indexerLookupWithWait(entry.tx) : null;
@@ -111,12 +116,36 @@ run.contract = address;
 
 // 3a. Lock the authority BEFORE anything is issued: replace the deployer's 1-of-1 maintenance
 // committee by an empty one (as Grade 2 8d15ef41 shows), confirm length 0 on the indexer.
-if (!(await authorityOf(config.indexer, address).then((a) => a && a.committee?.length === 0, () => false))) {
-  if (!five.deployKey) throw new Error("The contract is not locked and the deploy key is not in the five-wallet file. Refusing to issue.");
-  const locked = await lockAuthority(handles[0], config.indexer, address, five.deployKey);
+// Before the lock, the deploy key is sealed (AES-256-GCM under the run passphrase) into the custody
+// folder, read back and decrypted; any failure stops here. The plaintext copy in five.json is removed
+// after the lock, and the sealed copy is deleted locally only after the indexer shows length 0.
+const lockedAlready = await authorityOf(config.indexer, address).then((a) => a && a.committee?.length === 0, () => false);
+if (!lockedAlready) {
+  const deployKey = five.deployKey ?? (await loadSealedDeployKey({ address, passphrase }).catch(() => null));
+  if (!deployKey) throw new Error("The contract is not locked and no deploy key is stored or sealed. Refusing to issue.");
+  await ensureSealedDeployKey({ address, signingKey: deployKey, passphrase });
+  log(`deploy key sealed for ${address.slice(0, 8)}… (read back and decrypted)`);
+  if (PREPARE) {
+    labelRun(run, await authorityOf(config.indexer, address).catch(() => null));
+    writeEvidence(outPath, evidence);
+    log("prepare done: stopping before the authority lock. Upload the sealed deploy key now, then re-run without --prepare.");
+    for (const handle of handles) await handle.wallet.stop().catch(() => {});
+    process.exit(0);
+  }
+  const locked = await sealThenLock({
+    address,
+    signingKey: deployKey,
+    passphrase,
+    lock: (key) => lockAuthority(handles[0], config.indexer, address, key),
+  });
   if (locked.tx) await record({ op: "lock-authority", account: w1.name, tx: locked.tx });
+} else if (PREPARE) {
+  log("already locked; nothing to prepare");
 }
-assertAuthorityLocked(await authorityOf(config.indexer, address), `${address.slice(0, 8)}…`);
+const authorityNow = await authorityOf(config.indexer, address);
+assertAuthorityLocked(authorityNow, `${address.slice(0, 8)}…`);
+labelRun(run, authorityNow); // conforming: true, only after committee length 0 was read back
+writeEvidence(outPath, evidence);
 if (five.deployKey) {
   delete five.deployKey;
   saveFive(fivePath, five);

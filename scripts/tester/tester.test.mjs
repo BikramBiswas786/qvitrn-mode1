@@ -100,6 +100,8 @@ const runsFile = {
   runs: [
     {
       contract: "c".repeat(64),
+      deploy: "tester, non-canonical",
+      conforming: true,
       entries: [
         { op: "fund-night", account: "t1", tx: "01", indexerHash: "h1", block: 10 },
         { op: "deploy", account: "t1", tx: "02", indexerHash: "h2", block: 11 },

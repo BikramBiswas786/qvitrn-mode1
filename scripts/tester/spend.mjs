@@ -2,6 +2,8 @@
 // Single tester calls against the contract recorded in the five-wallet file (or --contract).
 // Same guards as five-wallet: Preview only, proof server 9.0.2 on 127.0.0.1, store-first custody.
 import { preflight, loadPassphrase, loadOrCreateFive, evidencePath, writeEvidence } from "./common.mjs";
+import { authorityOf } from "./authority.mjs";
+import { labelRun } from "../evidence-labels.mjs";
 import { openWallet, contractProviders, indexerLookup, log } from "./midnight.mjs";
 import { registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
 import { existsSync, readFileSync } from "node:fs";
@@ -36,11 +38,12 @@ if (out.tx) {
   const found = await indexerLookup(out.tx, config.indexer).catch(() => null);
   const path = evidencePath();
   const evidence = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { network: "preview", profile: "qvitrn-hybrid-3", runs: [] };
-  evidence.runs.push({
+  const authority = await authorityOf(config.indexer, address).catch(() => null);
+  evidence.runs.push(labelRun({
     startedAt: new Date().toISOString(),
     contract: address,
     entries: [{ op: command, account: wallet.name, amount: flag("amount") ?? null, to: flag("to") ?? null, tx: out.tx, indexerHash: found?.hash ?? null, block: found?.block?.height ?? null, blockHash: found?.block?.hash ?? null }],
-  });
+  }, authority));
   writeEvidence(path, evidence);
 }
 log(`${command} ${wallet.name}: ${JSON.stringify(out)}`);

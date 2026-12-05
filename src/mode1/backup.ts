@@ -97,3 +97,25 @@ export async function openAccount(
     throw new Error("The passphrase did not open the backup. The issuer cannot open it either.");
   }
 }
+
+// Sealed text (v3): same PBKDF2-SHA-256 (100,000) + AES-256-GCM scheme as the account backups.
+// Used for the deploy key of a tester contract, which is JSON rather than a 32-byte secret.
+export async function sealText(plain: string, passphrase: string): Promise<string> {
+  if (passphrase.trim().length < 8) throw new Error("Use at least 8 characters. The issuer cannot reset this.");
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await keyFrom(passphrase, salt);
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, text.encode(plain)));
+  return JSON.stringify({ v: 3, salt: b64(salt), iv: b64(iv), ct: b64(sealed) });
+}
+
+export async function openText(file: string, passphrase: string): Promise<string> {
+  const parsed = JSON.parse(file) as { v?: number; salt?: string; iv?: string; ct?: string };
+  if (parsed.v !== 3 || !parsed.salt || !parsed.iv || !parsed.ct) throw new Error("This is not a sealed text file.");
+  const key = await keyFrom(passphrase, unb64(parsed.salt));
+  try {
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(parsed.iv) }, key, unb64(parsed.ct)));
+  } catch {
+    throw new Error("The passphrase did not open the sealed file.");
+  }
+}

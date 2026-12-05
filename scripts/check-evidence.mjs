@@ -5,7 +5,7 @@
 // hash and block, and contract calls must touch the recorded contract.
 // Usage: node scripts/check-evidence.mjs [runId]
 import { readFileSync, readdirSync } from "node:fs";
-import { verifyRunsFile } from "./evidence-verify.mjs";
+import { indexerAuthorityLookup, verifyRunsFile } from "./evidence-verify.mjs";
 
 const INDEXER = process.env.INDEXER_URL || "https://indexer.preview.midnight.network/api/v4/graphql";
 const { runs } = JSON.parse(readFileSync(new URL("../evidence/runs.json", import.meta.url), "utf8"));
@@ -53,7 +53,7 @@ console.log(`found ${found}, missing ${missing}, other-contract ${other}`);
 let testerProblems = 0;
 const dir = new URL("../evidence/", import.meta.url);
 for (const name of readdirSync(dir).filter((f) => /^runs-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()) {
-  const result = await verifyRunsFile(JSON.parse(readFileSync(new URL(name, dir), "utf8")), lookup);
+  const result = await verifyRunsFile(JSON.parse(readFileSync(new URL(name, dir), "utf8")), lookup, indexerAuthorityLookup(INDEXER));
   console.log(`tester file ${name}: ${result.rows.length} tx found, ${result.problems.length} problem(s)`);
   for (const row of result.rows) console.log(`  ok ${row.label} | block ${row.block} | hash ${row.hash}`);
   for (const problem of result.problems) console.log(`  FAIL ${problem}`);

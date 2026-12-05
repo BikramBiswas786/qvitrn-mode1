@@ -22,6 +22,7 @@ import {
 import { assertLocalProofServer } from "./preview.mjs";
 import { assertRealSecret } from "../../src/mode1/dummy-guard.ts";
 import { issueGate } from "./authority.mjs";
+import { contractCustodyDir as accountDir } from "./deploy-key.mjs";
 import { idOf, log, sleep, causeText } from "./midnight.mjs";
 import { REPO_ROOT } from "./wallet-file.mjs";
 
@@ -51,7 +52,7 @@ const compiledWith = (open, next) =>
     CompiledContract.withCompiledFileAssets(ZK_PATH),
   );
 
-export const accountDir = (address) => join(custodyDir(), address.slice(0, 16));
+export { contractCustodyDir as accountDir } from "./deploy-key.mjs";
 const custodyName = (name) => name.replace(/[^A-Za-z0-9-]/g, "-").slice(0, 32);
 
 async function readAccount(providers, address, account) {

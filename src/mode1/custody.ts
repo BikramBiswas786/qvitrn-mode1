@@ -57,7 +57,7 @@ export function accountFile(dir: string, account: string, kind: AccountFileKind)
   return join(dir, `${account}.${suffix}`);
 }
 
-async function writePrivate(path: string, data: Uint8Array): Promise<void> {
+export async function writePrivate(path: string, data: Uint8Array): Promise<void> {
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
   await chmod(dirname(path), 0o700);
   const tmp = `${path}.tmp`;

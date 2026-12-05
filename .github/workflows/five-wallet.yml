@@ -11,6 +11,9 @@ name: five-wallet (Midnight Preview, manual)
 # Uploads: evidence/runs-*.json (public ids) and the SEALED custody files only
 # (*.backup.json, *.current-backup.json, *.receipt.json). Plaintext secrets and the passphrase
 # are never uploaded. Restore locally with `npm run custody:restore`.
+# The deploy key of the fresh contract is sealed (AES-256-GCM, run passphrase) and uploaded as
+# `tester-deploy-key-sealed` BEFORE the authority lock runs; if the run dies before the lock, lock later with
+# `npm run five-wallet:lock -- --contract <address>` using that artifact and the same passphrase.
 on:
   workflow_dispatch:
     inputs:
@@ -65,7 +68,24 @@ jobs:
           test -n "$PASS" || { echo "QVITRN_PASSPHRASE secret is missing"; exit 1; }
           printf '%s' "$FIVE" > "$QVITRN_FIVE_FILE"
           printf '%s' "$PASS" > "$QVITRN_PASSPHRASE_FILE"
-      - name: five-wallet run
+      - name: prepare (fund, deploy, seal the deploy key; stops BEFORE the authority lock)
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: npm run five-wallet -- --prepare
+      - name: collect the sealed deploy key (AES-256-GCM; never the passphrase)
+        if: always()
+        run: |
+          mkdir -p sealed-deploy-key
+          find "$QVITRN_CUSTODY_DIR" -type f -name 'deploy-key.backup.json' -exec cp --parents {} sealed-deploy-key/ \; || true
+      - name: upload the sealed deploy key BEFORE the lock
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tester-deploy-key-sealed
+          path: sealed-deploy-key/
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: five-wallet run (lock authority, register, issue, transfer)
         env:
           QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
         run: npm run five-wallet

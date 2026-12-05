@@ -7,10 +7,10 @@ Repo: `BikramBiswas786/qvitrn-mode1` (private for now). Hosted desk: <https://qv
 ```sh
 git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
 npm install                       # Node 22.6+
-npm test                          # 22 + 16 tests pass
+npm test                          # 22 + 28 tests pass
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer
-npm run check-evidence            # 69 run transactions found on the indexer (see EVIDENCE.md)
+npm run check-evidence            # 79 run transactions found on the indexer (see EVIDENCE.md)
 npm run desk                      # desk page on http://127.0.0.1:8080/
 ```
 
@@ -242,10 +242,10 @@ What it does (`scripts/tester/five-wallet.mjs`):
 1. Creates five fresh wallets once (each: a Midnight wallet seed that pays its own fees, an Ed25519 key, and a Mode 1 account name `t1-…` to `t5-…`) in `~/.qvitrn/five.json`, mode 0600.
 2. Your fee wallet registers its own NIGHT for Dust (fees on Midnight are paid in Dust), then sends each tester wallet tNIGHT; each wallet registers its NIGHT for Dust and waits until it has Dust.
 3. Deploys a **fresh** Mode 1 contract (same `contracts/qvitrn-hybrid-3.compact`) with `t1` as the only issuer. It does not touch `f125cd8d…` or its accounts.
-3a. **Locks the authority before anything is issued.** The deploy leaves a one-key maintenance committee that could replace the verifier keys. The run stores the deploy key in `five.json` (0600), replaces the committee with an empty one (threshold 1, the way Grade 2 `8d15ef41…` was locked; ported from `chain-grade2.mjs`), reads the authority back from the indexer, and removes the deploy key. `issue` is refused unless the indexer shows committee length 0 (`scripts/tester/authority.mjs`; the check also runs inside every `issue` call).
+3a. **Locks the authority before anything is issued.** The deploy leaves a one-key maintenance committee that could replace the verifier keys. The run first **seals the deploy key** (PBKDF2-SHA-256 + AES-256-GCM under the run passphrase, the scheme of the custody backups) into the custody folder as `deploy-key.backup.json`, reads it back and decrypts it; if that fails it stops before the lock. Only then does it replace the committee with an empty one (threshold 1, the way Grade 2 `8d15ef41…` was locked; ported from `chain-grade2.mjs`) and read the authority back from the indexer. The plaintext copy in `five.json` (0600, local) is removed after the lock, and the sealed copy is deleted locally only after the indexer shows length 0. The plaintext key is never written into the custody folder. `issue` is refused unless the indexer shows committee length 0 (`scripts/tester/authority.mjs`; the check also runs inside every `issue` call).
 4. Registers all five accounts. Each opening secret is stored (0600 file, read back) and sealed (AES-256-GCM, read back) **before** its proof starts.
 5. `t1` issues 100 (only after step 3a), then `t1→t2 40`, `t2→t3 20`, `t3→t4 10`, `t4→t5 5`, `t5→t1 1`. Every spend is store-first: the next secret is generated, stored with read-back and sealed before the proof; any failure stops the run before anything is proved. The pending secret becomes the current one only when the indexer shows `keyOf(next)` for that account. A re-run reuses a pending secret; it never replaces it.
-6. Writes `evidence/runs-<YYYY-MM-DD>.json`: for every transaction the op, account, amount, transaction id, indexer hash, block height and block hash. No seed, key or secret is written there.
+6. Writes `evidence/runs-<YYYY-MM-DD>.json`. Every run record carries `"deploy": "tester, non-canonical"` and `"conforming"`: `true` only after committee length 0 was read back from the indexer, otherwise `false` with a `nonConformingReason`. For every transaction the op, account, amount, transaction id, indexer hash, block height and block hash. No seed, key or secret is written there.
 
 ### Prerequisites
 
@@ -279,7 +279,11 @@ npm run five-wallet:init                   # fresh fee wallet ~/.qvitrn/wallet.j
 # fund that address with tNIGHT at https://faucet.preview.midnight.network/ , then:
 QVITRN_PASSPHRASE_FILE=~/.qvitrn/pass.txt npm run five-wallet
 npm run check-evidence                     # re-verifies evidence/runs-*.json on the Preview indexer
+# only if a run stopped before the lock (the sealed deploy key must still exist, same passphrase):
+QVITRN_PASSPHRASE_FILE=~/.qvitrn/pass.txt npm run five-wallet:lock -- --contract <64 hex address>
 ```
+
+`five-wallet:lock` checks the Preview guards, loads the sealed deploy key (it refuses with no sealed file or the wrong passphrase, and a refusal never deletes the file), replaces the committee, reads length 0 back from the indexer and only then deletes the sealed key locally. It also relabels the run in `evidence/runs-*.json` to `conforming: true`. It needs no proof server (the maintenance update carries no proof). The fee is paid by the first wallet in `five.json` (`--wallet <name>` to change).
 
 Expected output of `five-wallet` (one line per step; ids differ):
 
@@ -299,7 +303,7 @@ Expected output of `five-wallet` (one line per step; ids differ):
 … DONE contract <64 hex>; evidence evidence/runs-YYYY-MM-DD.json. Verify: npm run check-evidence
 ```
 
-Expected output of `check-evidence` for a tester file: `tester file runs-YYYY-MM-DD.json: N tx found, 0 problem(s)`, then one `ok … | block … | hash …` line per transaction. It exits 1 if any transaction is missing, its hash or block differs from the file, or a contract call does not touch the recorded contract.
+Expected output of `check-evidence` for a tester file: `tester file runs-YYYY-MM-DD.json: N tx found, 0 problem(s)`, then one `ok … | block … | hash …` line per transaction. It exits 1 if any transaction is missing, its hash or block differs from the file, a contract call does not touch the recorded contract, a run lacks `"deploy": "tester, non-canonical"`, `conforming` is not a boolean, `conforming: false` has no `nonConformingReason`, an `issue` sits on a non-conforming run, or a run marked `conforming: true` no longer shows committee length 0 on the indexer.
 
 Single calls against the same contract: `npm run spend -- register --wallet t1-…`, `npm run spend -- issue --wallet t1-… --amount 5`, `npm run spend -- transfer --wallet t2-… --to t3-… --amount 1`.
 
@@ -316,7 +320,14 @@ QVITRN_PROOF_SERVER=http://127.0.0.1:6399 npm run five-wallet        # nothing l
 
 ### On GitHub Actions instead of your machine
 
-`.github/workflows/five-wallet.yml` runs the same command on a runner (manual `workflow_dispatch`; type `preview` to confirm). It starts the proof server 9.0.2 in Docker on 127.0.0.1:6300, adds 10 GB swap and compiles the keys. It reads three repo secrets: `QVITRN_WALLET_SEED`, `QVITRN_FIVE_JSON` (the contents of your `~/.qvitrn/five.json` from `npm run five-wallet:init`) and `QVITRN_PASSPHRASE`. It uploads the evidence file and the **sealed** custody files only (`*.backup.json`, `*.current-backup.json`, `*.receipt.json`), never the passphrase or a plaintext secret. To continue from those accounts on your machine: download the `tester-custody-sealed` artifact, then `QVITRN_PASSPHRASE_FILE=~/.qvitrn/pass.txt npm run custody:restore -- --from <artifact dir>/<path to the contract folder> --contract <address>`. If the artifact expires (90 days) and nobody restored it, the accounts it covered are frozen; that is the custody rule.
+`.github/workflows/five-wallet.yml` runs the same flow on a runner (manual `workflow_dispatch`; type `preview` to confirm). It starts the proof server 9.0.2 in Docker on 127.0.0.1:6300, adds 10 GB swap and compiles the keys. It reads three repo secrets: `QVITRN_WALLET_SEED`, `QVITRN_FIVE_JSON` (the contents of your `~/.qvitrn/five.json` from `npm run five-wallet:init`) and `QVITRN_PASSPHRASE`. The steps run in this order:
+
+1. `npm run five-wallet -- --prepare`: fund, deploy, seal the deploy key, then stop **before** the lock.
+2. A separate step uploads the sealed deploy key as the `tester-deploy-key-sealed` artifact (AES-256-GCM; never the passphrase, never the plaintext key).
+3. `npm run five-wallet`: lock the authority, register, issue, transfer.
+4. `tester-evidence` (the evidence file) and `tester-custody-sealed` (the sealed custody files: `*.backup.json`, `*.current-backup.json`, `*.receipt.json`) are uploaded with `if: always()`.
+
+If the run dies between steps 1 and 3, download `tester-deploy-key-sealed`, put the file at `$QVITRN_CUSTODY_DIR/<first 16 hex of the contract>/deploy-key.backup.json` and run `five-wallet:lock` with the same passphrase. To continue from the accounts on your machine: download `tester-custody-sealed`, then `QVITRN_PASSPHRASE_FILE=~/.qvitrn/pass.txt npm run custody:restore -- --from <artifact dir>/<path to the contract folder> --contract <address>`. The artifact copy of the sealed deploy key stays on GitHub after a successful lock (it is useless once the committee is empty); only the local copy is deleted. If an artifact expires (90 days) before anyone restored or used it, the accounts or the lock it covered are lost; that is the custody rule.
 
 ### Limits of this step
 
@@ -325,7 +336,7 @@ QVITRN_PROOF_SERVER=http://127.0.0.1:6399 npm run five-wallet        # nothing l
 - Phones cannot prove: the spend key is ~529 MiB and the proof needs about 8 GB plus swap. There is no remote-prover option.
 - The OS-keychain branch of the custody store is used when `secret-tool` / `security` / PasswordVault stores and reads back the secret; otherwise the 0600 file is used. Only the file path and a test hook have been exercised (see "What was verified").
 - Secrets are screened by `src/mode1/dummy-guard.ts`: a published, repeating, counting or mostly-zero value is refused for every wallet seed, Ed25519 key, opening secret and next secret.
-- On GitHub Actions the five-wallet file lives only on the runner. If a run fails between deploy and the authority lock, the deploy key is lost with the runner and that contract stays unlocked (and unused: `issue` is refused). Start a new run with a new `QVITRN_FIVE_JSON`.
+- If a run fails between deploy and the lock and the sealed deploy key was not restored, that contract stays unlocked (and unused: `issue` is refused, and its evidence run says `conforming: false`). Start a new run with a new `QVITRN_FIVE_JSON`.
 - Not audited.
 - A stranger cannot spend from `account-a` or `account-user`: their current secrets are private. Account `user` is retired: its hash lock is the published `0x07…07` test secret, so that half is void, but a spend still needs the Ed25519 key, which is in the private runner history.
 
@@ -337,5 +348,5 @@ Run on 2026-12-06 (IST) on Linux x86_64, 16 GB RAM, Node 24.22.1, from a fresh c
 - Step 3 without keys: run with Compact 0.37.0, exit 0 for all three contracts.
 - Step 6: local and hosted desk rendered in headless Chrome 156 (Playwright): Sample, Audit and Hold showed the values in the table; no `localStorage` written. With a stand-in server on 127.0.0.1:6300 the local desk showed "A proof server answers".
 - Step 4 (Python): run in a venv with pycryptodome, output as shown.
-- Step 8 (added 2026-12-06 IST), checked on the same Linux box: `npm test` 22 + 16 pass (guards, custody incl. the pending-secret fix, dummy-secret guard, authority gate, evidence verifier, encoding vectors); `npm run compile:mode1:keys` with Compact 0.37.0 (spend.prover 553,678,623 bytes); a proof server 9.0.2 answered on 127.0.0.1:6300 and `five-wallet` passed its preflight, then stopped at the missing wallet file / passphrase as shown; the three refusals above were run and printed those lines.
+- Step 8 (added 2026-12-06 IST), checked on the same Linux box: `npm test` 22 + 28 pass (guards, custody incl. the pending-secret fix, dummy-secret guard, authority gate, evidence verifier, encoding vectors); `npm run compile:mode1:keys` with Compact 0.37.0 (spend.prover 553,678,623 bytes); a proof server 9.0.2 answered on 127.0.0.1:6300 and `five-wallet` passed its preflight, then stopped at the missing wallet file / passphrase as shown; the three refusals above were run and printed those lines.
 - Not run here: `npm run five-wallet` against Preview (no fee wallet or transaction was used from this repo yet), the GitHub Actions workflow (no repo secrets set, never dispatched), Docker itself, a real OS keychain.
