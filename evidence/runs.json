@@ -17,6 +17,12 @@
         },
         {
           "step": "register",
+          "type": "ContractCall",
+          "entryPoint": "register",
+          "tx": "005b4f2b8893b86882c9dfe3027c87813167836a3d28a7041a55c4e474e9a65a56"
+        },
+        {
+          "step": "register",
           "account": "user",
           "tx": "006cc2f63f2303edbebb8d89bf711d13cd68b7d4a7b9a0a9bc2bd59855c0509d91"
         },
@@ -102,12 +108,23 @@
       "deployTx": "0047d841bacbee0e2a3a5ea31a80bd104417849863da87656c782f1f8589c71798",
       "calls": [
         {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00c146462b54e4db7e6c4eac1c13e7af9e4a19180d2b0e1f746081a618775c5e19"
+        },
+        {
           "step": "register",
           "tx": "003749130c0e92d6a82cc116022a542a357af4338f9830ce0a30422b5533ad02cd"
         },
         {
           "step": "issue",
           "tx": "00628d68c41ba7c5d67165131942c82096a86f0929a9fde620b4d5fc9d13fba2cc"
+        },
+        {
+          "step": "register",
+          "type": "ContractCall",
+          "entryPoint": "register",
+          "tx": "005931518f908f1d858f152bfe323b05a014b7ba34ed78091210771392b0cbf724"
         }
       ]
     },
@@ -120,6 +137,11 @@
       "contract": "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c",
       "deployTx": "0054dd0e2a7b88bc49096b8281673f373e9f6084e551f9e3cec694b6afacae5a52",
       "calls": [
+        {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00df811decb28e5e54f65b3630631b86781179ef273e80985a47578f56e48d0e6b"
+        },
         {
           "step": "register",
           "tx": "00ea7261c7744bc76fda386ca1bdc09c9f0960f3bd8a95d437e28ebc2fad80c9da"
@@ -176,6 +198,11 @@
       "deployTx": "0035968e97eddc4b89f34acfc7d7c30fff1e1421d7f30478b18a9ae733ce2c2040",
       "calls": [
         {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00ada2026f9d25bf564df694cadc43c2d0892e36764b534e880a397bd35b6a4216"
+        },
+        {
           "step": "register",
           "tx": "001885c8cf7360fc9a7b648b5aae422f7cf5ae54978fa4fd40dc0e2fbfb24c81a4"
         },
@@ -214,6 +241,12 @@
         {
           "step": "data-move",
           "tx": "005fb7a5938772d3a5e326ba0704702c364c263a027814859ffdb65d3b3862e152"
+        },
+        {
+          "step": "register",
+          "type": "ContractCall",
+          "entryPoint": "register",
+          "tx": "0070206b95599583d9a51d54cee0f518400828d2188e2a95e05ca8f5df84cd2146"
         }
       ]
     },
@@ -245,6 +278,11 @@
       "contract": "2cfa360b1f11af206668a7fcbde90aa86a4f5b14e5a5313aa7c5b48b99f06ab6",
       "deployTx": "0080f1fffad853fa837f83efcda5e687d97d943d560cbc8cd09f9024c425a77aa3",
       "calls": [
+        {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "005645b06ddb2944a53e4bc35ccedf246282db9a1c63f7242503467a1044422045"
+        },
         {
           "step": "register-officer-a",
           "tx": "009df2a077720a9af5703a8e99266a67b63cf0478a70fd050942b5c441b3638064"
@@ -300,6 +338,11 @@
       "deployTx": "009c8c38932887b7ae52bbb54bdf82d2c43eded073d5f02af5e10586cb46329a2a",
       "calls": [
         {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00dc0bc35180234943f60fb3e82158abbcfc9b3c8da04b403758528a3de832b96c"
+        },
+        {
           "step": "register-officer-a",
           "tx": "00563cd8a73309260e6cd1ef2349fd50bf066bf6e9c53a16d2a445e4f9bd42dc83"
         },
@@ -338,6 +381,11 @@
       "contract": "8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a",
       "deployTx": "0099d25d516d07e1222dc8235296470075c759173f5a2df91c1c537ee3f26a3f9c",
       "calls": [
+        {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00d86bed7b4681f1015d9d92189db133525e88b91a205aeab5d4a63ad185debe9c"
+        },
         {
           "step": "register-officer-a",
           "tx": "0011bb51d47f52b0ac818c80802fb479f239311eed9cb6d35b938a470876b4e4b9"

@@ -11,10 +11,18 @@ if (!loopback) {
   process.exit(1);
 }
 
-const deadline = Date.now() + 90_000;
+const timeoutMs = 90_000;
+const retryMs = 3_000;
+const deadline = Date.now() + timeoutMs;
+const maxAttempts = Math.ceil(timeoutMs / retryMs);
 let version = "";
 let lastError = "no response";
+let attempt = 0;
+console.log(`checking proof server at ${url}/version (timeout ${timeoutMs / 1000}s, retry every ${retryMs / 1000}s)`);
 while (Date.now() < deadline) {
+  attempt += 1;
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  console.log(`waiting for proof server (attempt ${attempt}/${maxAttempts}, ${left}s left)…`);
   try {
     const sent = await fetch(new URL("/version", url), { signal: AbortSignal.timeout(4000) });
     version = (await sent.text()).trim();
@@ -23,7 +31,9 @@ while (Date.now() < deadline) {
   } catch (cause) {
     lastError = cause instanceof Error ? cause.message : "fetch failed";
   }
-  await new Promise((resolve) => setTimeout(resolve, 3000));
+  if (version.includes("9.0.2")) break;
+  if (Date.now() + retryMs >= deadline) break;
+  await new Promise((resolve) => setTimeout(resolve, retryMs));
 }
 
 if (!version.includes("9.0.2")) {
