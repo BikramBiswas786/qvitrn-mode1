@@ -10,7 +10,7 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
-import { deployContract, submitCallTx } from "@midnightntwrk/midnight-js-contracts";
+import { createUnprovenDeployTx, submitCallTx, submitTxAsync } from "@midnightntwrk/midnight-js-contracts";
 import {
   currentSecret,
   custodyDir,
@@ -96,18 +96,42 @@ async function submitWithRetry(providers, address, circuitId, args, compiled, la
   throw new Error(`${label} failed after retries: ${last.slice(0, 300)}`);
 }
 
-// Deploys a fresh Mode 1 contract with `minterName` as the only issuer.
-export async function deployMode1(providers, minterName, minterEdSecretHex) {
-  assertRealSecret(minterEdSecretHex, "issuer Ed25519 key");
-  await assertLocalProofServer(providers.proofServerUrl);
-  const deployed = await deployContract(providers, {
-    compiledContract: compiledWith(new Uint8Array(32), new Uint8Array(32)),
-    privateStateId: "mode1",
-    initialPrivateState: {},
-    args: [pad(minterName), edPublic(minterEdSecretHex)],
-  });
-  // The deploy key is returned so the caller can store it BEFORE the authority is locked.
-  return { address: deployed.deployTxData.public.contractAddress, tx: idOf(deployed), signingKey: deployed.deployTxData?.private?.signingKey };
+// Deploy in resumable steps (see deploy.mjs): the address and deploy key exist after `create`, before anything
+// is submitted; `submit` returns the tx id as soon as the node accepts it (no wait for finalization);
+// `confirm` polls the indexer; `adopt` stores the key and the (empty) private state in the local provider,
+// which is what deployContract does after finalization.
+export function mode1DeploySteps(providers, minterName, minterEdSecretHex, { authorityOf, timeoutMs = 15 * 60_000 } = {}) {
+  return {
+    async create() {
+      assertRealSecret(minterEdSecretHex, "issuer Ed25519 key");
+      await assertLocalProofServer(providers.proofServerUrl);
+      const made = await createUnprovenDeployTx(providers, {
+        compiledContract: compiledWith(new Uint8Array(32), new Uint8Array(32)),
+        privateStateId: "mode1",
+        initialPrivateState: {},
+        args: [pad(minterName), edPublic(minterEdSecretHex)],
+      });
+      return { address: made.public.contractAddress, signingKey: made.private.signingKey, unprovenTx: made.private.unprovenTx };
+    },
+    async submit(created) {
+      await assertLocalProofServer(providers.proofServerUrl);
+      return submitTxAsync(providers, { unprovenTx: created.unprovenTx });
+    },
+    async confirm(address) {
+      const deadline = Date.now() + timeoutMs;
+      for (;;) {
+        const seen = await authorityOf(address).catch(() => null);
+        if (seen) return true;
+        if (Date.now() > deadline) return false;
+        await sleep(10_000);
+      }
+    },
+    async adopt(address, signingKey) {
+      if (signingKey) await providers.privateStateProvider.setSigningKey(address, signingKey);
+      const states = providers.privateStateProvider.forContract(address);
+      if (!(await states.get("mode1"))) await states.set("mode1", {});
+    },
+  };
 }
 
 // Register: the opening secret is stored (read-back + sealed backup) BEFORE the proof starts.

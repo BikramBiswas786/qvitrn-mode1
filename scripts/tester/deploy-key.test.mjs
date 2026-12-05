@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, chmodSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, chmodSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -107,9 +107,14 @@ test("the workflow seals and uploads the deploy key before the lock step, and ne
 });
 
 // five-wallet:lock refusals happen before any wallet is opened or any network call.
+const writeFive = (home) => {
+  mkdirSync(join(home, ".qvitrn"), { recursive: true });
+  writeFileSync(join(home, ".qvitrn", "five.json"), JSON.stringify({ network: "preview", wallets: [1, 2, 3, 4, 5].map((n) => ({ name: `t${n}`, seed: randomBytes(32).toString("hex"), edSecret: randomBytes(32).toString("hex") })) }), { mode: 0o600 });
+};
 const runLock = (env, args = ["--contract", ADDR]) => {
   const home = tmp();
   try {
+    writeFive(home); // five.json must exist: five-wallet:lock never creates wallets
     const r = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/tester/lock.mjs", ...args], {
       cwd: REPO_ROOT, encoding: "utf8", timeout: 60000,
       env: { PATH: process.env.PATH, HOME: home, QVITRN_CUSTODY_DIR: join(home, "custody"), QVITRN_PASSPHRASE: PASS, ...env },
@@ -140,6 +145,7 @@ test("five-wallet:lock refuses without a sealed file, and with the wrong passphr
     process.env.QVITRN_CUSTODY_DIR = custody;
     await sealDeployKey({ address: ADDR, signingKey: KEY, passphrase: PASS });
     delete process.env.QVITRN_CUSTODY_DIR;
+    writeFive(home);
     const base = { PATH: process.env.PATH, HOME: home, QVITRN_CUSTODY_DIR: custody };
     const wrong = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/tester/lock.mjs", "--contract", ADDR], { cwd: REPO_ROOT, encoding: "utf8", timeout: 60000, env: { ...base, QVITRN_PASSPHRASE: "not-the-passphrase" } });
     assert.equal(wrong.status, 1);

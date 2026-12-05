@@ -10,13 +10,15 @@
 //   QVITRN_FIVE_FILE   (default ~/.qvitrn/five.json)   - created on first run, mode 0600
 //   QVITRN_PASSPHRASE_FILE                              - seals the AES-256-GCM custody backups
 //   QVITRN_CUSTODY_DIR (default ~/.qvitrn/mode1)       - Mode 1 secrets, store-first
-import { preflight, loadPassphrase, loadOrCreateFive, saveFive, evidencePath, writeEvidence } from "./common.mjs";
+import { preflight, loadPassphrase, loadOrCreateFive, saveFive, evidencePath, evidenceFiles, writeEvidence } from "./common.mjs";
 import { loadFunderSeed } from "./wallet-file.mjs";
 import { openWallet, balances, sendNight, registerForDust, waitForDust, contractProviders, indexerLookup, log, sleep, idOf } from "./midnight.mjs";
 import { authorityOf, assertAuthorityLocked, keyForStorage, lockAuthority } from "./authority.mjs";
-import { ensureSealedDeployKey, loadSealedDeployKey, sealThenLock } from "./deploy-key.mjs";
+import { ensureSealedDeployKey, loadSealedDeployKey, removeSealedIfLocked, sealThenLock } from "./deploy-key.mjs";
+import { resumeOrDeploy } from "./deploy.mjs";
+import { attachRun } from "../evidence-run.mjs";
 import { labelRun } from "../evidence-labels.mjs";
-import { deployMode1, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
+import { mode1DeploySteps, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { installCliErrorHandler } from "./common.mjs";
 installCliErrorHandler();
@@ -33,17 +35,24 @@ const funderSeed = loadFunderSeed();
 const { path: fivePath, five } = loadOrCreateFive();
 log(`five-wallet file: ${fivePath} (${five.wallets.map((w) => w.name).join(", ")})`);
 
-const outPath = evidencePath();
+// One contract -> one evidence record: a re-run (e.g. the run step after --prepare, or after a crash)
+// continues the record that already holds this contract, even if it is in an earlier day's file.
+const holder = five.contract
+  ? evidenceFiles().find((f) => (JSON.parse(readFileSync(f, "utf8")).runs ?? []).some((r) => r.contract === five.contract))
+  : null;
+const outPath = holder ?? evidencePath();
 const evidence = existsSync(outPath)
   ? JSON.parse(readFileSync(outPath, "utf8"))
   : { network: "preview", profile: "qvitrn-hybrid-3", proofServer: proofServerVersion, runs: [] };
 // --prepare: fund, deploy, seal the deploy key, then stop BEFORE the lock (CI uploads the sealed key in between).
 const PREPARE = process.argv.includes("--prepare");
-const run = { startedAt: new Date().toISOString(), contract: five.contract ?? null, wallets: [], entries: [] };
+let run = { startedAt: new Date().toISOString(), contract: five.contract ?? null, wallets: [], entries: [] };
 labelRun(run, null); // "tester, non-canonical"; conforming false until committee length 0 is read back
 evidence.runs.push(run);
+if (five.contract) run = attachRun(evidence, run, five.contract);
 const record = async (entry) => {
   const found = entry.tx ? await indexerLookupWithWait(entry.tx) : null;
+  if (entry.tx && run.entries.some((e) => e.op === entry.op && e.tx === entry.tx)) return null; // already recorded
   const row = { ...entry, indexerHash: found?.hash ?? null, block: found?.block?.height ?? null, blockHash: found?.block?.hash ?? null };
   run.entries.push(row);
   writeEvidence(outPath, evidence);
@@ -100,16 +109,26 @@ await funder.wallet.stop();
 // 2. Fresh Mode 1 contract, wallet 1 is the only issuer. Wallet 1 pays.
 const providersOf = (i) => contractProviders(handles[i], config, ZK_PATH, `qvitrn-tester-${five.wallets[i].name}`);
 const [w1, w2, w3, w4, w5] = five.wallets;
-if (!five.contract) {
+{
   const p1 = providersOf(0);
-  const deployed = await deployMode1(p1, w1.name, w1.edSecret);
-  // Store-first for the deploy key too: it is the only thing that can lock the authority, and it
-  // is not recoverable once this process exits. It is removed again after the lock is confirmed.
-  five.contract = deployed.address;
-  five.deployKey = keyForStorage(deployed.signingKey);
-  saveFive(fivePath, five);
-  run.contract = deployed.address;
-  await record({ op: "deploy", account: w1.name, tx: deployed.tx });
+  const steps = mode1DeploySteps(p1, w1.name, w1.edSecret, { authorityOf: (a) => authorityOf(config.indexer, a) });
+  // Address + deploy key are saved to five.json before the deploy tx is submitted, the tx id as soon as it is
+  // submitted; a re-run picks the contract up, confirms it on the indexer and continues instead of deploying again.
+  const deployed = await resumeOrDeploy({
+    five,
+    save: (f) => saveFive(fivePath, f),
+    create: async () => {
+      const c = await steps.create();
+      return { ...c, signingKey: keyForStorage(c.signingKey) };
+    },
+    submit: steps.submit,
+    confirm: steps.confirm,
+    adopt: steps.adopt,
+    seal: (address, signingKey) => ensureSealedDeployKey({ address, signingKey, passphrase }),
+    log,
+  });
+  run = attachRun(evidence, run, deployed.address);
+  if (deployed.tx) await record({ op: "deploy", account: w1.name, tx: deployed.tx });
 }
 const address = five.contract;
 run.contract = address;
@@ -144,6 +163,8 @@ if (!lockedAlready) {
 }
 const authorityNow = await authorityOf(config.indexer, address);
 assertAuthorityLocked(authorityNow, `${address.slice(0, 8)}…`);
+// Re-run of an already-locked contract: the indexer shows committee length 0, so the local sealed deploy key is not needed.
+if (await removeSealedIfLocked(address, authorityNow)) log("authority already locked (committee length 0); local sealed deploy key removed");
 labelRun(run, authorityNow); // conforming: true, only after committee length 0 was read back
 writeEvidence(outPath, evidence);
 if (five.deployKey) {

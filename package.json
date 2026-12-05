@@ -8,7 +8,7 @@
     "node": ">=22.6"
   },
   "scripts": {
-    "test": "node --experimental-strip-types --test src/mode1/custody.test.ts src/mode1/custody-pending.test.ts src/mode1/dummy-guard.test.ts src/mode1/successor.test.ts src/mode1/desk-cli.test.ts && node --experimental-strip-types --test scripts/keyof.test.mjs scripts/tester/tester.test.mjs scripts/tester/mode1-vectors.test.mjs scripts/tester/authority.test.mjs scripts/tester/labels.test.mjs scripts/tester/deploy-key.test.mjs",
+    "test": "node --experimental-strip-types --test src/mode1/custody.test.ts src/mode1/custody-pending.test.ts src/mode1/dummy-guard.test.ts src/mode1/successor.test.ts src/mode1/desk-cli.test.ts && node --experimental-strip-types --test scripts/keyof.test.mjs scripts/tester/tester.test.mjs scripts/tester/mode1-vectors.test.mjs scripts/tester/authority.test.mjs scripts/tester/labels.test.mjs scripts/tester/deploy-key.test.mjs scripts/tester/resume.test.mjs",
     "keyof": "node scripts/keyof.mjs",
     "read-preview": "node scripts/read-preview.mjs",
     "proof-server:check": "node scripts/midnight-proof-server-check.mjs",

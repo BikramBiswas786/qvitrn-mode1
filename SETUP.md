@@ -7,7 +7,7 @@ Repo: `BikramBiswas786/qvitrn-mode1` (private for now). Hosted desk: <https://qv
 ```sh
 git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
 npm install                       # Node 22.6+
-npm test                          # 22 + 28 tests pass
+npm test                          # 22 + 36 tests pass
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer
 npm run check-evidence            # 79 indexer transactions found, 0 unlisted (see EVIDENCE.md)
@@ -251,12 +251,46 @@ What it does (`scripts/tester/five-wallet.mjs`):
 
 | Need | Notes |
 |---|---|
-| tNIGHT for a fee wallet | `npm run five-wallet:init` creates a **fresh** fee wallet for you and prints its Preview address. Paste that address into the faucet <https://faucet.preview.midnight.network/>. Enough for the run: about 5 × 100,000,000 NIGHT units (`QVITRN_NIGHT_PER_WALLET`); the script stops and tells you if the balance is short. |
+| tNIGHT for a fee wallet | `npm run five-wallet:init` creates a **fresh** fee wallet for you and prints its Preview address (sample below). Paste that address into the faucet <https://faucet.preview.midnight.network/>. The run needs 5 × 100,000,000 NIGHT units in the fee wallet; one faucet request is enough (see "Funding: faucet, units and limits"). The script stops and tells you if the balance is short. |
 | Lace (optional) | Not needed. If you already hold tNIGHT in Lace set to **Preview**, send it to the printed fee-wallet address instead of using the faucet. Lace only has to be on the Preview network; you never export its seed or paste it anywhere. |
-| Proof server 9.0.2 on 127.0.0.1:6300 | `docker run -d -p 127.0.0.1:6300:6300 midnightntwrk/proof-server:9.0.2`, then `npm run proof-server:check`. Bind it to 127.0.0.1: it sees your secrets. |
+| Docker, and the proof server 9.0.2 on 127.0.0.1:6300 | Install Docker first (Linux: Docker Engine, <https://docs.docker.com/engine/install/>; macOS or Windows: Docker Desktop, <https://docs.docker.com/desktop/>). Check `docker --version` and `docker run --rm hello-world`; on Linux either add your user to the `docker` group or put `sudo` in front of `docker`. Then `docker run -d -p 127.0.0.1:6300:6300 midnightntwrk/proof-server:9.0.2` and `npm run proof-server:check`. Bind it to 127.0.0.1: it sees your secrets. (GitHub Actions needs none of this: the runner has Docker and the workflow starts the server.) |
 | 8 GB RAM plus swap | The `spend` proving key is ~529 MiB; the earlier Preview spends used an 8 GB runner plus 10 GB swap. The script refuses under ~7.5 GB RAM+swap unless `QVITRN_ALLOW_LOW_RAM=1`. |
-| Compact 0.37.0 keys | `npm run compile:mode1:keys` (writes `managed/mode1/keys/`, ~133 s on a 16 GB box). |
+| Compact 0.37.0 compiler, `xz`, and the keys | Install the compiler and `xz` exactly as in [step 3](#3-compile-the-contracts) (the installer needs `xz` on `PATH`; `compact update 0.37.0`). Then `npm run compile:mode1:keys` (writes `managed/mode1/keys/`, ~133 s on a 16 GB box). |
 | Node 22.6+ | `npm install` pulls the Midnight JS SDK packages pinned in `package.json`. |
+
+### Funding: faucet, units and limits
+
+Sample output of `npm run five-wallet:init` (**an example**: the address below is a placeholder, yours is printed by the script; paths depend on your home folder):
+
+```
+fee wallet file: /home/you/.qvitrn/wallet.json (created, mode 0600)
+fee wallet Preview address: mn_addr_preview1<your fee wallet's address, about 60 characters>
+Fund it with tNIGHT at https://faucet.preview.midnight.network/ (paste that address), or send tNIGHT to it from any
+Preview wallet you already have (Lace set to Preview works; you do not need to export its seed).
+five-wallet file: /home/you/.qvitrn/five.json: t1-<stamp>, t2-<stamp>, t3-<stamp>, t4-<stamp>, t5-<stamp>
+Next: npm run five-wallet   (stops with the address again if the fee wallet has no tNIGHT yet; otherwise registers it for Dust and runs)
+```
+
+Only the public address is printed. Paste the `mn_addr_preview1…` address, nothing else; the seed stays in the 0600 file.
+
+**What the Preview faucet gives** (read on 2026-12-06 IST):
+
+- Each request sends **5,000 tNIGHT**, and the faucet is rate limited. Source: Midnight docs, [Funding a wallet](https://docs.midnight.network/guides/acquire-tokens) ("5,000 tNIGHT per faucet request") and [Networks and environments](https://docs.midnight.network/guides/networks-and-environments) ("each request sends 5,000 tNIGHT; both faucets are rate limited"). The docs also list a second Preview faucet, <https://midnight-tmnight-preview.nethermind.dev/>.
+- The faucet needs the **unshielded** `mn_addr_…` address (it rejects shielded and Dust addresses), and a captcha, so you use it in a browser. The funds usually show up within a couple of minutes.
+- **The exact limit is not on the official docs pages I read.** They say "rate limited" and, for the error `rate_limit_error` / `Reached maximum number of requests`, "wait a few hours and retry". A closed Midnight Service Desk issue ([midnightntwrk/servicedesk#111](https://github.com/midnightntwrk/servicedesk/issues/111), July 2026) quotes the faucet's own message "next attempt is allowed … in 24 hours" for one address; treat 24 hours per address as a report, not a documented guarantee. That issue also says a failed request used to count against the limit (a fix was reported in flight); I did not check whether it shipped.
+- What I could not check: the faucet page itself needs JavaScript, so I could read only its one-line description ("dispenses a small amount of test tokens called tNight … on Midnight's preview only"), not any limit text it shows after you submit.
+
+**What the run needs, in units.** Balances in code are integers in the smallest unit; the docs give **1 NIGHT = 10^6 of the smallest unit** (so 5,000 tNIGHT reads as `5000000000`). Therefore:
+
+| | smallest units | tNIGHT |
+|---|---|---|
+| One tester wallet (`QVITRN_NIGHT_PER_WALLET`, default) | 100,000,000 | 100 |
+| Five wallets (`NEED_NIGHT`, "5 × 100,000,000 NIGHT units") | 500,000,000 | 500 |
+| One faucet request | 5,000,000,000 | 5,000 |
+
+So one request covers the whole run with 4,500 tNIGHT to spare. That unit conversion comes from the docs; I have not confirmed it against a live balance read by this script (no `five-wallet` run has been made, see "What was verified"). The fee wallet's own NIGHT is also what it registers for Dust, so do not send all of it away: the script leaves what is not sent.
+
+Fees are paid in Dust, which is generated from registered NIGHT; the run registers each wallet and waits until it holds 10^15 specks (1 Dust; Dust divides into 10^15 specks per the docs) before it pays a fee. How long that takes is not stated in a form I could rely on: by the docs' example rate (about 2.5 tDust a minute for 5,000 tNIGHT, linear) 100 tNIGHT would need on the order of 20 minutes, but that is arithmetic on the docs' figure, not something I measured here.
 
 ### Files (all outside the repo; the scripts refuse a path inside it, or a file other users can read)
 
@@ -283,7 +317,9 @@ npm run check-evidence                     # re-verifies evidence/runs-*.json on
 QVITRN_PASSPHRASE_FILE=~/.qvitrn/pass.txt npm run five-wallet:lock -- --contract <64 hex address>
 ```
 
-`five-wallet:lock` checks the Preview guards, loads the sealed deploy key (it refuses with no sealed file or the wrong passphrase, and a refusal never deletes the file), replaces the committee, reads length 0 back from the indexer and only then deletes the sealed key locally. It also relabels the run in `evidence/runs-*.json` to `conforming: true`. It needs no proof server (the maintenance update carries no proof). The fee is paid by the first wallet in `five.json` (`--wallet <name>` to change).
+`five-wallet:lock` checks the Preview guards and that `~/.qvitrn/five.json` (or `QVITRN_FIVE_FILE`) exists, loads the sealed deploy key (it refuses with no sealed file or the wrong passphrase, and a refusal never deletes the file), replaces the committee, reads length 0 back from the indexer and only then deletes the sealed key locally (and the plaintext copy in `five.json`). It also relabels the run in `evidence/runs-*.json` to `conforming: true`. It needs no proof server (the maintenance update carries no proof). The fee is paid by the first wallet in `five.json` (`--wallet <name>` to change). With no `five.json` it stops with `REFUSED: no five-wallet file at …` and **never creates wallets**; run `five-wallet:init` first.
+
+A re-run continues instead of starting over. The contract address and deploy key are saved to `five.json` before the deploy tx is submitted, and the deploy tx id as soon as it is submitted. If the run dies before the chain confirms, the next `npm run five-wallet` picks that address up, confirms it on the indexer and carries on (lock, register, issue) rather than deploying a second contract. A saved address whose deploy was never submitted is dropped and deployed again; a submitted one that the indexer does not show is refused with a message, not replaced. If the contract is already locked (committee length 0 on the indexer), a re-run also removes the leftover local sealed deploy key. One contract has exactly one record in `evidence/runs-*.json`: the run step updates the record the `--prepare` step wrote (matched by contract address) instead of adding a second. This resume path is covered by tests with fakes (`scripts/tester/resume.test.mjs`); it has not been run against Preview.
 
 Expected output of `five-wallet` (one line per step; ids differ):
 
@@ -336,7 +372,7 @@ If the run dies between steps 1 and 3, download `tester-deploy-key-sealed`, put 
 - Phones cannot prove: the spend key is ~529 MiB and the proof needs about 8 GB plus swap. There is no remote-prover option.
 - The OS-keychain branch of the custody store is used when `secret-tool` / `security` / PasswordVault stores and reads back the secret; otherwise the 0600 file is used. Only the file path and a test hook have been exercised (see "What was verified").
 - Secrets are screened by `src/mode1/dummy-guard.ts`: a published, repeating, counting or mostly-zero value is refused for every wallet seed, Ed25519 key, opening secret and next secret.
-- If a run fails between deploy and the lock and the sealed deploy key was not restored, that contract stays unlocked (and unused: `issue` is refused, and its evidence run says `conforming: false`). Start a new run with a new `QVITRN_FIVE_JSON`.
+- If a run fails between deploy and the lock, re-run `npm run five-wallet` (it resumes the saved contract) or `five-wallet:lock`. If the sealed deploy key is lost and `five.json` no longer holds the deploy key, that contract stays unlocked (and unused: `issue` is refused, and its evidence run says `conforming: false`). Start a new run with a new `QVITRN_FIVE_JSON`.
 - Not audited.
 - A stranger cannot spend from `account-a` or `account-user`: their current secrets are private. Account `user` is retired: its hash lock is the published `0x07…07` test secret, so that half is void, but a spend still needs the Ed25519 key, which is in the private runner history.
 
@@ -348,5 +384,5 @@ Run on 2026-12-06 (IST) on Linux x86_64, 16 GB RAM, Node 24.22.1, from a fresh c
 - Step 3 without keys: run with Compact 0.37.0, exit 0 for all three contracts.
 - Step 6: local and hosted desk rendered in headless Chrome 156 (Playwright): Sample, Audit and Hold showed the values in the table; no `localStorage` written. With a stand-in server on 127.0.0.1:6300 the local desk showed "A proof server answers".
 - Step 4 (Python): run in a venv with pycryptodome, output as shown.
-- Step 8 (added 2026-12-06 IST), checked on the same Linux box: `npm test` 22 + 28 pass (guards, custody incl. the pending-secret fix, dummy-secret guard, authority gate, evidence verifier, encoding vectors); `npm run compile:mode1:keys` with Compact 0.37.0 (spend.prover 553,678,623 bytes); a proof server 9.0.2 answered on 127.0.0.1:6300 and `five-wallet` passed its preflight, then stopped at the missing wallet file / passphrase as shown; the three refusals above were run and printed those lines.
+- Step 8 (added 2026-12-06 IST), checked on the same Linux box: `npm test` 22 + 36 pass (guards, resumable deploy, one record per contract, custody incl. the pending-secret fix, dummy-secret guard, authority gate, evidence verifier, encoding vectors); `npm run compile:mode1:keys` with Compact 0.37.0 (spend.prover 553,678,623 bytes); a proof server 9.0.2 answered on 127.0.0.1:6300 and `five-wallet` passed its preflight, then stopped at the missing wallet file / passphrase as shown; the three refusals above were run and printed those lines.
 - Not run here: `npm run five-wallet` against Preview (no fee wallet or transaction was used from this repo yet), the GitHub Actions workflow (no repo secrets set, never dispatched), Docker itself, a real OS keychain.

@@ -38,7 +38,7 @@ test("the wiring: mode1 gates issue before any secret is stored or proved; five-
   assert.ok(at("issueGate(op") < at("prepareSpendCustody"), "gate must come before custody");
   assert.ok(at("prepareSpendCustody") < at("submitWithRetry"), "custody before proving");
   const five = readFileSync(new URL("./five-wallet.mjs", import.meta.url), "utf8");
-  const order = ["deployMode1(", "lockAuthority(", "assertAuthorityLocked(", "registerAccount(", "spendAccount("].map((n) => five.indexOf(n));
+  const order = ["resumeOrDeploy(", "lockAuthority(", "assertAuthorityLocked(", "registerAccount(", "spendAccount("].map((n) => five.indexOf(n));
   assert.ok(order.every((v) => v > 0), "all steps present");
   assert.deepEqual([...order].sort((a, b) => a - b), order, "deploy, lock, assert, register, then spend/issue");
 });

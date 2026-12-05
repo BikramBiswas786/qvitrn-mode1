@@ -69,6 +69,15 @@ export function loadOrCreateFive(env = process.env) {
   return { path, five };
 }
 
+// For commands that must never create wallets (five-wallet:lock).
+export function loadFiveStrict(env = process.env) {
+  const path = defaultFiveFile(env);
+  if (!existsSync(path)) {
+    throw new Error(`REFUSED: no five-wallet file at ${path}. This command never creates wallets. Run \`npm run five-wallet:init\` first, or point QVITRN_FIVE_FILE at the file the deploy used.`);
+  }
+  return loadOrCreateFive(env);
+}
+
 export function saveFive(path, five) {
   writePrivateJson(path, five);
 }

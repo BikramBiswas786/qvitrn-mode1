@@ -9,6 +9,7 @@
 import { readFile, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { openText, sealText } from "../../src/mode1/backup.ts";
+import { committeeLength } from "../evidence-labels.mjs";
 import { accountFile, custodyDir, writePrivate } from "../../src/mode1/custody.ts";
 
 export const DEPLOY_KEY_ACCOUNT = "deploy-key";
@@ -78,4 +79,13 @@ export async function sealThenLock({ address, signingKey, passphrase, lock, dir 
   const result = await lock(key);
   await removeSealedDeployKey(address, dir);
   return result;
+}
+
+/** Re-run cleanup: once the indexer shows committee length 0, the local sealed deploy key is not needed. */
+export async function removeSealedIfLocked(address, authority, dir = contractCustodyDir(address)) {
+  if (committeeLength(authority) !== 0) return false;
+  const path = sealedDeployKeyPath(address, dir);
+  const had = await stat(path).then(() => true, () => false);
+  await removeSealedDeployKey(address, dir);
+  return had;
 }

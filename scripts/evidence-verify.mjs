@@ -2,7 +2,7 @@
 // lookup(txId) -> { hash, block: { height, hash }, contractActions: [{ address }] } | null
 import { labelProblems, committeeLength } from "./evidence-labels.mjs";
 
-const CONTRACT_OPS = new Set(["deploy", "register", "issue", "transfer"]);
+const CONTRACT_OPS = new Set(["deploy", "lock-authority", "register", "issue", "transfer"]);
 
 // authorityLookup(address) -> { committee: [...] } | null  (optional; needed to re-check "conforming": true)
 export function indexerAuthorityLookup(indexer, fetchImpl = fetch) {
