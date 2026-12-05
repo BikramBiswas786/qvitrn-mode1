@@ -7,6 +7,8 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileS
 import { homedir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { randomBytes } from "node:crypto";
+import { assertRealSecret } from "../../src/mode1/dummy-guard.ts";
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SEED = /^[0-9a-f]{64}$/;
@@ -44,6 +46,7 @@ export function loadFunderSeed(env = process.env, root = REPO_ROOT) {
   if (env.QVITRN_WALLET_SEED) {
     const seed = env.QVITRN_WALLET_SEED.trim().toLowerCase();
     if (!SEED.test(seed)) throw new Error("QVITRN_WALLET_SEED is not a 32-byte hex seed.");
+    assertRealSecret(seed, "QVITRN_WALLET_SEED");
     return { seed, source: "env QVITRN_WALLET_SEED" };
   }
   const path = defaultWalletFile(env);
@@ -57,6 +60,7 @@ export function loadFunderSeed(env = process.env, root = REPO_ROOT) {
   if (parsed.network !== "preview") throw new Error(`REFUSED: ${path} says network "${parsed.network}". Preview only.`);
   const seed = String(parsed.seed ?? "").trim().toLowerCase();
   if (!SEED.test(seed)) throw new Error(`${path} has no 32-byte hex "seed".`);
+  assertRealSecret(seed, "fee wallet seed");
   return { seed, source: path };
 }
 
@@ -87,4 +91,15 @@ export function writePrivateJson(path, value, root = REPO_ROOT) {
 export function readPrivateJson(path, root = REPO_ROOT) {
   assertPrivateOutsideRepo(path, root);
   return JSON.parse(readFileSync(path, "utf8"));
+}
+
+// `npm run five-wallet:init`: a fresh fee wallet. Writes {network, seed} (mode 0600, outside the repo)
+// and never overwrites an existing file. The seed is random; it is never printed.
+export function createFunderFile(env = process.env, root = REPO_ROOT) {
+  const path = defaultWalletFile(env);
+  if (existsSync(path)) return { path, created: false };
+  const seed = randomBytes(32).toString("hex");
+  assertRealSecret(seed, "fee wallet seed");
+  writePrivateJson(path, { network: "preview", note: "Q-VITRN tester fee wallet. Preview only. Never commit or share.", seed }, root);
+  return { path, created: true };
 }

@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, chmodSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync, chmodSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { PREVIEW, assertPreviewNetwork, assertLocalProofServer, previewConfigFromEnv, isLoopbackUrl } from "./preview.mjs";
-import { loadFunderSeed, REPO_ROOT, writePrivateJson } from "./wallet-file.mjs";
+import { loadFunderSeed, REPO_ROOT, writePrivateJson, createFunderFile } from "./wallet-file.mjs";
 import { writeEvidence } from "./common.mjs";
 import { verifyRunsFile } from "../evidence-verify.mjs";
 
-const SEED = "ab".repeat(32);
+const SEED = randomBytes(32).toString("hex");
 const okConfig = { networkId: "preview", indexer: PREVIEW.indexer, indexerWs: PREVIEW.indexerWs, relay: PREVIEW.relay };
 const fakeFetch = (status, body) => {
   const calls = [];
@@ -73,6 +74,12 @@ test("the wallet file must be outside the repo, private, and Preview; the seed n
     assert.throws(() => writePrivateJson(join(REPO_ROOT, "evidence", "x.json"), {}), /inside the repository/);
     assert.equal(loadFunderSeed({ QVITRN_WALLET_SEED: SEED }).seed, SEED);
     assert.throws(() => loadFunderSeed({ QVITRN_WALLET_SEED: "12" }), /not a 32-byte/);
+    // dummy seeds are refused (env and file), without echoing the value
+    for (const dummy of ["07".repeat(32), "ab".repeat(32), "00".repeat(31) + "01"]) {
+      assert.throws(() => loadFunderSeed({ QVITRN_WALLET_SEED: dummy }), (e) => /refusing/.test(e.message) && !e.message.includes(dummy));
+      writeFileSync(path, JSON.stringify({ network: "preview", seed: dummy }));
+      assert.throws(() => loadFunderSeed({ QVITRN_WALLET_FILE: path }), (e) => /refusing/.test(e.message) && !e.message.includes(dummy));
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -127,4 +134,21 @@ test("check-evidence fails on a missing tx, a wrong hash or block, another contr
   assert.equal(notPreview.ok, false);
   const noHash = await verifyRunsFile({ network: "preview", runs: [{ contract: "x", entries: [{ op: "fund-night", tx: "01" }] }] }, lookupFrom(chain));
   assert.match(noHash.problems.join(), /no indexer hash/);
+});
+
+test("five-wallet:init writes a fresh fee wallet once, private, outside the repo, never overwriting", () => {
+  const dir = mkdtempSync(join(tmpdir(), "qvitrn-init-"));
+  try {
+    const env = { QVITRN_WALLET_FILE: join(dir, "w", "wallet.json") };
+    const first = createFunderFile(env);
+    assert.equal(first.created, true);
+    const seed = loadFunderSeed(env).seed;
+    assert.match(seed, /^[0-9a-f]{64}$/);
+    assert.equal(statSync(first.path).mode & 0o077, 0);
+    assert.equal(createFunderFile(env).created, false);
+    assert.equal(loadFunderSeed(env).seed, seed);
+    assert.throws(() => createFunderFile({ QVITRN_WALLET_FILE: join(REPO_ROOT, "wallet.json") }), /inside the repository/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

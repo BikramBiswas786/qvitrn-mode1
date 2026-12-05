@@ -94,10 +94,11 @@ test("a pending record that does not verify is refused, never replaced", async (
 
 test("a pending secret file without a receipt is refused, never replaced", async () => {
   await withDir(async (dir) => {
-    await writeFile(join(dir, "w4.secret"), "ab".repeat(32), { mode: 0o600 });
+    const stray = hex(generateNextSecret())!;
+    await writeFile(join(dir, "w4.secret"), stray, { mode: 0o600 });
     const gate = await prepareSpendCustody({ account: "w4", passphrase: "desktop-user", dir });
     assert.equal(gate.ok, false);
-    assert.equal((await readFile(join(dir, "w4.secret"), "utf8")).trim(), "ab".repeat(32));
+    assert.equal((await readFile(join(dir, "w4.secret"), "utf8")).trim(), stray);
   });
 });
 
@@ -140,5 +141,19 @@ test("sealed-only copies (no plaintext) restore both the current and the pending
       await rm(sealedDir, { recursive: true, force: true });
       await rm(target, { recursive: true, force: true });
     }
+  });
+});
+
+test("custody refuses dummy secrets before storing anything", async () => {
+  await withDir(async (dir) => {
+    for (const dummy of [Buffer.alloc(32, 7), Buffer.alloc(32, 0xab), Buffer.from(Array.from({ length: 32 }, (_, i) => i))]) {
+      const next = await prepareSpendCustody({ account: "w8", passphrase: "desktop-user", next: dummy, dir });
+      assert.equal(next.ok, false);
+      assert.equal(JSON.stringify(next).includes(hex(dummy)!), false);
+      const cur = await storeCurrentSecret({ account: "w8", secret: dummy, passphrase: "desktop-user", dir });
+      assert.equal(cur.ok, false);
+    }
+    assert.equal(await currentSecret("w8", dir), null);
+    assert.equal(await pendingSecret("w8", dir), null);
   });
 });

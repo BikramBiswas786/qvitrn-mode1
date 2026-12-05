@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 
 import { freemem, totalmem } from "node:os";
 import { join } from "node:path";
 import { assertLocalProofServer, previewConfigFromEnv } from "./preview.mjs";
+import { assertRealSecret } from "../../src/mode1/dummy-guard.ts";
 import { assertPrivateOutsideRepo, defaultFiveFile, readPrivateJson, REPO_ROOT, writePrivateJson } from "./wallet-file.mjs";
 
 export function memoryKb() {
@@ -46,6 +47,10 @@ export function loadOrCreateFive(env = process.env) {
     const five = readPrivateJson(path);
     if (five.network !== "preview" || !Array.isArray(five.wallets) || five.wallets.length !== 5) {
       throw new Error(`${path} is not a Preview five-wallet file.`);
+    }
+    for (const w of five.wallets) {
+      assertRealSecret(w.seed, `${w.name} wallet seed`);
+      assertRealSecret(w.edSecret, `${w.name} Ed25519 key`);
     }
     return { path, five };
   }

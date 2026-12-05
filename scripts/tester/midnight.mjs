@@ -13,6 +13,7 @@ import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-
 import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-provider";
 import { levelPrivateStateProvider } from "@midnightntwrk/midnight-js-level-private-state-provider";
 import { assertPreviewNetwork, assertLocalProofServer } from "./preview.mjs";
+import { assertRealSecret } from "../../src/mode1/dummy-guard.ts";
 
 globalThis.WebSocket = ws;
 // NIGHT is the native (system) unshielded token; fees are paid in Dust generated from it.
@@ -33,6 +34,7 @@ const keyText = (value) => {
 
 export async function openWallet(seedHex, config, label = "wallet") {
   assertPreviewNetwork(config);
+  assertRealSecret(seedHex, `${label} wallet seed`);
   const seeds = sdk.WalletSeeds.fromMasterSeed(Buffer.from(seedHex, "hex"));
   const keystore = sdk.createKeystore({ kind: "schnorr", secret: seeds.unshielded }, "preview");
   const unshieldedKey = sdk.PublicKey.fromKeyStore(keystore);
@@ -141,6 +143,7 @@ export function contractProviders(handle, config, zkConfigPath, storeName) {
     midnightProvider,
     config: { networkId: "preview", ttlSeconds: 3600 },
     proofServerUrl: config.proofServer,
+    indexerUrl: config.indexer,
   };
 }
 

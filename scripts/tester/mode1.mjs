@@ -20,6 +20,8 @@ import {
   storeCurrentSecret,
 } from "../../src/mode1/custody.ts";
 import { assertLocalProofServer } from "./preview.mjs";
+import { assertRealSecret } from "../../src/mode1/dummy-guard.ts";
+import { issueGate } from "./authority.mjs";
 import { idOf, log, sleep, causeText } from "./midnight.mjs";
 import { REPO_ROOT } from "./wallet-file.mjs";
 
@@ -95,6 +97,7 @@ async function submitWithRetry(providers, address, circuitId, args, compiled, la
 
 // Deploys a fresh Mode 1 contract with `minterName` as the only issuer.
 export async function deployMode1(providers, minterName, minterEdSecretHex) {
+  assertRealSecret(minterEdSecretHex, "issuer Ed25519 key");
   await assertLocalProofServer(providers.proofServerUrl);
   const deployed = await deployContract(providers, {
     compiledContract: compiledWith(new Uint8Array(32), new Uint8Array(32)),
@@ -102,12 +105,14 @@ export async function deployMode1(providers, minterName, minterEdSecretHex) {
     initialPrivateState: {},
     args: [pad(minterName), edPublic(minterEdSecretHex)],
   });
-  return { address: deployed.deployTxData.public.contractAddress, tx: idOf(deployed), deployed };
+  // The deploy key is returned so the caller can store it BEFORE the authority is locked.
+  return { address: deployed.deployTxData.public.contractAddress, tx: idOf(deployed), signingKey: deployed.deployTxData?.private?.signingKey };
 }
 
 // Register: the opening secret is stored (read-back + sealed backup) BEFORE the proof starts.
 export async function registerAccount(providers, address, { name, edSecret }, passphrase) {
   const contractId = Buffer.from(address, "hex");
+  assertRealSecret(edSecret, `${name} Ed25519 key`);
   const account = pad(name);
   const dir = accountDir(address);
   const who = custodyName(name);
@@ -118,12 +123,13 @@ export async function registerAccount(providers, address, { name, edSecret }, pa
     throw new Error(`${name} is already registered with a key this machine does not hold. Nothing was sent.`);
   }
   if (!opening) {
-    opening = randomBytes(32);
+    opening = assertRealSecret(randomBytes(32), `${name} opening secret`);
     const stored = await storeCurrentSecret({ account: who, secret: opening, passphrase, dir });
     if (!stored.ok) throw new Error(`${name}: ${stored.reason}`);
     opening = await currentSecret(who, dir);
     if (!opening) throw new Error(`${name}: the opening secret did not read back. Nothing was sent.`);
   }
+  assertRealSecret(opening, `${name} opening secret`);
   const keyHash = keyOf(contractId, account, opening);
   const sent = await submitWithRetry(
     providers, address, "register",
@@ -143,6 +149,10 @@ export async function spendAccount(providers, address, { name, edSecret }, passp
   const dir = accountDir(address);
   const who = custodyName(name);
   const keyFn = (secret) => keyOf(contractId, account, secret).toString("hex");
+  assertRealSecret(edSecret, `${name} Ed25519 key`);
+  // Authority lock gate: `issue` is refused unless the indexer shows committee length 0.
+  // This runs before any secret is generated, stored or proved.
+  await issueGate(op, providers.indexerUrl, address);
 
   let row = await readAccount(providers, address, account);
   if (!row) throw new Error(`${name} is not registered. Nothing was sent.`);
@@ -157,6 +167,8 @@ export async function spendAccount(providers, address, { name, edSecret }, passp
   if (!gate.ok) throw new Error(`${name}: ${gate.reason}`);
   const next = await pendingSecret(who, dir);
   if (!next) throw new Error(`${name}: the next secret did not read back. Nothing was proved.`);
+  assertRealSecret(next, `${name} next secret`);
+  assertRealSecret(open, `${name} current secret`);
   const nextKey = keyOf(contractId, account, next);
   if (nextKey.toString("hex") === row.keyHash) throw new Error(`${name}: next key equals the current key. Nothing was proved.`);
 

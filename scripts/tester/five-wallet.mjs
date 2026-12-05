@@ -13,6 +13,7 @@
 import { preflight, loadPassphrase, loadOrCreateFive, saveFive, evidencePath, writeEvidence } from "./common.mjs";
 import { loadFunderSeed } from "./wallet-file.mjs";
 import { openWallet, balances, sendNight, registerForDust, waitForDust, contractProviders, indexerLookup, log, sleep, idOf } from "./midnight.mjs";
+import { authorityOf, assertAuthorityLocked, keyForStorage, lockAuthority } from "./authority.mjs";
 import { deployMode1, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { installCliErrorHandler } from "./common.mjs";
@@ -55,8 +56,18 @@ async function indexerLookupWithWait(tx) {
 
 // 1. Funding.
 const funder = await openWallet(funderSeed.seed, config, "fee wallet");
-const funderBal = await balances(funder);
+let funderBal = await balances(funder);
 log(`fee wallet ${funderBal.unshieldedAddress}: NIGHT ${funderBal.night}, Dust ${funderBal.dust}`);
+const NEED_NIGHT = NIGHT_PER_WALLET * 5n;
+if (funderBal.night < NEED_NIGHT && funderBal.dust < MIN_DUST) {
+  throw new Error(`The fee wallet holds ${funderBal.night} NIGHT units; this run needs ${NEED_NIGHT}. Fund ${funderBal.unshieldedAddress} at https://faucet.preview.midnight.network/ and re-run. Nothing was sent.`);
+}
+// Fees are paid in Dust: register the fee wallet's own NIGHT for Dust generation first, if it has no Dust yet.
+if (funderBal.dust < MIN_DUST) {
+  const reg = await registerForDust(funder);
+  if (reg) await record({ op: "dust-register", account: "fee-wallet", tx: idOf(reg) });
+  if (!(await waitForDust(funder, MIN_DUST))) throw new Error("The fee wallet has no Dust yet. Re-run later.");
+}
 const handles = [];
 for (const w of five.wallets) {
   const handle = await openWallet(w.seed, config, w.name);
@@ -87,7 +98,10 @@ const [w1, w2, w3, w4, w5] = five.wallets;
 if (!five.contract) {
   const p1 = providersOf(0);
   const deployed = await deployMode1(p1, w1.name, w1.edSecret);
+  // Store-first for the deploy key too: it is the only thing that can lock the authority, and it
+  // is not recoverable once this process exits. It is removed again after the lock is confirmed.
   five.contract = deployed.address;
+  five.deployKey = keyForStorage(deployed.signingKey);
   saveFive(fivePath, five);
   run.contract = deployed.address;
   await record({ op: "deploy", account: w1.name, tx: deployed.tx });
@@ -95,6 +109,19 @@ if (!five.contract) {
 const address = five.contract;
 run.contract = address;
 
+// 3a. Lock the authority BEFORE anything is issued: replace the deployer's 1-of-1 maintenance
+// committee by an empty one (as Grade 2 8d15ef41 shows), confirm length 0 on the indexer.
+if (!(await authorityOf(config.indexer, address).then((a) => a && a.committee?.length === 0, () => false))) {
+  if (!five.deployKey) throw new Error("The contract is not locked and the deploy key is not in the five-wallet file. Refusing to issue.");
+  const locked = await lockAuthority(handles[0], config.indexer, address, five.deployKey);
+  if (locked.tx) await record({ op: "lock-authority", account: w1.name, tx: locked.tx });
+}
+assertAuthorityLocked(await authorityOf(config.indexer, address), `${address.slice(0, 8)}…`);
+if (five.deployKey) {
+  delete five.deployKey;
+  saveFive(fivePath, five);
+}
+log(`authority locked: maintenance committee length 0 on ${address.slice(0, 8)}…`);
 // 3. Register all five (opening secret stored before each proof).
 for (const [i, w] of five.wallets.entries()) {
   const out = await registerAccount(providersOf(i), address, w, passphrase);

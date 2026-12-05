@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawn } from "node:child_process";
 import { openAccount, sealAccount, sealBackup as sealBackupV1 } from "./backup.ts";
+import { assertRealSecret } from "./dummy-guard.ts";
 import { cutSuccessor, packSuccessor, successorId, unpackSuccessor, type Successor } from "./successor.ts";
 
 export type CustodyWhere = "keychain" | "file";
@@ -210,6 +211,11 @@ export async function prepareSpendCustody(input: {
   if (next.length !== 32 || next.every((byte) => byte === 0)) {
     return { ok: false, reason: "The next secret was empty. Nothing was stored." };
   }
+  try {
+    assertRealSecret(next, "next secret");
+  } catch (cause) {
+    return { ok: false, reason: `${(cause as Error).message}. Nothing was stored.` };
+  }
   const successor = input.successor ?? cutSuccessor();
   let successorBytes: Uint8Array;
   try {
@@ -367,6 +373,11 @@ export async function storeCurrentSecret(input: {
   if (input.secret.length !== 32 || input.secret.every((byte) => byte === 0)) {
     return { ok: false, reason: "The secret was empty. Nothing was stored." };
   }
+  try {
+    assertRealSecret(input.secret, "current secret");
+  } catch (cause) {
+    return { ok: false, reason: `${(cause as Error).message}. Nothing was stored.` };
+  }
   const dir = input.dir ?? custodyDir();
   const secretHex = hex(input.secret);
   try {
@@ -459,6 +470,7 @@ export async function restoreFromSealed(input: {
     if (await exists(currentBackup)) {
       const sealed = await readFile(currentBackup, "utf8");
       const opened = await openAccount(sealed, input.passphrase);
+      assertRealSecret(opened.next, "restored current secret");
       await writePrivate(accountFile(dir, input.account, "current"), Buffer.from(opened.next, "utf8"));
       await writePrivate(accountFile(dir, input.account, "current-backup"), Buffer.from(sealed, "utf8"));
       const back = await currentSecret(input.account, dir);
@@ -475,6 +487,7 @@ export async function restoreFromSealed(input: {
         if (sha256(sealedBytes) !== receipt.backupSha256) return { ...out, reason: "pending backup does not match its receipt" };
         const opened = await openAccount(Buffer.from(sealedBytes).toString("utf8"), input.passphrase);
         if (!opened.successor) return { ...out, reason: "pending backup has no lattice key" };
+        assertRealSecret(opened.next, "restored pending secret");
         await writePrivate(accountFile(dir, input.account, "secret"), Buffer.from(opened.next, "utf8"));
         await writePrivate(accountFile(dir, input.account, "successor"), packSuccessor(opened.successor));
         await writePrivate(accountFile(dir, input.account, "backup"), sealedBytes);
