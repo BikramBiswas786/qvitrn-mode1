@@ -2,23 +2,23 @@
 
 ## How to test (short version)
 
-Repo: `BikramBiswas786/qvitrn-mode1` (private for now). Hosted desk: <https://qvitrn-mode1-desk.netlify.app/>. Midnight Preview only; nothing below sends a transaction.
+Repo: `BikramBiswas786/qvitrn-mode1` (private for now). Hosted desk: <https://qvitrn-mode1-desk.netlify.app/>. Midnight Preview only. Nothing in this short version sends a transaction; the spend path that does is step 8.
 
 ```sh
 git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
 npm install                       # Node 22.6+
-npm test                          # 9 + 2 tests pass
+npm test                          # 15 + 11 tests pass
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer
 npm run check-evidence            # 69 run transactions found on the indexer (see EVIDENCE.md)
 npm run desk                      # desk page on http://127.0.0.1:8080/
 ```
 
-Optional: compile with Compact 0.37.0 (`npm run compile:mode1`), run the proof server 9.0.2 on 127.0.0.1:6300 (step 6). Limits: README.md. Custody rule and known issues: SECURITY.md.
+Optional: compile with Compact 0.37.0 (`npm run compile:mode1`), run the proof server 9.0.2 on 127.0.0.1:6300 (step 6). To send transactions on Preview with five fresh wallets, see step 8. Limits: README.md. Custody rule and known issues: SECURITY.md.
 
 ## Full guide
 
-Everything in steps 1 to 6 is read-only or local. Nothing in this guide sends a transaction. Commands are run from the repo root.
+Everything in steps 1 to 7 is read-only or local. Only step 8 sends transactions (Midnight Preview only). Commands are run from the repo root.
 
 ## 0. Prerequisites
 
@@ -229,20 +229,98 @@ npm run -s desk-cli -- --check --account account-test --dir ./custody
 ls -l ./custody                     # account-test.{secret,backup.json,receipt.json,successor}, all -rw-------
 ```
 
-`./custody/` is git-ignored. A passphrase under 8 characters exits 2 with `{"ok":false}` and writes nothing. Running the first command again **replaces** the stored next secret; see SECURITY.md, known issue 1.
+`./custody/` is git-ignored. A passphrase under 8 characters exits 2 with `{"ok":false}` and writes nothing. Running the first command again while a next secret is armed **keeps** that pending secret (`reused`); it is only replaced after the chain shows the rotation. See SECURITY.md, known issue 1 (fixed).
 
 Without `--dir` it writes to `~/.qvitrn/mode1/`.
 
-## Optional: a spend (not included, not verified from this repo)
+## 8. How to test a spend on Preview (five fresh wallets)
 
-This repo has no register or spend script. The Preview spends were run from a separate private runner whose scripts include wallet material, so they were not copied. A spend from your own machine needs:
+This step **sends transactions on Midnight Preview**. It refuses any other network: the network id must be `preview` and the indexer and relay hosts must be `indexer.preview.midnight.network` / `rpc.preview.midnight.network` (`scripts/tester/preview.mjs`). It refuses any proof server that is not on 127.0.0.1 or does not answer `9.0.2` on `/version`, and it checks again right before each proof and before each broadcast.
 
-- the `spend` proving keys from `npm run compile:mode1:keys` (about 529 MiB for `spend.prover`);
-- the proof server 9.0.2 on 127.0.0.1:6300 and 8 GB of RAM or more plus swap (the Preview spends ran on an 8 GB runner with 10 GB of swap);
-- a Preview wallet with tNIGHT and generated DUST for fees, from the faucet at <https://faucet.preview.midnight.network/>;
-- a registered account on Mode 1 (account names are first-come; `register` needs a fresh `keyOf` commitment and an Ed25519 signature), and its current secret.
+What it does (`scripts/tester/five-wallet.mjs`):
 
-A stranger cannot spend from `account-a`, `account-user` or `user`: their secrets are private.
+1. Creates five fresh wallets once (each: a Midnight wallet seed that pays its own fees, an Ed25519 key, and a Mode 1 account name `t1-…` to `t5-…`) in `~/.qvitrn/five.json`, mode 0600.
+2. Your fee wallet sends each one tNIGHT; each wallet registers its NIGHT for Dust generation (fees on Midnight are paid in Dust) and waits until it has Dust.
+3. Deploys a **fresh** Mode 1 contract (same `contracts/qvitrn-hybrid-3.compact`) with `t1` as the only issuer. It does not touch `f125cd8d…` or its accounts.
+4. Registers all five accounts. Each opening secret is stored (0600 file, read back) and sealed (AES-256-GCM, read back) **before** its proof starts.
+5. `t1` issues 100, then `t1→t2 40`, `t2→t3 20`, `t3→t4 10`, `t4→t5 5`, `t5→t1 1`. Every spend is store-first: the next secret is generated, stored with read-back and sealed before the proof; any failure stops the run before anything is proved. The pending secret becomes the current one only when the indexer shows `keyOf(next)` for that account. A re-run reuses a pending secret; it never replaces it.
+6. Writes `evidence/runs-<YYYY-MM-DD>.json`: for every transaction the op, account, amount, transaction id, indexer hash, block height and block hash. No seed, key or secret is written there.
+
+### Prerequisites
+
+| Need | Notes |
+|---|---|
+| Lace wallet set to **Preview**, with tNIGHT | Use it as the fee wallet. Get tNIGHT from the faucet <https://faucet.preview.midnight.network/>. Export its 32-byte master seed as hex for the wallet file below. Preview only; never use a wallet that holds real funds. |
+| Proof server 9.0.2 on 127.0.0.1:6300 | `docker run -d -p 127.0.0.1:6300:6300 midnightntwrk/proof-server:9.0.2`, then `npm run proof-server:check`. Bind it to 127.0.0.1: it sees your secrets. |
+| 8 GB RAM plus swap | The `spend` proving key is ~529 MiB; the earlier Preview spends used an 8 GB runner plus 10 GB swap. The script refuses under ~7.5 GB RAM+swap unless `QVITRN_ALLOW_LOW_RAM=1`. |
+| Compact 0.37.0 keys | `npm run compile:mode1:keys` (writes `managed/mode1/keys/`, ~133 s on a 16 GB box). |
+| Node 22.6+ | `npm install` pulls the Midnight JS SDK packages pinned in `package.json`. |
+
+### Files (all outside the repo; the scripts refuse a path inside it, or a file other users can read)
+
+```sh
+mkdir -p ~/.qvitrn && chmod 700 ~/.qvitrn
+# Fee wallet (Preview tNIGHT). Or set QVITRN_WALLET_SEED instead of a file.
+printf '{"network":"preview","seed":"<64 hex master seed>"}' > ~/.qvitrn/wallet.json
+chmod 600 ~/.qvitrn/wallet.json
+# Passphrase for the AES-256-GCM custody backups (8+ characters; nobody can reset it).
+printf '%s' '<your passphrase>' > ~/.qvitrn/pass.txt && chmod 600 ~/.qvitrn/pass.txt
+```
+
+Overrides: `QVITRN_WALLET_FILE`, `QVITRN_WALLET_SEED`, `QVITRN_FIVE_FILE` (default `~/.qvitrn/five.json`), `QVITRN_CUSTODY_DIR` (default `~/.qvitrn/mode1`), `QVITRN_PASSPHRASE_FILE`. `.gitignore` also covers these names in case one lands in the tree.
+
+### Commands
+
+```sh
+npm run compile:mode1:keys
+npm run proof-server:check                 # PASS proof server 9.0.2 at http://127.0.0.1:6300
+npm run five-wallet:init                   # five-wallet file ~/.qvitrn/five.json: t1-…, t2-…, … (names only)
+QVITRN_PASSPHRASE_FILE=~/.qvitrn/pass.txt npm run five-wallet
+npm run check-evidence                     # re-verifies evidence/runs-*.json on the Preview indexer
+```
+
+Expected output of `five-wallet` (one line per step; ids differ):
+
+```
+… preview ok; proof server 9.0.2 on http://127.0.0.1:6300; 16.0 GB RAM+swap
+… fee wallet mn_addr_preview1…: NIGHT …, Dust …
+… fund-night t1-… tx 00… block … hash …
+… dust-register t1-… tx 00… block … hash …
+  (… the same for t2 to t5 …)
+… deploy t1-… tx 00… block … hash …
+… register t1-… tx 00… block … hash …        (× 5)
+… issue t1-… tx 00… block … hash …
+… transfer t1-… tx 00… block … hash …        (× 5)
+… DONE contract <64 hex>; evidence evidence/runs-YYYY-MM-DD.json. Verify: npm run check-evidence
+```
+
+Expected output of `check-evidence` for a tester file: `tester file runs-YYYY-MM-DD.json: N tx found, 0 problem(s)`, then one `ok … | block … | hash …` line per transaction. It exits 1 if any transaction is missing, its hash or block differs from the file, or a contract call does not touch the recorded contract.
+
+Single calls against the same contract: `npm run spend -- register --wallet t1-…`, `npm run spend -- issue --wallet t1-… --amount 5`, `npm run spend -- transfer --wallet t2-… --to t3-… --amount 1`.
+
+Refusals you should see (no transaction is sent in any of these):
+
+```
+QVITRN_NETWORK_ID=mainnet npm run five-wallet
+# ERROR: REFUSED: Preview only. network id is "mainnet", not "preview". Nothing was sent.
+QVITRN_PROOF_SERVER=https://prover.example.com npm run five-wallet
+# ERROR: REFUSED: the proof server must be on this machine (127.0.0.1). Nothing was proved.
+QVITRN_PROOF_SERVER=http://127.0.0.1:6399 npm run five-wallet        # nothing listening there
+# ERROR: REFUSED: no proof server answered at http://127.0.0.1:6399/version (fetch failed). Nothing was proved.
+```
+
+### On GitHub Actions instead of your machine
+
+`.github/workflows/five-wallet.yml` runs the same command on a runner (manual `workflow_dispatch`; type `preview` to confirm). It starts the proof server 9.0.2 in Docker on 127.0.0.1:6300, adds 10 GB swap and compiles the keys. It reads three repo secrets: `QVITRN_WALLET_SEED`, `QVITRN_FIVE_JSON` (the contents of your `~/.qvitrn/five.json` from `npm run five-wallet:init`) and `QVITRN_PASSPHRASE`. It uploads the evidence file and the **sealed** custody files only (`*.backup.json`, `*.current-backup.json`, `*.receipt.json`), never the passphrase or a plaintext secret. To continue from those accounts on your machine: download the `tester-custody-sealed` artifact, then `QVITRN_PASSPHRASE_FILE=~/.qvitrn/pass.txt npm run custody:restore -- --from <artifact dir>/<path to the contract folder> --contract <address>`. If the artifact expires (90 days) and nobody restored it, the accounts it covered are frozen; that is the custody rule.
+
+### Limits of this step
+
+- Preview only; the scripts refuse anything else. Do not use real funds.
+- The Compact proof is an elliptic-curve zk-SNARK; the Ed25519 half is classical. Not post-quantum end to end.
+- Phones cannot prove: the spend key is ~529 MiB and the proof needs about 8 GB plus swap. There is no remote-prover option.
+- The OS-keychain branch of the custody store is used when `secret-tool` / `security` / PasswordVault stores and reads back the secret; otherwise the 0600 file is used. Only the file path and a test hook have been exercised (see "What was verified").
+- The new contract keeps the default one-key maintenance authority of the deploying wallet; the script does not replace it.
+- Not audited.
 
 ## What was verified for this guide
 
@@ -252,4 +330,5 @@ Run on 2026-12-06 (IST) on Linux x86_64, 16 GB RAM, Node 24.22.1, from a fresh c
 - Step 3 without keys: run with Compact 0.37.0, exit 0 for all three contracts.
 - Step 6: local and hosted desk rendered in headless Chrome 156 (Playwright): Sample, Audit and Hold showed the values in the table; no `localStorage` written. With a stand-in server on 127.0.0.1:6300 the local desk showed "A proof server answers".
 - Step 4 (Python): run in a venv with pycryptodome, output as shown.
-- Not run here: Docker and the proof server, `proof-server:check`, any spend.
+- Step 8 (added 2026-12-06 IST), checked on the same Linux box: `npm test` 15 + 11 pass (guards, custody incl. the pending-secret fix, evidence verifier, encoding vectors); `npm run compile:mode1:keys` with Compact 0.37.0 (spend.prover 553,678,623 bytes); a proof server 9.0.2 answered on 127.0.0.1:6300 and `five-wallet` passed its preflight, then stopped at the missing wallet file / passphrase as shown; the three refusals above were run and printed those lines.
+- Not run here: `npm run five-wallet` against Preview (no fee wallet or transaction was used from this repo yet), the GitHub Actions workflow (no repo secrets set, never dispatched), Docker itself, a real OS keychain.

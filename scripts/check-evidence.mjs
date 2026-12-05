@@ -1,7 +1,11 @@
 // Read-only: look up every transaction identifier in evidence/runs.json on the Preview indexer
 // and print block height, time, indexer transaction hash and the contract each call touched.
+// Then re-verify every tester run file evidence/runs-<YYYY-MM-DD>.json written by
+// `npm run five-wallet` / `npm run spend`: each tx must be on the indexer with the recorded
+// hash and block, and contract calls must touch the recorded contract.
 // Usage: node scripts/check-evidence.mjs [runId]
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { verifyRunsFile } from "./evidence-verify.mjs";
 
 const INDEXER = process.env.INDEXER_URL || "https://indexer.preview.midnight.network/api/v4/graphql";
 const { runs } = JSON.parse(readFileSync(new URL("../evidence/runs.json", import.meta.url), "utf8"));
@@ -15,7 +19,7 @@ async function lookup(identifier) {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      query: "query($i: HexEncoded!) { transactions(offset: { identifier: $i }) { hash block { height timestamp } contractActions { __typename address } } }",
+      query: "query($i: HexEncoded!) { transactions(offset: { identifier: $i }) { hash block { height hash timestamp } contractActions { __typename address } } }",
       variables: { i: identifier },
     }),
   });
@@ -45,4 +49,14 @@ for (const run of runs) {
   }
 }
 console.log(`found ${found}, missing ${missing}, other-contract ${other}`);
-process.exit(missing || other ? 1 : 0);
+
+let testerProblems = 0;
+const dir = new URL("../evidence/", import.meta.url);
+for (const name of readdirSync(dir).filter((f) => /^runs-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()) {
+  const result = await verifyRunsFile(JSON.parse(readFileSync(new URL(name, dir), "utf8")), lookup);
+  console.log(`tester file ${name}: ${result.rows.length} tx found, ${result.problems.length} problem(s)`);
+  for (const row of result.rows) console.log(`  ok ${row.label} | block ${row.block} | hash ${row.hash}`);
+  for (const problem of result.problems) console.log(`  FAIL ${problem}`);
+  testerProblems += result.problems.length;
+}
+process.exit(missing || other || testerProblems ? 1 : 0);

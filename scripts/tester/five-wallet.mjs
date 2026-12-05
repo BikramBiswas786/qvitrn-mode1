@@ -1,0 +1,127 @@
+// npm run five-wallet
+// Five fresh Preview wallets: fund each with tNIGHT from your fee wallet, register that NIGHT
+// for Dust (fees), deploy a fresh Mode 1 contract with wallet 1 as issuer, register all five
+// accounts, issue to wallet 1, then pass tokens t1 -> t2 -> t3 -> t4 -> t5 -> t1.
+// Writes evidence/runs-<YYYY-MM-DD>.json (public identifiers only); `npm run check-evidence`
+// re-verifies it on the Preview indexer.
+//
+// Inputs (all outside the repo):
+//   QVITRN_WALLET_FILE (default ~/.qvitrn/wallet.json) or QVITRN_WALLET_SEED  - fee wallet with tNIGHT
+//   QVITRN_FIVE_FILE   (default ~/.qvitrn/five.json)   - created on first run, mode 0600
+//   QVITRN_PASSPHRASE_FILE                              - seals the AES-256-GCM custody backups
+//   QVITRN_CUSTODY_DIR (default ~/.qvitrn/mode1)       - Mode 1 secrets, store-first
+import { preflight, loadPassphrase, loadOrCreateFive, saveFive, evidencePath, writeEvidence } from "./common.mjs";
+import { loadFunderSeed } from "./wallet-file.mjs";
+import { openWallet, balances, sendNight, registerForDust, waitForDust, contractProviders, indexerLookup, log, sleep, idOf } from "./midnight.mjs";
+import { deployMode1, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
+import { existsSync, readFileSync } from "node:fs";
+import { installCliErrorHandler } from "./common.mjs";
+installCliErrorHandler();
+
+// Amounts are in the smallest on-chain unit. Defaults: 100_000_000 NIGHT units per wallet, and wait
+// until each wallet holds 10^15 specks of Dust before it pays a fee. Override with env if needed.
+const NIGHT_PER_WALLET = BigInt(process.env.QVITRN_NIGHT_PER_WALLET || "100000000");
+const MIN_DUST = BigInt(process.env.QVITRN_MIN_DUST || "1000000000000000");
+
+const { config, proofServerVersion, usableGb } = await preflight();
+log(`preview ok; proof server ${proofServerVersion} on ${config.proofServer}; ${usableGb.toFixed(1)} GB RAM+swap`);
+const passphrase = loadPassphrase();
+const funderSeed = loadFunderSeed();
+const { path: fivePath, five } = loadOrCreateFive();
+log(`five-wallet file: ${fivePath} (${five.wallets.map((w) => w.name).join(", ")})`);
+
+const outPath = evidencePath();
+const evidence = existsSync(outPath)
+  ? JSON.parse(readFileSync(outPath, "utf8"))
+  : { network: "preview", profile: "qvitrn-hybrid-3", proofServer: proofServerVersion, runs: [] };
+const run = { startedAt: new Date().toISOString(), contract: five.contract ?? null, wallets: [], entries: [] };
+evidence.runs.push(run);
+const record = async (entry) => {
+  const found = entry.tx ? await indexerLookupWithWait(entry.tx) : null;
+  const row = { ...entry, indexerHash: found?.hash ?? null, block: found?.block?.height ?? null, blockHash: found?.block?.hash ?? null };
+  run.entries.push(row);
+  writeEvidence(outPath, evidence);
+  log(`${row.op} ${row.account ?? ""} tx ${row.tx} block ${row.block} hash ${row.indexerHash}`);
+  return row;
+};
+async function indexerLookupWithWait(tx) {
+  for (let i = 0; i < 30; i += 1) {
+    const found = await indexerLookup(tx, config.indexer).catch(() => null);
+    if (found) return found;
+    await sleep(10_000);
+  }
+  return null;
+}
+
+// 1. Funding.
+const funder = await openWallet(funderSeed.seed, config, "fee wallet");
+const funderBal = await balances(funder);
+log(`fee wallet ${funderBal.unshieldedAddress}: NIGHT ${funderBal.night}, Dust ${funderBal.dust}`);
+const handles = [];
+for (const w of five.wallets) {
+  const handle = await openWallet(w.seed, config, w.name);
+  let bal = await balances(handle);
+  run.wallets.push({ name: w.name, unshieldedAddress: bal.unshieldedAddress });
+  if (bal.night < NIGHT_PER_WALLET && bal.dust < MIN_DUST) {
+    const tx = await sendNight(funder, bal.unshieldedAddress, NIGHT_PER_WALLET);
+    await record({ op: "fund-night", account: w.name, amount: NIGHT_PER_WALLET.toString(), to: bal.unshieldedAddress, tx: idOf(tx) });
+    for (let i = 0; i < 60 && bal.night < NIGHT_PER_WALLET; i += 1) {
+      await sleep(10_000);
+      bal = await balances(handle);
+    }
+  }
+  if (bal.dust < MIN_DUST) {
+    const reg = await registerForDust(handle);
+    if (reg) await record({ op: "dust-register", account: w.name, tx: idOf(reg) });
+  }
+  handles.push(handle);
+}
+for (const [i, handle] of handles.entries()) {
+  if (!(await waitForDust(handle, MIN_DUST))) throw new Error(`${five.wallets[i].name} has no Dust for fees yet. Re-run later; funding is kept.`);
+}
+await funder.wallet.stop();
+
+// 2. Fresh Mode 1 contract, wallet 1 is the only issuer. Wallet 1 pays.
+const providersOf = (i) => contractProviders(handles[i], config, ZK_PATH, `qvitrn-tester-${five.wallets[i].name}`);
+const [w1, w2, w3, w4, w5] = five.wallets;
+if (!five.contract) {
+  const p1 = providersOf(0);
+  const deployed = await deployMode1(p1, w1.name, w1.edSecret);
+  five.contract = deployed.address;
+  saveFive(fivePath, five);
+  run.contract = deployed.address;
+  await record({ op: "deploy", account: w1.name, tx: deployed.tx });
+}
+const address = five.contract;
+run.contract = address;
+
+// 3. Register all five (opening secret stored before each proof).
+for (const [i, w] of five.wallets.entries()) {
+  const out = await registerAccount(providersOf(i), address, w, passphrase);
+  if (out.tx) await record({ op: "register", account: w.name, tx: out.tx });
+}
+
+// 4. Issue and pass along.
+const steps = [
+  [0, w1, { op: "issue", amount: 100n }],
+  [0, w1, { op: "transfer", amount: 40n, recipient: w2.name }],
+  [1, w2, { op: "transfer", amount: 20n, recipient: w3.name }],
+  [2, w3, { op: "transfer", amount: 10n, recipient: w4.name }],
+  [3, w4, { op: "transfer", amount: 5n, recipient: w5.name }],
+  [4, w5, { op: "transfer", amount: 1n, recipient: w1.name }],
+];
+const done = new Set((five.done ?? []));
+for (const [i, w, call] of steps) {
+  const key = `${call.op}:${w.name}:${call.recipient ?? ""}:${call.amount}`;
+  if (done.has(key)) continue;
+  const out = await spendAccount(providersOf(i), address, w, passphrase, call);
+  done.add(key);
+  five.done = [...done];
+  saveFive(fivePath, five);
+  await record({ op: call.op, account: w.name, amount: call.amount.toString(), to: call.recipient ?? null, tx: out.tx, settled: out.settled });
+}
+run.finishedAt = new Date().toISOString();
+writeEvidence(outPath, evidence);
+log(`DONE contract ${address}; evidence ${outPath}. Verify: npm run check-evidence`);
+for (const handle of handles) await handle.wallet.stop().catch(() => {});
+process.exit(0);

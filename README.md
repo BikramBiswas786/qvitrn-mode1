@@ -36,6 +36,9 @@ scripts/serve-desk.mjs          serves desk/ on 127.0.0.1 (and forwards /proof-s
 scripts/build-desk.mjs          static copy of the desk for hosting (desk-site/)
 scripts/check-evidence.mjs      looks up every run transaction in evidence/runs.json on the indexer
 scripts/check-verifier-keys.mjs compares locally compiled verifier keys to a deployed contract
+scripts/tester/                 tester spend path: five-wallet run, single register/issue/transfer, guards, custody restore
+scripts/evidence-verify.mjs     re-verifies evidence/runs-<date>.json on the indexer (used by check-evidence)
+.github/workflows/five-wallet.yml  manual Preview run on a GitHub runner (proof server 9.0.2 on loopback)
 evidence/runs.json    transaction identifiers from the Preview run logs
 src/mode1/            custody.ts, backup.ts, successor.ts and their tests
 desk/                 review build of the desk page (index.html, app.js)
@@ -48,8 +51,7 @@ desk/                 review build of the desk page (index.html, app.js)
 - **No ML-DSA check on chain.** Compact cannot verify ML-DSA-65. `successor.ts` cuts and seals an ML-DSA-65 key off chain for a future exit; the contract does not check it.
 - **Mode 1 and Mode 2 are not locked.** Each still has a one-key maintenance committee on Preview, so that key can still change them. Only Grade 2 shows an empty committee.
 - **Phones cannot prove a Mode 1 spend.** The spend proving key is about 529 MiB (553,678,623 bytes on the 5 Dec 2026 run). Proofs ran on an 8 GB GitHub runner with 10 GB of added swap. A separate hash-only circuit measured 412 MiB peak in the proof server; it is a different profile, not Mode 1, and was not run on a phone.
-- **The desktop sender is not finished.** `src/mode1/custody.ts` stores the next secret and a sealed backup before a proof and refuses on failure, but it is **not wired into any spend path** in this repo. Its keychain code calls `secret-tool` (Linux), `security` (macOS) and PasswordVault (Windows); only the 0600-file fallback and a test hook were run here. No spend has been made from a laptop through the OS keychain.
-- **No spend script here.** The spends on Preview were run by a separate private runner whose scripts carry wallet material, so they are not included. See SETUP.md, "Optional: a spend".
+- **The desktop sender is wired into a tester spend path but has not yet sent a transaction from this repo.** `scripts/tester/` (SETUP.md step 8) uses `src/mode1/custody.ts` store-first for register and every spend. Checked on 2026-12-06 (IST) on a 16 GB Linux box: unit tests and the preflight/refusal runs in SETUP.md "What was verified". Not yet done: a Preview run of `npm run five-wallet` from this repo, and any spend through a real OS keychain (only the 0600 file and a test hook were exercised). The earlier Preview spends (EVIDENCE.md) came from a separate private runner.
 - **Not audited.**
 
 ## Desk page
