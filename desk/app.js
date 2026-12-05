@@ -6,8 +6,11 @@ const PROFILES = [
   { id: "mode2", title: "Mode 2", address: "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2" },
   { id: "grade2", title: "Grade 2", address: "8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a" },
 ];
-// scripts/serve-desk.mjs forwards /proof-server/* to 127.0.0.1:6300 so the check is same-origin.
-const PROOF_URLS = ["/proof-server/proof-versions", "http://127.0.0.1:6300/proof-versions"];
+// When served by scripts/serve-desk.mjs on loopback, /proof-server/* is forwarded to 127.0.0.1:6300
+// (same origin, no browser prompt). A hosted copy can only reach 127.0.0.1:6300 directly, which needs the
+// browser's local-network permission and CORS headers from the proof server (see SETUP.md step 6).
+const LOCAL = ["127.0.0.1", "localhost"].includes(location.hostname);
+const PROOF_URLS = LOCAL ? ["/proof-server/proof-versions"] : ["http://127.0.0.1:6300/proof-versions"];
 
 function show(view) {
   document.querySelectorAll(".view").forEach(v => v.classList.add("hidden"));

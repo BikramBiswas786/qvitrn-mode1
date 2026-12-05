@@ -202,7 +202,18 @@ What each tab should show:
 | Prove | The `docker run` line above and the "Before every send" list. Status matches the Hold tab. |
 | Spec | The lock in plain words, the three addresses, a link to MIP #462. |
 
-The deployed page at <https://qvitrn-standard.netlify.app/> is an older version; README.md, "Desk page", lists what differs.
+### Hosted copy
+
+The same page is hosted at <https://qvitrn-mode1-desk.netlify.app/>. Sample and Audit work there as in the table. The proof-server line is different: a page on an https site can only reach `http://127.0.0.1:6300` if
+
+1. the browser allows it (Chrome 142 and later asks for "local network access" for the site; allow it), and
+2. the proof server answers with an `Access-Control-Allow-Origin` header.
+
+Checked here with Chrome 156 and a stand-in server on port 6300 (not the real proof server): without the permission Chrome blocks the request; with the permission but without the CORS header it is still blocked; with both, the page shows "A proof server answers". Whether `proof-server:9.0.2` sends that header was not checked here (no Docker). If the hosted page says "Not answering" while `npm run proof-server:check` passes, use the local desk (`npm run desk`), which reaches the proof server through its own loopback forwarder.
+
+The hosted page also logs one Content-Security-Policy error for an inline script. It comes from the Netlify toolbar script that Netlify adds to the page, not from `desk/` (blocking `/.netlify/scripts/hud` removes it).
+
+The older page at <https://qvitrn-standard.netlify.app/> is a different build; README.md, "Desk page", lists what differs.
 
 ## 7. Optional: the custody CLI (local only)
 
@@ -239,6 +250,6 @@ Run on 2026-12-06 (IST) on Linux x86_64, 16 GB RAM, Node 24.22.1, from a fresh c
 
 - Steps 1, 2, 4 (JS), 5 and 7: run, outputs as shown.
 - Step 3 without keys: run with Compact 0.37.0, exit 0 for all three contracts.
-- Step 6: page served and rendered in headless Chrome; Sample, Audit and Hold showed the values in the table with no proof server.
+- Step 6: local and hosted desk rendered in headless Chrome 156 (Playwright): Sample, Audit and Hold showed the values in the table; no `localStorage` written. With a stand-in server on 127.0.0.1:6300 the local desk showed "A proof server answers".
 - Step 4 (Python): run in a venv with pycryptodome, output as shown.
 - Not run here: Docker and the proof server, `proof-server:check`, any spend.
