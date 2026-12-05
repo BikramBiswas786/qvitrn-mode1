@@ -15,7 +15,7 @@ The proposal text is MIP pull request [midnightntwrk/midnight-improvement-propos
 
 | Profile | Contract | Source | Indexer reading on 2026-12-06 (IST) |
 |---|---|---|---|
-| Mode 1 | `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` | `contracts/qvitrn-hybrid-3.compact` | maintenance committee **1** key; accounts `account-a` (17), `account-user` (8), `user` (0); minter `account-a` |
+| Mode 1 | `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` | `contracts/qvitrn-hybrid-3.compact` | maintenance committee **1** key; accounts `account-a` (17), `account-user` (8), `user` (0, **burned**: public test secret, see SECURITY.md #7); minter `account-a` |
 | Mode 2 (optional) | `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2` | `contracts/qvitrn-rev-3.compact` | maintenance committee **1** key |
 | Grade 2 | `8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a` | `contracts/qvitrn-grade2.compact` | maintenance committee **0** |
 

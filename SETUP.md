@@ -156,7 +156,7 @@ Balances, commitments and state hashes change whenever someone spends on Preview
 - `account-user`'s commitment is not a hash you can open: the secret is private. You can only check that it is 32 bytes and changes after each spend.
 - Mode 1 and Mode 2 show committee length 1; Grade 2 shows 0.
 
-One live commitment can be recomputed by anyone, because test account `user` was registered with the vector's dummy secret (SECURITY.md, known issue 7):
+One live commitment can be recomputed by anyone, because test account `user` was registered with the vector's dummy secret. That account is **burned** (SECURITY.md, known issue 7): never send to it or use it for a test.
 
 ```sh
 node scripts/keyof.mjs --contract f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c --account user --secret 0707070707070707070707070707070707070707070707070707070707070707
@@ -242,7 +242,7 @@ This repo has no register or spend script. The Preview spends were run from a se
 - a Preview wallet with tNIGHT and generated DUST for fees, from the faucet at <https://faucet.preview.midnight.network/>;
 - a registered account on Mode 1 (account names are first-come; `register` needs a fresh `keyOf` commitment and an Ed25519 signature), and its current secret.
 
-A stranger cannot spend from `account-a`, `account-user` or `user`: their secrets are private.
+A stranger cannot spend from `account-a` or `account-user`: their secrets and signing keys are private. Account `user` is different: its hash-lock secret is the public `0x07…07` vector, so only a classical Ed25519 key gates it. It is burned and holds 0; never use it. Pick a fresh random secret for your own account (`openssl rand -hex 32`), never a vector value.
 
 ## What was verified for this guide
 
