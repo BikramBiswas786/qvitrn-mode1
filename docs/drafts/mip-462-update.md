@@ -39,3 +39,5 @@ Where the MIP describes the Mode 1 account named `user` (registered with the pub
 ## 5. Unchanged
 
 Classic ML-DSA-65 remains the default off-chain successor key. `provesHardware=false` and `qrng=false` are unchanged. Do not claim the Compact proof is post-quantum. Do not use "first", "only", or "better than" as a ranking claim. Do not add customer or revenue claims. Do not claim a spend path or a keychain path that the review app does not implement.
+
+MIP #462 check (6 Dec 2026, by Grok Bot): all 43 commits on midnightntwrk/midnight-improvement-proposals#462 are authored and committed by BikramBiswas786 using the noreply address or biswasbikram786@gmail.com, both linked to the account, and license/cla shows SUCCESS. The unlinked bikram@qvitrn commits exist only in the private qvitrn-prove-run and never reach the MIP.
