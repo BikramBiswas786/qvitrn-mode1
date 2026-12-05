@@ -329,6 +329,25 @@
       ]
     },
     {
+      "run": "47573209450",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47573209450",
+      "label": "Mode 2 holder spend",
+      "profile": "rev-holder",
+      "compiler": "0.37.0",
+      "contract": "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2",
+      "deployTx": null,
+      "calls": [
+        {
+          "step": "user-transfer",
+          "account": "account-user",
+          "op": "transfer",
+          "amount": "1",
+          "to": "account-a",
+          "tx": "00f1f004eb7354b3102f95a6d62b9f6d6ac25f433d06c545b5f7c318f7490ad32f"
+        }
+      ]
+    },
+    {
       "run": "47501202557",
       "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47501202557",
       "label": "Grade 2 separated deploy (0.36.1)",

@@ -9,8 +9,8 @@ export const CONTRACTS = {
   mode2: "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2",
   grade2: "8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a",
 };
-// Field order of the Mode 1 ledger in contracts/qvitrn-hybrid-3.compact.
-const MODE1_FIELDS = ["keyHash", "edPk", "nonceOf", "stateOf", "balances", "nfts", "lots", "records", "recordOwners", "minter", "minterPk"];
+// Field order of the Mode 1 and Mode 2 ledgers (qvitrn-hybrid-3.compact and qvitrn-rev-3.compact).
+const ACCOUNT_FIELDS = ["keyHash", "edPk", "nonceOf", "stateOf", "balances", "nfts", "lots", "records", "recordOwners", "minter", "minterPk"];
 
 async function read(address) {
   const response = await fetch(INDEXER, {
@@ -38,10 +38,10 @@ const leUint = (bytes) => {
   return n;
 };
 
-function mode1Rows(stateHex) {
+function accountRows(stateHex) {
   const state = ContractState.deserialize(Uint8Array.from(Buffer.from(stateHex, "hex")));
   const fields = state.data.state.asArray() ?? [];
-  if (fields.length !== MODE1_FIELDS.length) throw new Error(`expected ${MODE1_FIELDS.length} Mode 1 fields, got ${fields.length}`);
+  if (fields.length !== ACCOUNT_FIELDS.length) throw new Error(`expected ${ACCOUNT_FIELDS.length} account-ledger fields, got ${fields.length}`);
   const map = (index) => {
     const out = {};
     const m = fields[index].asMap();
@@ -71,7 +71,7 @@ export async function readPreview() {
       counter: authority.counter ?? null,
       stateSha256: createHash("sha256").update(Buffer.from(contract.state, "hex")).digest("hex"),
     };
-    if (id === "mode1") Object.assign(out[id], mode1Rows(contract.state));
+    if (id === "mode1" || id === "mode2") Object.assign(out[id], accountRows(contract.state));
   }
   return out;
 }

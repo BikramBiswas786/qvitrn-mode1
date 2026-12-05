@@ -10,7 +10,7 @@ npm install                       # Node 22.6+
 npm test                          # 9 + 2 tests pass
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer
-npm run check-evidence            # 79 indexer transactions found, 0 unlisted (see EVIDENCE.md)
+npm run check-evidence            # 80 indexer transactions found, 0 unlisted (see EVIDENCE.md)
 npm run desk                      # desk page on http://127.0.0.1:8080/
 ```
 
@@ -132,7 +132,7 @@ node scripts/keyof.mjs --contract 1111111111111111111111111111111111111111111111
 npm run read-preview
 ```
 
-This calls `https://indexer.preview.midnight.network/api/v4/graphql`, decodes the Mode 1 ledger with `@midnightntwrk/ledger-v9`, and prints the maintenance committee and a SHA-256 of each contract's state. Output on 2026-12-06 (IST):
+This calls `https://indexer.preview.midnight.network/api/v4/graphql`, decodes the Mode 1 and Mode 2 ledgers with `@midnightntwrk/ledger-v9`, and prints the maintenance committee and a SHA-256 of each contract's state. Output on 2026-12-06 (IST):
 
 ```
 mode1 f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c
@@ -144,13 +144,17 @@ mode1 f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c
   account user balance 0 commitment 79ca3dd5b40bf06ddd8519e99c057c65f5201473de3bfec4cd9880d2ea5a04fb
 mode2 7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2
   maintenance committee length 1 (threshold 1, counter 1)
-  state sha256 aec8b9edb4b4ee07a28bcaa309ea24a94e76fa381975aa676176ab6aae14cf2d
+  state sha256 5c27035f1b6cba266f139aaaffde68548d812410c7f9f3289fec70624a553583
+  minter account-a
+  account account-a balance 17 commitment 77ba86a350da1fa1f043c859e9d7c95916787295c0d8613aa783404e33784b08
+  account account-user balance 8 commitment 6ce9f9adc29e74a6355af2f0e4849e4864ed9842163d813513a00c4997b49f46
+  account user balance 0 commitment a86365cb80c7ac377f1a3b0a8afbb6e18ab8d41b9bf9b505a1d90da4e5d08af7
 grade2 8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a
   maintenance committee length 0 (threshold 1, counter 1)
   state sha256 4d353d7c9a9aec3569d2677034c232372e0168b264fb029aed1abb0ed5abc705
 ```
 
-Balances, commitments and state hashes change whenever someone spends on Preview. The block above is after desk spend `0033e474…` (run 47565937779, block 413969). What should hold:
+Balances, commitments and state hashes change whenever someone spends on Preview. The block above is after Mode 1 desk spend `0033e474…` (run 47565937779, block 413969) and Mode 2 holder spend `00f1f004…` (run 47573209450, block 414736). What should hold:
 
 - `account-user`'s commitment is not a hash you can open: the secret is private. You can check that it is 32 bytes and that it changes after each spend.
 - **Known limit:** Mode 1 and Mode 2 show a one-key maintenance committee (length 1, threshold 1). The authority-lock claim is checked on Grade 2, which shows length 0.
@@ -168,7 +172,7 @@ node scripts/keyof.mjs --contract f125cd8d14d0d13f43e779508ad74a026401c123f09e74
 npm run check-evidence
 ```
 
-Expected last line: `found 79, missing 0, other-contract 0, unlisted 0`. EVIDENCE.md lists every row. The indexer hashes, not the private runner links, are the public evidence.
+Expected last line: `found 80, missing 0, other-contract 0, unlisted 0`. EVIDENCE.md lists every row. The indexer hashes, not the private runner links, are the public evidence.
 
 If you compiled Mode 1 with keys (step 3, optional), compare its verifier keys to the deployed contract:
 
