@@ -1,26 +1,74 @@
 // Read-only: look up every transaction identifier in evidence/runs.json on the Preview indexer
-// and print block height, time, indexer transaction hash and the contract each call touched.
+// and print block height, time, indexer transaction hash, the contract each action touched,
+// and for a ContractCall, the circuit name in entryPoint.
+// After the listed lookups, each contract in runs.json is compared with contract.actions
+// so an indexed action missing from the file is reported as UNLISTED.
 // Usage: node scripts/check-evidence.mjs [runId]
 import { readFileSync } from "node:fs";
 
 const INDEXER = process.env.INDEXER_URL || "https://indexer.preview.midnight.network/api/v4/graphql";
+const ACTION_LIMIT = 200;
 const { runs } = JSON.parse(readFileSync(new URL("../evidence/runs.json", import.meta.url), "utf8"));
 const only = process.argv[2];
 let missing = 0;
 let other = 0;
 let found = 0;
+let unlisted = 0;
 
-async function lookup(identifier) {
+async function graphql(query, variables) {
   const response = await fetch(INDEXER, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      query: "query($i: HexEncoded!) { transactions(offset: { identifier: $i }) { hash block { height timestamp } contractActions { __typename address } } }",
-      variables: { i: identifier },
-    }),
+    body: JSON.stringify({ query, variables }),
   });
   const body = await response.json();
-  return body.data?.transactions?.[0] ?? null;
+  if (body.errors) throw new Error(body.errors.map((e) => e.message).join("; "));
+  return body.data;
+}
+
+async function lookup(identifier) {
+  const data = await graphql(
+    `query($i: HexEncoded!) {
+      transactions(offset: { identifier: $i }) {
+        hash
+        block { height timestamp }
+        contractActions {
+          __typename
+          address
+          ... on ContractCall { entryPoint }
+        }
+      }
+    }`,
+    { i: identifier },
+  );
+  return data?.transactions?.[0] ?? null;
+}
+
+async function contractActions(address) {
+  const data = await graphql(
+    `query($a: HexEncoded!, $lim: Int!) {
+      contract(address: $a) {
+        actions(limit: $lim) {
+          __typename
+          address
+          ... on ContractCall { entryPoint }
+          transaction {
+            hash
+            ... on RegularTransaction { identifiers }
+          }
+        }
+      }
+    }`,
+    { a: address, lim: ACTION_LIMIT },
+  );
+  return data?.contract?.actions ?? [];
+}
+
+function actionLabel(action) {
+  if (action.__typename === "ContractCall" && action.entryPoint) {
+    return `${action.__typename}:${action.address.slice(0, 8)} entryPoint ${action.entryPoint}`;
+  }
+  return `${action.__typename}:${action.address.slice(0, 8)}`;
 }
 
 for (const run of runs) {
@@ -36,7 +84,7 @@ for (const run of runs) {
     }
     found += 1;
     const actions = tx.contractActions ?? [];
-    const kinds = [...new Set(actions.map((a) => `${a.__typename}:${a.address.slice(0, 8)}`))].join(",");
+    const kinds = [...new Set(actions.map(actionLabel))].join(",");
     const ok = !run.contract || actions.some((a) => a.address === run.contract);
     if (!ok) other += 1;
     const when = new Date(tx.block.timestamp).toISOString();
@@ -44,5 +92,34 @@ for (const run of runs) {
     console.log(`  ${ok ? "ok" : "OTHER-CONTRACT"} ${what} | block ${tx.block.height} | ${when} | hash ${tx.hash} | ${kinds}`);
   }
 }
-console.log(`found ${found}, missing ${missing}, other-contract ${other}`);
-process.exit(missing || other ? 1 : 0);
+
+const listed = new Set();
+const contracts = new Set();
+for (const run of runs) {
+  if (run.contract) contracts.add(run.contract);
+  if (run.deployTx) listed.add(run.deployTx.toLowerCase());
+  for (const call of run.calls ?? []) listed.add(call.tx.toLowerCase());
+}
+
+console.log("indexed actions vs evidence/runs.json");
+for (const address of contracts) {
+  const actions = await contractActions(address);
+  if (actions.length === ACTION_LIMIT) {
+    console.log(`  NOTE ${address.slice(0, 8)} returned ${ACTION_LIMIT} actions (the query limit); a later action could be missing from this comparison`);
+  }
+  console.log(`  contract ${address.slice(0, 8)} ${actions.length} indexed action(s)`);
+  for (const action of actions) {
+    const idents = (action.transaction?.identifiers ?? []).map((i) => i.toLowerCase());
+    const hit = idents.some((i) => listed.has(i));
+    if (hit) continue;
+    unlisted += 1;
+    const whenHash = action.transaction?.hash ?? "?";
+    const kind = action.__typename === "ContractCall" && action.entryPoint
+      ? `${action.__typename} ${action.entryPoint}`
+      : action.__typename;
+    console.log(`  UNLISTED ${kind} hash ${whenHash} ${address.slice(0, 8)}`);
+  }
+}
+
+console.log(`found ${found}, missing ${missing}, other-contract ${other}, unlisted ${unlisted}`);
+process.exit(missing || other || unlisted ? 1 : 0);

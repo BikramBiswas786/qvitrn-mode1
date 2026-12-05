@@ -10,7 +10,7 @@ npm install                       # Node 22.6+
 npm test                          # 9 + 2 tests pass
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer
-npm run check-evidence            # 69 run transactions found on the indexer (see EVIDENCE.md)
+npm run check-evidence            # 79 indexer transactions found, 0 unlisted (see EVIDENCE.md)
 npm run desk                      # desk page on http://127.0.0.1:8080/
 ```
 
@@ -28,6 +28,7 @@ Everything in steps 1 to 6 is read-only or local. Nothing in this guide sends a 
 | Node.js | 22.6 or newer (tested with 24.22.1) | tests, checker, indexer read, desk page |
 | npm | comes with Node (tested with 11.21.1) | install |
 | Compact compiler | 0.37.0 (via the `compact` installer) | step 3 |
+| xz (`xz-utils` on Debian/Ubuntu) | any | Compact installer in step 3, which unpacks a `.tar.xz` |
 | Python 3 + `pycryptodome` | optional | second keyOf checker in step 4 |
 | Docker | optional | proof server in step 6 |
 | RAM | 2 GB for steps 1 to 5; 8 GB or more (plus swap) for a spend proof | |
@@ -59,7 +60,7 @@ The custody tests write only to temporary directories. The keychain test uses a 
 
 ## 3. Compile the contracts
 
-Install the compiler once, then pin 0.37.0:
+Install the compiler once, then pin 0.37.0. The installer needs `xz` on `PATH` before you run it (Debian/Ubuntu: `sudo apt-get install xz-utils`).
 
 ```sh
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
@@ -67,8 +68,6 @@ export PATH="$HOME/.local/bin:$PATH"
 compact update 0.37.0
 compact compile --version        # 0.37.0 (60d8bf030 2026-12-01)
 ```
-
-The installer needs `xz` to unpack. On a minimal Linux image, install `xz-utils` first.
 
 Compile without proving keys (fast, a few seconds each):
 
@@ -169,7 +168,7 @@ node scripts/keyof.mjs --contract f125cd8d14d0d13f43e779508ad74a026401c123f09e74
 npm run check-evidence
 ```
 
-Expected last line: `found 70, missing 0, other-contract 0`. EVIDENCE.md lists every row.
+Expected last line: `found 79, missing 0, other-contract 0, unlisted 0`. EVIDENCE.md lists every row. The indexer hashes, not the private runner links, are the public evidence.
 
 If you compiled Mode 1 with keys (step 3, optional), compare its verifier keys to the deployed contract:
 
@@ -189,7 +188,7 @@ Optional, in another terminal, the local proof server (Docker):
 
 ```sh
 docker run -d --name proof-server -p 127.0.0.1:6300:6300 midnightntwrk/proof-server:9.0.2
-npm run proof-server:check        # expects 9.0.2 on http://127.0.0.1:6300/version, refuses any non-loopback URL
+npm run proof-server:check        # expects 9.0.2 on http://127.0.0.1:6300/version, refuses any non-loopback URL; prints attempt n/30 and seconds left, and waits up to 90s
 ```
 
 What each tab should show:
@@ -221,7 +220,8 @@ This is the store-before-proof gate on its own. It does not prove or send anythi
 
 ```sh
 mkdir -p ./custody && chmod 700 ./custody
-head -c 24 /dev/urandom | base64 > ./custody/pass.txt
+(umask 077 && head -c 24 /dev/urandom | base64 > ./custody/pass.txt)
+chmod 600 ./custody/pass.txt    # -rw-------, same 0600 mode as the secret, backup and receipt
 npm run -s desk-cli -- --account account-test --passphrase-file ./custody/pass.txt --dir ./custody
 # {"ok":true,"where":"file"}        ("keychain" if secret-tool / security / PasswordVault stored and read it back)
 npm run -s desk-cli -- --check --account account-test --dir ./custody
@@ -229,7 +229,7 @@ npm run -s desk-cli -- --check --account account-test --dir ./custody
 ls -l ./custody                     # account-test.{secret,backup.json,receipt.json,successor}, all -rw-------
 ```
 
-`./custody/` is git-ignored. A passphrase under 8 characters exits 2 with `{"ok":false}` and writes nothing. Running the first command again **replaces** the stored next secret; see SECURITY.md, known issue 1.
+`./custody/` is git-ignored. `pass.txt` is created with mode 0600 (`umask 077`, then `chmod 600`). A passphrase under 8 characters exits 2 with `{"ok":false}` and writes nothing. Running the first command again **replaces** the stored next secret; see SECURITY.md, known issue 1.
 
 Without `--dir` it writes to `~/.qvitrn/mode1/`.
 
