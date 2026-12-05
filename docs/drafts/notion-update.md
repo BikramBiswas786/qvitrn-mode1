@@ -26,7 +26,7 @@ Add this row after the 5 Dec 2026 desk spend (run 47535183818, balances 17 and 8
 - Block 413969, hash `c890176e9b0f53c08a938ae7493c0ebccf67ffdadd96d2c138892004ccc2b8bf`, 02:24:42 IST on 6 Dec 2026 (Asia/Calcutta).
 - `account-user` sent 1 token to `account-a`.
 - After the spend: `account-a` 18 (commitment `75093a6a…`), `account-user` 7 (commitment `8281ea05…`), `user` 0 (commitment `79ca3dd5…`). Mode 1 state sha256 `cc2fd4dd87bc1e86a65e8a2cdd9b19dea1a8cb27f8f5f70537edf890b392aeab`.
-- The review repo's `npm run check-evidence` reports `found 70, missing 0, other-contract 0`.
+- The review repo's `npm run check-evidence` reports `found 79, missing 0, other-contract 0, unlisted 0`.
 
 ## Account `user` is retired
 
