@@ -1,6 +1,6 @@
 # Evidence: Preview runs
 
-Every row below comes from the log of a run in the private runner repo `BikramBiswas786/qvitrn-prove-run` (the RESULT/DONE lines) and was then looked up on the public Preview indexer on 2026-12-06 (IST) with `npm run check-evidence`. That command found all 69 transaction identifiers, each touching the contract named for its run.
+Every row below comes from the log of a run in the private runner repo `BikramBiswas786/qvitrn-prove-run` (the RESULT/DONE lines) and was then looked up on the public Preview indexer on 2026-12-06 (IST) with `npm run check-evidence`. That command found all 70 transaction identifiers, each touching the contract named for its run.
 
 The run links point at a **private** repository; reviewers without access cannot open them. The indexer rows are public, and are the part you can check.
 
@@ -11,7 +11,7 @@ npm run check-evidence                 # every run
 npm run check-evidence -- 47535183818   # one run
 ```
 
-Expected last line: `found 69, missing 0, other-contract 0`. Each line shows the step, the block height, the block time (UTC), the 32-byte indexer transaction hash and the contract it called. The lookup is `transactions(offset: { identifier })` on `https://indexer.preview.midnight.network/api/v4/graphql` with the 33-byte identifier from `evidence/runs.json`.
+Expected last line: `found 70, missing 0, other-contract 0`. Each line shows the step, the block height, the block time (UTC), the 32-byte indexer transaction hash and the contract it called. The lookup is `transactions(offset: { identifier })` on `https://indexer.preview.midnight.network/api/v4/graphql` with the 33-byte identifier from `evidence/runs.json`.
 
 What the indexer shows is that a transaction calling that contract landed in that block. It does not show which circuit was called or by which account; the step names and accounts come from the run logs. `npm run read-preview` shows the resulting Mode 1 balances and commitments.
 
@@ -55,6 +55,16 @@ Contract `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` · C
 | Step | Block | Time | Indexer tx hash |
 |---|---|---|---|
 | user-transfer account-user transfer amount 1 to account-a | 410759 | 05 Dec 21:03 IST | `d6865a7b446cbc2eec883aaa79e841269c1bb6f4641bed6c876bbe20835258c4` |
+
+## Run [47565937779](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47565937779): Mode 1 desk spend
+
+Contract `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` · Compact 0.37.0 · runner profile `desk`
+
+| Step | Block | Time | Indexer tx hash |
+|---|---|---|---|
+| user-transfer account-user transfer amount 1 to account-a | 413969 | 06 Dec 02:24 IST | `c83ba695fe41fff3eb0b371fac6ae11bff767f76ace8c0b91cbdc09d78e5d043` |
+
+Identifier `0033e4740461ccceb839f5658d52a77c2f93276709b34a5c1889af69667819d8d8`. Block hash `c890176e9b0f53c08a938ae7493c0ebccf67ffdadd96d2c138892004ccc2b8bf`, 02:24:42 IST on 6 Dec 2026 (Asia/Calcutta). After this spend, `npm run read-preview` showed `account-a` balance 18 (commitment `75093a6a2f39d971ae887866e17ed010ee8fdf7e42e4c83c585dcc2f50179e8c`), `account-user` balance 7 (commitment `8281ea051076a098cf9b0813166401791670fdff568ce0bb7e45ce18b86ca32d`), and `user` balance 0 (commitment `79ca3dd5b40bf06ddd8519e99c057c65f5201473de3bfec4cd9880d2ea5a04fb`). Mode 1 state sha256 `cc2fd4dd87bc1e86a65e8a2cdd9b19dea1a8cb27f8f5f70537edf890b392aeab`. Mode 1 is not being redeployed; this row is added to the existing indexed evidence.
 
 ## Run [47417212317](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47417212317): Mode 2 deploy and lifecycle
 

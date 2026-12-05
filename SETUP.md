@@ -138,10 +138,10 @@ This calls `https://indexer.preview.midnight.network/api/v4/graphql`, decodes th
 ```
 mode1 f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c
   maintenance committee length 1 (threshold 1, counter 1)
-  state sha256 15591dc0024eb1b63d6f2f80e393a457dee3c3068989c91864f399a5028bb14b
+  state sha256 cc2fd4dd87bc1e86a65e8a2cdd9b19dea1a8cb27f8f5f70537edf890b392aeab
   minter account-a
-  account account-a balance 17 commitment 75093a6a2f39d971ae887866e17ed010ee8fdf7e42e4c83c585dcc2f50179e8c
-  account account-user balance 8 commitment edf2278d17ba6f7f2ce91e3f218f02afb574f08b490437eb1b909e980c92a9b6
+  account account-a balance 18 commitment 75093a6a2f39d971ae887866e17ed010ee8fdf7e42e4c83c585dcc2f50179e8c
+  account account-user balance 7 commitment 8281ea051076a098cf9b0813166401791670fdff568ce0bb7e45ce18b86ca32d
   account user balance 0 commitment 79ca3dd5b40bf06ddd8519e99c057c65f5201473de3bfec4cd9880d2ea5a04fb
 mode2 7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2
   maintenance committee length 1 (threshold 1, counter 1)
@@ -151,12 +151,12 @@ grade2 8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a
   state sha256 4d353d7c9a9aec3569d2677034c232372e0168b264fb029aed1abb0ed5abc705
 ```
 
-Balances, commitments and state hashes change whenever someone spends on Preview. What should hold:
+Balances, commitments and state hashes change whenever someone spends on Preview. The block above is after desk spend `0033e474…` (run 47565937779, block 413969). What should hold:
 
-- `account-user`'s commitment is not a hash you can open: the secret is private. You can only check that it is 32 bytes and changes after each spend.
-- Mode 1 and Mode 2 show committee length 1; Grade 2 shows 0.
+- `account-user`'s commitment is not a hash you can open: the secret is private. You can check that it is 32 bytes and that it changes after each spend.
+- **Known limit:** Mode 1 and Mode 2 show a one-key maintenance committee (length 1, threshold 1). The authority-lock claim is checked on Grade 2, which shows length 0.
 
-One live commitment can be recomputed by anyone, because test account `user` was registered with the vector's dummy secret (SECURITY.md, known issue 7):
+Account `user` is retired. Its live commitment can be recomputed by anyone, because it was registered with the vector's published test secret (SECURITY.md, known issue 7). The hash lock is void; a spend still needs the Ed25519 key, which is in the private runner history:
 
 ```sh
 node scripts/keyof.mjs --contract f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c --account user --secret 0707070707070707070707070707070707070707070707070707070707070707
@@ -169,7 +169,7 @@ node scripts/keyof.mjs --contract f125cd8d14d0d13f43e779508ad74a026401c123f09e74
 npm run check-evidence
 ```
 
-Expected last line: `found 69, missing 0, other-contract 0`. EVIDENCE.md lists every row.
+Expected last line: `found 70, missing 0, other-contract 0`. EVIDENCE.md lists every row.
 
 If you compiled Mode 1 with keys (step 3, optional), compare its verifier keys to the deployed contract:
 
@@ -242,7 +242,7 @@ This repo has no register or spend script. The Preview spends were run from a se
 - a Preview wallet with tNIGHT and generated DUST for fees, from the faucet at <https://faucet.preview.midnight.network/>;
 - a registered account on Mode 1 (account names are first-come; `register` needs a fresh `keyOf` commitment and an Ed25519 signature), and its current secret.
 
-A stranger cannot spend from `account-a`, `account-user` or `user`: their secrets are private.
+A stranger cannot spend from `account-a` or `account-user`: their current secrets are private. Account `user` is retired: its hash lock is the published `0x07…07` test secret, so that half is void, but a spend still needs the Ed25519 key, which is in the private runner history.
 
 ## What was verified for this guide
 
