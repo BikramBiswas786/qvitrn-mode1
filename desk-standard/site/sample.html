@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-VITRN sample</title>
+<style>
+:root { color-scheme: dark; }
+body { font-family: system-ui, sans-serif; background: #0b0b0b; color: #eee; margin: 0; padding: 1rem; max-width: 40rem; }
+h1 { font-size: 1.4rem; }
+.sub { color: #888; font-size: 0.9rem; }
+.card { background: #121212; border: 1px solid #222; border-radius: 8px; padding: 0.85rem; margin: 0.6rem 0; }
+.label { color: #888; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.mono { font-family: ui-monospace, monospace; font-size: 0.75rem; word-break: break-all; }
+.ok { color: #6c6; }
+a { color: #6cf; }
+</style>
+</head>
+<body>
+<p class="label">Third-party sample</p>
+<h1>Share book</h1>
+<p class="sub">A sample read from the published Grade 2 contract. It only reads the chain. It does not change the standard.</p>
+<p class="sub" id="sampleStatus">Reading the live contract…</p>
+<div class="card">
+  <p>Issued <strong id="issued">—</strong> · Cap <strong id="cap">—</strong> · Left <strong id="left">—</strong></p>
+  <p class="sub" id="roles"></p>
+  <div id="holders"></div>
+  <p class="mono" id="bookAddress"></p>
+</div>
+<p><a href="index.html">Back to the desk</a></p>
+<script src="sample.js"></script>
+</body>
+</html>

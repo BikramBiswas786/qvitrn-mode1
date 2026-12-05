@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-VITRN Desk</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0b0b">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; background: #0b0b0b; color: #eee; margin: 0; padding: 1rem; max-width: 40rem; }
+h1 { font-size: 1.3rem; margin: 0; }
+.sub { color: #888; font-size: 0.85rem; margin: 0.2rem 0 1rem; }
+nav { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+nav button { background: #1a1a1a; border: 1px solid #333; color: #ccc; padding: 0.35rem 0.7rem; border-radius: 6px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+nav button.active { border-color: #1a6; color: #fff; }
+.card { background: #121212; border: 1px solid #222; border-radius: 8px; padding: 0.85rem; margin-bottom: 0.6rem; }
+.label { color: #888; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.mono { font-family: ui-monospace, monospace; font-size: 0.75rem; word-break: break-all; }
+.ok { color: #6c6; }
+.bad { color: #c66; }
+.warn { color: #fc8; }
+button.primary { width: 100%; background: #1a6; border: none; color: #fff; padding: 0.7rem; border-radius: 8px; font: inherit; cursor: pointer; }
+button.primary:disabled { background: #333; color: #666; cursor: not-allowed; }
+.progress { height: 5px; background: #222; border-radius: 3px; margin-top: 0.4rem; }
+.bar { height: 100%; background: #1a6; width: 0%; transition: width 0.3s; }
+ul { margin: 0.3rem 0; padding-left: 1.1rem; }
+li { margin: 0.15rem 0; font-size: 0.9rem; }
+a { color: #6cf; }
+pre { background: #0a0a0a; padding: 0.5rem; border-radius: 6px; overflow-x: auto; font-size: 0.72rem; }
+input { width: 100%; background: #0a0a0a; border: 1px solid #333; color: #eee; padding: 0.45rem; border-radius: 6px; font: inherit; margin-top: 0.25rem; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>Q-VITRN Desk</h1>
+<p class="sub">Read-only desk. It reads Preview contracts and checks the keyOf vector in your browser. It cannot prove, sign or submit, and it stores nothing. <a href="sample.html">Open the sample page</a>.</p>
+
+<nav id="nav">
+  <button data-view="sample" class="active">Sample</button>
+  <button data-view="hold">Hold</button>
+  <button data-view="audit">Audit</button>
+  <button data-view="prove">Prove</button>
+  <button data-view="spec">Spec</button>
+</nav>
+
+<div id="hold" class="view hidden">
+  <div class="card">
+    <div class="label">Account</div>
+    <input id="account" value="account-user">
+    <div class="label" style="margin-top:0.5rem">Balance</div>
+    <div style="font-size:1rem" id="balance">Not read here. Run <code>npm run read-preview</code> in the review repo.</div>
+    <div class="mono" id="contract">Mode 1 · f125cd8d…</div>
+  </div>
+  <button class="primary" id="send" disabled aria-describedby="status">Send (display-only)</button>
+  <p class="sub" id="status">This page cannot prove or submit a spend. Send stays off.</p>
+  <p class="sub" id="proofSeen">Checking for a local proof server…</p>
+  <div class="card">
+    <div class="label">Custody</div>
+    <p class="sub" style="margin:0.3rem 0">A real spend needs the desktop sender in the review repo: it generates the next secret, stores it in the OS keychain or a 0600 file with an encrypted backup, and only then proves on a local proof server. This page never creates, holds or downloads a secret, and it removes any secret an older version left in this browser.</p>
+    <p class="sub" id="legacy" style="margin:0.3rem 0"></p>
+    <p class="sub" style="margin:0.3rem 0">After a rotation, losing the next secret freezes the account. There is no recovery.</p>
+  </div>
+</div>
+
+<div id="audit" class="view hidden">
+  <div class="card">
+    <div class="label">keyOf checker</div>
+    <pre id="check">Computing…</pre>
+  </div>
+  <div class="card">
+    <div class="label">Live contracts</div>
+    <div id="contracts">Loading…</div>
+  </div>
+  <div class="card">
+    <div class="label">What an auditor checks</div>
+    <ul>
+      <li>Mode 1 at f125cd8d… is the conforming profile.</li>
+      <li>Grade 2 at 8d15ef41… has committee length 0, two officers, cap, allowlist.</li>
+      <li>Mode 2 at 7e676d25… is optional and not lighter.</li>
+      <li>The Compact proof is still an elliptic-curve zk-SNARK.</li>
+      <li>The hash preimage is the post-quantum lock.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="prove" class="view hidden">
+  <div class="card">
+    <div class="label">Local proof server</div>
+    <p class="sub">The desktop sender needs this. This page only reports whether it answers; it never sends it anything.</p>
+    <pre>docker run -d --name proof-server \
+  -p 127.0.0.1:6300:6300 \
+  midnightntwrk/proof-server:9.0.2</pre>
+    <p id="proofStatus" class="sub">Checking…</p>
+  </div>
+  <div class="card">
+    <div class="label">Before every send</div>
+    <ol>
+      <li>Generate the next secret (desktop sender, not this page).</li>
+      <li>Store it in the OS keychain or a 0600 file with an encrypted backup. If the store fails, nothing is proved.</li>
+      <li>Build the intent. Prove. Submit.</li>
+      <li>The old secret cannot open the account again.</li>
+    </ol>
+  </div>
+</div>
+
+<div id="sample" class="view">
+  <div class="card">
+    <div class="label">Third-party sample</div>
+    <p>A sample share book read from the published Grade 2 contract. It only reads it. It does not change the standard.</p>
+    <p class="sub" id="sampleStatus">Reading the live contract…</p>
+  </div>
+  <div class="card">
+    <div class="label">Share book</div>
+    <p>Issued <strong id="issued">—</strong> · Cap <strong id="cap">—</strong> · Left <strong id="left">—</strong></p>
+    <p id="roles" class="sub"></p>
+    <div id="holders"></div>
+    <p class="mono" id="bookAddress"></p>
+  </div>
+</div>
+
+<div id="spec" class="view hidden">
+  <div class="card">
+    <div class="label">The lock</div>
+    <p>A spend opens a Keccak-256 preimage and verifies Ed25519 over the same intent. The commitment rotates to the hash of a fresh secret.</p>
+    <p class="sub">Shor's algorithm does not invert the hash, so a stolen Ed25519 key alone is not enough. The Compact proof itself is still an elliptic-curve zk-SNARK.</p>
+  </div>
+  <div class="card">
+    <div class="label">Addresses</div>
+    <p class="mono">Mode 1 f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c</p>
+    <p class="mono">Mode 2 7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2</p>
+    <p class="mono">Grade 2 8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a</p>
+  </div>
+  <div class="card">
+    <a href="https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462">Pull request #462</a>
+    ·
+    <a href="https://github.com/BikramBiswas786/qvitrn-prove-run">Prove runner</a>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
