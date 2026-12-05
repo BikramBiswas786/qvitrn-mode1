@@ -409,6 +409,25 @@
           "op": "transfer"
         }
       ]
+    },
+    {
+      "run": "47565937779",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47565937779",
+      "label": "Mode 1 desk spend",
+      "profile": "desk",
+      "compiler": "0.37.0",
+      "contract": "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c",
+      "deployTx": null,
+      "calls": [
+        {
+          "step": "user-transfer",
+          "account": "account-user",
+          "op": "transfer",
+          "amount": "1",
+          "to": "account-a",
+          "tx": "0033e4740461ccceb839f5658d52a77c2f93276709b34a5c1889af69667819d8d8"
+        }
+      ]
     }
   ]
 }
