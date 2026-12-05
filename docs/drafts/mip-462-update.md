@@ -30,7 +30,7 @@ In the Mode 1 evidence row (around line 148), after the 5 December 2026 holder s
 
 > Later desk spend, 6 December 2026 (Asia/Calcutta): run [47565937779](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47565937779), profile `desk`, Compact 0.37.0. Identifier `0033e4740461ccceb839f5658d52a77c2f93276709b34a5c1889af69667819d8d8`, indexer hash `c83ba695fe41fff3eb0b371fac6ae11bff767f76ace8c0b91cbdc09d78e5d043`, block 413969, block hash `c890176e9b0f53c08a938ae7493c0ebccf67ffdadd96d2c138892004ccc2b8bf`, 02:24:42 IST. `account-user` transferred 1 fungible to `account-a`. Balances moved from 17 and 8 to `account-a` 18 (commitment `75093a6a2f39d971ae887866e17ed010ee8fdf7e42e4c83c585dcc2f50179e8c`, unchanged) and `account-user` 7 (new commitment `8281ea051076a098cf9b0813166401791670fdff568ce0bb7e45ce18b86ca32d`). `user` remains 0 (commitment `79ca3dd5…`). Mode 1 state sha256 `cc2fd4dd87bc1e86a65e8a2cdd9b19dea1a8cb27f8f5f70537edf890b392aeab`. Mode 1 is not redeployed; this is a further spend on `f125cd8d…`.
 
-The review repo's `npm run check-evidence` then reports `found 70, missing 0, other-contract 0`.
+The review repo's `npm run check-evidence` then reports `found 80, missing 0, other-contract 0, unlisted 0`.
 
 ## 4. Use "retired", not "burned", for account `user`
 
