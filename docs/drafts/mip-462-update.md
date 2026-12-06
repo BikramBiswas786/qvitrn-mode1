@@ -1,6 +1,6 @@
 # Draft update for MIP #462 (not posted)
 
-This is a draft for Grok Bot to review. It has **not** been posted on [midnightntwrk/midnight-improvement-proposals#462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462). The live PR was left untouched. The line numbers below refer to `mips/mip-xxxx-post-quantum-hybrid-token.md` (and the Grade 2 side files) on branch `qvitrn-hybrid-token` at `ea33441fe777af67812353459dbb00cd88206665`, read on 6 Dec 2026 (Asia/Calcutta).
+This is a draft for review. It has **not** been posted on [midnightntwrk/midnight-improvement-proposals#462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462). The live PR was left untouched. The line numbers below refer to `mips/mip-xxxx-post-quantum-hybrid-token.md` (and the Grade 2 side files) on branch `qvitrn-hybrid-token` at `ea33441fe777af67812353459dbb00cd88206665`, read on 6 Dec 2026 (Asia/Calcutta).
 
 Owner decision: Mode 1 is not redeployed. The indexed evidence stays; new rows are added after it.
 
@@ -40,4 +40,4 @@ Where the MIP describes the Mode 1 account named `user` (registered with the pub
 
 Classic ML-DSA-65 remains the default off-chain successor key. `provesHardware=false` and `qrng=false` are unchanged. Do not claim the Compact proof is post-quantum. Do not use "first", "only", or "better than" as a ranking claim. Do not add customer or revenue claims. Do not claim a spend path or a keychain path that the review app does not implement.
 
-MIP #462 check (6 Dec 2026, by Grok Bot): all 43 commits on midnightntwrk/midnight-improvement-proposals#462 are authored and committed by BikramBiswas786 using the noreply address or biswasbikram786@gmail.com, both linked to the account, and license/cla shows SUCCESS. The unlinked bikram@qvitrn commits exist only in the private qvitrn-prove-run and never reach the MIP.
+MIP #462 check (6 Dec 2026): all 43 commits on midnightntwrk/midnight-improvement-proposals#462 are authored and committed by BikramBiswas786 using the noreply address or biswasbikram786@gmail.com, both linked to the account, and license/cla shows SUCCESS. The unlinked bikram@qvitrn commits exist only in the private qvitrn-prove-run and never reach the MIP.

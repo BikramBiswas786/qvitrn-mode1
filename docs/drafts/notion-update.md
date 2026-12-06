@@ -1,6 +1,6 @@
 # Draft update for the Notion paper (not posted)
 
-This is matching text for the Q-VITRN token standard paper in Notion, for Grok Bot to review. It has **not** been pasted into Notion, and no Notion page was edited.
+This is matching text for the Q-VITRN token standard paper in Notion, for review. It has **not** been pasted into Notion, and no Notion page was edited.
 
 Use this wherever the paper talks about the Preview authority lock, Grade 2 mint, Mode 1 balances, or the Mode 1 `user` account. Owner decision: Mode 1 is not redeployed; the indexed evidence stays.
 
