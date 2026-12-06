@@ -41,6 +41,6 @@
     "@noble/curves": "1.9.7",
     "@noble/hashes": "^2.0.1",
     "@noble/post-quantum": "^0.7.1",
-    "ws": "8.18.3"
+    "ws": "8.23.0"
   }
 }
