@@ -1,0 +1,6 @@
+{
+  "label": "preview",
+  "network": "preview",
+  "indexer": "https://indexer.preview.midnight.network/api/v4/graphql",
+  "note": "Official Midnight Preview indexer. This fixture is not Preprod and must not be relabeled as Preprod evidence."
+}
