@@ -1,0 +1,27 @@
+{
+  "network": "preprod",
+  "status": "unconfirmed",
+  "indexer": "https://midnight-preprod.blockfrost.io/api/v0",
+  "relay": "wss://rpc.midnight-preprod.blockfrost.io",
+  "proofServer": "http://localhost:6300",
+  "faucet": "https://midnight-tmnight-preprod.nethermind.dev/",
+  "compiler": "0.37.0",
+  "midnightJs": "6.0.0",
+  "tokenRequired": true,
+  "capability": "incomplete",
+  "notes": "Official Midnight docs name these Preprod values. Indexer and relay still need a Blockfrost Midnight Preprod project token (append ?project_id=<token>). This package has no token and does not probe them, so status stays unconfirmed and Preprod capability is not complete. proofServer is the documented local prover (proof server 9.0.2), not a public host. compiler is Compact toolchain 0.37.0 and midnightJs is Midnight.js 6.0.0 from the Preprod support matrix (client versions as of 4 December 2026). Do not substitute the Preview indexer.",
+  "previewNotPreprod": {
+    "network": "preview",
+    "indexer": "https://indexer.preview.midnight.network/api/v4/graphql"
+  },
+  "retiredDoNotUse": [
+    "https://indexer.preprod.midnight.network/api/v4/graphql",
+    "https://rpc.preprod.midnight.network",
+    "wss://rpc.preprod.midnight.network"
+  ],
+  "sources": [
+    "https://docs.midnight.network/guides/networks-and-environments",
+    "https://docs.midnight.network/relnotes/network",
+    "https://docs.midnight.network/relnotes/support-matrix"
+  ]
+}
