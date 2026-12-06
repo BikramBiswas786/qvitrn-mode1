@@ -85,8 +85,8 @@ test("the wallet file must be outside the repo, private, and Preview; the seed n
   }
 });
 
-test("wallet, five-wallet, custody and key files are git-ignored", () => {
-  const paths = [".qvitrn/wallet.json", "wallet.json", "five.json", "midnight-preview-five.json", "keys.json", "w1.current", "w1.current-backup.json", "w1.secret", "w1.successor", "pass.txt"];
+test("wallet, tester, custody and key files are git-ignored", () => {
+  const paths = [".qvitrn/wallet.json", "wallet.json", "tester.json", "midnight-preview-tester.json", "keys.json", "w1.current", "w1.current-backup.json", "w1.secret", "w1.successor", "pass.txt"];
   const out = execFileSync("git", ["check-ignore", "--no-index", ...paths], { cwd: REPO_ROOT, encoding: "utf8" });
   assert.deepEqual(out.trim().split("\n").sort(), [...paths].sort());
 });
@@ -103,7 +103,7 @@ const runsFile = {
       deploy: "tester, non-canonical",
       conforming: true,
       entries: [
-        { op: "fund-night", account: "t1", tx: "01", indexerHash: "h1", block: 10 },
+        { op: "dust-register", account: "fee-wallet", tx: "01", indexerHash: "h1", block: 10 },
         { op: "deploy", account: "t1", tx: "02", indexerHash: "h2", block: 11 },
         { op: "transfer", account: "t1", tx: "03", indexerHash: "h3", block: 12 },
       ],
@@ -134,11 +134,11 @@ test("check-evidence fails on a missing tx, a wrong hash or block, another contr
   assert.match(other.problems.join(), /does not touch contract/);
   const notPreview = await verifyRunsFile({ ...runsFile, network: "mainnet" }, lookupFrom(chain));
   assert.equal(notPreview.ok, false);
-  const noHash = await verifyRunsFile({ network: "preview", runs: [{ contract: "x", entries: [{ op: "fund-night", tx: "01" }] }] }, lookupFrom(chain));
+  const noHash = await verifyRunsFile({ network: "preview", runs: [{ contract: "x", entries: [{ op: "dust-register", tx: "01" }] }] }, lookupFrom(chain));
   assert.match(noHash.problems.join(), /no indexer hash/);
 });
 
-test("five-wallet:init writes a fresh fee wallet once, private, outside the repo, never overwriting", () => {
+test("tester:init writes a fresh fee wallet once, private, outside the repo, never overwriting", () => {
   const dir = mkdtempSync(join(tmpdir(), "qvitrn-init-"));
   try {
     const env = { QVITRN_WALLET_FILE: join(dir, "w", "wallet.json") };
@@ -153,4 +153,37 @@ test("five-wallet:init writes a fresh fee wallet once, private, outside the repo
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("the tester file holds two Mode 1 accounts (holder, recipient) and no wallet seed; private, reused, never overwritten", async () => {
+  const { loadOrCreateTester, loadTesterStrict } = await import("./common.mjs");
+  const { readFileSync } = await import("node:fs");
+  const dir = mkdtempSync(join(tmpdir(), "qvitrn-tester-file-"));
+  try {
+    const env = { QVITRN_TESTER_FILE: join(dir, "t", "tester.json") };
+    assert.throws(() => loadTesterStrict(env), /REFUSED: no tester file/);
+    const first = loadOrCreateTester(env);
+    assert.deepEqual(first.tester.accounts.map((a) => a.role), ["holder", "recipient"]);
+    for (const a of first.tester.accounts) {
+      assert.match(a.edSecret, /^[0-9a-f]{64}$/);
+      assert.ok(Buffer.byteLength(a.name) <= 32, "account name fits Bytes<32>");
+    }
+    assert.equal(/"seed"/.test(readFileSync(first.path, "utf8")), false, "no wallet seed in the tester file");
+    assert.equal(statSync(first.path).mode & 0o077, 0);
+    assert.deepEqual(loadOrCreateTester(env).tester, first.tester);
+    writeFileSync(first.path, JSON.stringify({ network: "preview", accounts: [first.tester.accounts[0]] }), { mode: 0o600 });
+    assert.throws(() => loadOrCreateTester(env), /not a Preview tester file/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the tester run uses one wallet: no NIGHT transfer to other wallets, every call paid by the fee wallet", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("./tester-run.mjs", import.meta.url), "utf8");
+  const midnight = readFileSync(new URL("./midnight.mjs", import.meta.url), "utf8");
+  assert.equal(/sendNight|fund-night/.test(src + midnight), false);
+  assert.equal((src.match(/openWallet\(/g) ?? []).length, 1, "exactly one wallet is opened");
+  assert.equal((src.match(/op: "issue"/g) ?? []).length, 1, "one issue");
+  assert.equal((src.match(/op: "transfer"/g) ?? []).length, 1, "one spend");
 });

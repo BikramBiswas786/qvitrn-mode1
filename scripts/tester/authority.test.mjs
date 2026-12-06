@@ -30,15 +30,15 @@ test("issue is refused while the committee is not empty; other ops are not gated
   assert.equal(await issueGate("transfer", "https://x", ADDR, reply(oneKey)), true);
 });
 
-test("the wiring: mode1 gates issue before any secret is stored or proved; five-wallet locks before issue", () => {
+test("the wiring: mode1 gates issue before any secret is stored or proved; the tester run locks before issue", () => {
   const mode1 = readFileSync(new URL("./mode1.mjs", import.meta.url), "utf8");
   const spend = mode1.slice(mode1.indexOf("export async function spendAccount"));
   const at = (needle) => spend.indexOf(needle);
   assert.ok(at("issueGate(op") > 0);
   assert.ok(at("issueGate(op") < at("prepareSpendCustody"), "gate must come before custody");
   assert.ok(at("prepareSpendCustody") < at("submitWithRetry"), "custody before proving");
-  const five = readFileSync(new URL("./five-wallet.mjs", import.meta.url), "utf8");
-  const order = ["resumeOrDeploy(", "lockAuthority(", "assertAuthorityLocked(", "registerAccount(", "spendAccount("].map((n) => five.indexOf(n));
+  const run = readFileSync(new URL("./tester-run.mjs", import.meta.url), "utf8");
+  const order = ["resumeOrDeploy(", "lockAuthority(", "assertAuthorityLocked(", "registerAccount(", "spendAccount("].map((n) => run.indexOf(n));
   assert.ok(order.every((v) => v > 0), "all steps present");
   assert.deepEqual([...order].sort((a, b) => a - b), order, "deploy, lock, assert, register, then spend/issue");
 });

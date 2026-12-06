@@ -35,21 +35,21 @@ function fakes(over = {}) {
   };
 }
 
-test("deploy: address, key and tx id are in five.json when confirmation throws, and a re-run continues instead of deploying again", async () => {
+test("deploy: address, key and tx id are in the tester file when confirmation throws, and a re-run continues instead of deploying again", async () => {
   const f = fakes({ confirm: async () => { throw new Error("indexer timed out"); } });
-  const five = { network: "preview", wallets: [] };
-  await assert.rejects(resumeOrDeploy({ five, ...f.deps }), /indexer timed out/);
+  const state = { network: "preview", accounts: [] };
+  await assert.rejects(resumeOrDeploy({ state, ...f.deps }), /indexer timed out/);
   assert.equal(f.calls.submit, 1);
-  assert.equal(five.contract, ADDR);
-  assert.deepEqual(five.deployKey, KEY);
-  assert.equal(five.deployTx, "tx-deploy-1");
+  assert.equal(state.contract, ADDR);
+  assert.deepEqual(state.deployKey, KEY);
+  assert.equal(state.deployTx, "tx-deploy-1");
   assert.equal(f.disk.deployTx, "tx-deploy-1", "saved to disk before confirmation was awaited");
   assert.equal(f.calls.sealed.length, 1, "sealed copy attempted before submit");
 
   const f2 = fakes();
   f2.deps.create = async () => { throw new Error("must not deploy a second contract"); };
   f2.deps.submit = f2.deps.create;
-  const out = await resumeOrDeploy({ five: JSON.parse(JSON.stringify(f.disk)), ...f2.deps });
+  const out = await resumeOrDeploy({ state: JSON.parse(JSON.stringify(f.disk)), ...f2.deps });
   assert.deepEqual(out, { address: ADDR, tx: "tx-deploy-1", resumed: true });
   assert.equal(f2.calls.adopt.length, 1);
 });
@@ -58,39 +58,39 @@ test("deploy: the address and key are saved before the tx is submitted; a failin
   const f = fakes();
   let atSubmit = null;
   f.deps.submit = async () => { atSubmit = { ...f.disk }; return "tx-1"; };
-  await resumeOrDeploy({ five: {}, ...f.deps });
+  await resumeOrDeploy({ state: {}, ...f.deps });
   assert.equal(atSubmit.contract, ADDR);
   assert.deepEqual(atSubmit.deployKey, KEY);
   assert.equal(atSubmit.deployTx, undefined);
 
   const g = fakes({ seal: async () => { throw new Error("seal failed"); } });
-  await assert.rejects(resumeOrDeploy({ five: {}, ...g.deps }), /seal failed/);
+  await assert.rejects(resumeOrDeploy({ state: {}, ...g.deps }), /seal failed/);
   assert.equal(g.calls.submit, 0);
 });
 
 test("deploy: a pending address that was never submitted is dropped and a new contract is deployed; a submitted one that is not on the indexer is refused", async () => {
   let n = 0;
   const never = fakes({ confirm: async () => (n += 1) > 1 });
-  const five = { contract: ADDR, deployKey: KEY };
-  const out = await resumeOrDeploy({ five, ...never.deps });
+  const state = { contract: ADDR, deployKey: KEY };
+  const out = await resumeOrDeploy({ state, ...never.deps });
   assert.equal(never.calls.create, 1);
   assert.equal(out.resumed, false);
 
   const submitted = fakes({ confirm: async () => false });
-  await assert.rejects(resumeOrDeploy({ five: { contract: ADDR, deployKey: KEY, deployTx: "tx-9" }, ...submitted.deps }), /submitted but the indexer does not show the contract/);
+  await assert.rejects(resumeOrDeploy({ state: { contract: ADDR, deployKey: KEY, deployTx: "tx-9" }, ...submitted.deps }), /submitted but the indexer does not show the contract/);
   assert.equal(submitted.calls.create, 0);
 });
 
 test("evidence: one contract -> one record; the run step updates the prepare record instead of appending", () => {
-  const prepare = { startedAt: "t0", contract: ADDR, wallets: [{ name: "t1" }], entries: [{ op: "deploy", tx: "d" }] };
+  const prepare = { startedAt: "t0", contract: ADDR, wallets: [{ name: "fee-wallet" }], entries: [{ op: "deploy", tx: "d" }] };
   const evidence = { runs: [prepare] };
-  const fresh = { startedAt: "t1", contract: null, wallets: [{ name: "t1" }, { name: "t2" }], entries: [{ op: "deploy", tx: "d" }, { op: "register", tx: "r" }] };
+  const fresh = { startedAt: "t1", contract: null, wallets: [{ name: "fee-wallet" }], entries: [{ op: "deploy", tx: "d" }, { op: "register", tx: "r" }] };
   evidence.runs.push(fresh);
   const kept = attachRun(evidence, fresh, ADDR);
   assert.equal(kept, prepare);
   assert.equal(evidence.runs.length, 1);
   assert.deepEqual(kept.entries.map((e) => e.op), ["deploy", "register"], "no duplicate deploy entry");
-  assert.deepEqual(kept.wallets.map((w) => w.name), ["t1", "t2"]);
+  assert.deepEqual(kept.wallets.map((w) => w.name), ["fee-wallet"], "the fee wallet is listed once");
   // a new contract gets its own record
   const other = { entries: [], wallets: [] };
   evidence.runs.push(other);
@@ -98,11 +98,11 @@ test("evidence: one contract -> one record; the run step updates the prepare rec
   assert.equal(evidence.runs.length, 2);
 });
 
-test("the five-wallet wiring attaches the run by contract at start and after deploy", async () => {
+test("the tester-run wiring attaches the run by contract at start and after deploy", async () => {
   const { readFileSync } = await import("node:fs");
-  const five = readFileSync(new URL("./five-wallet.mjs", import.meta.url), "utf8");
-  assert.equal((five.match(/attachRun\(evidence, run,/g) ?? []).length, 2);
-  assert.match(five, /removeSealedIfLocked\(address, authorityNow\)/);
+  const src = readFileSync(new URL("./tester-run.mjs", import.meta.url), "utf8");
+  assert.equal((src.match(/attachRun\(evidence, run,/g) ?? []).length, 2);
+  assert.match(src, /removeSealedIfLocked\(address, authorityNow\)/);
 });
 
 test("rerun of an already-locked contract removes the local sealed deploy key only when committee length is 0", async () => {
@@ -130,7 +130,7 @@ test("check-evidence confirms that a lock-authority tx touches the contract", as
   assert.match(bad.problems.join(), /lock-authority t1: does not touch contract/);
 });
 
-test("five-wallet:lock refuses with a clear message when five.json is missing, and creates nothing", () => {
+test("tester:lock refuses with a clear message when the tester file is missing, and creates nothing", () => {
   const home = tmp();
   try {
     const r = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/tester/lock.mjs", "--contract", ADDR], {
@@ -139,8 +139,8 @@ test("five-wallet:lock refuses with a clear message when five.json is missing, a
     });
     const out = r.stdout + r.stderr;
     assert.equal(r.status, 1);
-    assert.match(out, /REFUSED: no five-wallet file at .*five\.json\. This command never creates wallets\. Run `npm run five-wallet:init`/);
-    assert.deepEqual(readdirSync(home), [], "no .qvitrn folder, no wallet, no custody file was created");
+    assert.match(out, /REFUSED: no tester file at .*tester\.json\. This command never creates accounts\. Run `npm run tester:init`/);
+    assert.deepEqual(readdirSync(home), [], "no .qvitrn folder, no account, no custody file was created");
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

@@ -75,16 +75,6 @@ const finalizeRecipe = async (handle, recipe) => {
   return handle.wallet.finalizeRecipe(signed);
 };
 
-// Funder sends `amount` NIGHT (in its smallest unit) to `receiver` (bech32m unshielded address).
-export async function sendNight(funder, receiver, amount) {
-  const recipe = await funder.wallet.transferTransaction(
-    [{ type: "unshielded", outputs: [{ amount, receiverAddress: sdk.MidnightBech32m.parse(receiver).decode(sdk.UnshieldedAddress, "preview"), type: NIGHT }] }],
-    { ttl: new Date(Date.now() + 30 * 60_000) },
-  );
-  const tx = await finalizeRecipe(funder, recipe);
-  return funder.wallet.submitTransaction(tx);
-}
-
 // Registers the wallet's own NIGHT for Dust generation (fees on Midnight are paid in Dust).
 export async function registerForDust(handle, { timeoutMs = 1_800_000 } = {}) {
   const state = await handle.wallet.waitForSyncedState();

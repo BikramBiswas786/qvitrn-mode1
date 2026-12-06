@@ -64,9 +64,9 @@ export function loadFunderSeed(env = process.env, root = REPO_ROOT) {
   return { seed, source: path };
 }
 
-// Five-wallet file: created on first run with fresh random material, then reused.
-export function defaultFiveFile(env = process.env) {
-  return env.QVITRN_FIVE_FILE || join(homedir(), ".qvitrn", "five.json");
+// Tester file (the two Mode 1 accounts and the run's contract state): created once, then reused.
+export function defaultTesterFile(env = process.env) {
+  return env.QVITRN_TESTER_FILE || join(homedir(), ".qvitrn", "tester.json");
 }
 
 export function writePrivateJson(path, value, root = REPO_ROOT) {
@@ -93,7 +93,7 @@ export function readPrivateJson(path, root = REPO_ROOT) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-// `npm run five-wallet:init`: a fresh fee wallet. Writes {network, seed} (mode 0600, outside the repo)
+// `npm run tester:init`: a fresh fee wallet. Writes {network, seed} (mode 0600, outside the repo)
 // and never overwrites an existing file. The seed is random; it is never printed.
 export function createFunderFile(env = process.env, root = REPO_ROOT) {
   const path = defaultWalletFile(env);

@@ -21,11 +21,11 @@
     "build:desk": "node scripts/build-desk.mjs",
     "check-evidence": "node scripts/check-evidence.mjs",
     "check-verifier-keys": "node scripts/check-verifier-keys.mjs",
-    "five-wallet:init": "node scripts/tester/five-init.mjs",
-    "five-wallet": "node --experimental-strip-types scripts/tester/five-wallet.mjs",
+    "tester:init": "node scripts/tester/tester-init.mjs",
+    "tester:run": "node --experimental-strip-types scripts/tester/tester-run.mjs",
     "spend": "node --experimental-strip-types scripts/tester/spend.mjs",
     "custody:restore": "node --experimental-strip-types scripts/tester/custody-restore.mjs",
-    "five-wallet:lock": "node --experimental-strip-types scripts/tester/lock.mjs"
+    "tester:lock": "node --experimental-strip-types scripts/tester/lock.mjs"
   },
   "dependencies": {
     "@midnight-ntwrk/compact-runtime": "0.22.0",

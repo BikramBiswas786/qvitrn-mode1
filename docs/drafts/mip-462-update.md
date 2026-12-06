@@ -1,10 +1,18 @@
-# Draft update for MIP #462 (not posted)
+# MIP #462 update (posted)
 
-This is a draft for review. It has **not** been posted on [midnightntwrk/midnight-improvement-proposals#462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462). The live PR was left untouched. The line numbers below refer to `mips/mip-xxxx-post-quantum-hybrid-token.md` (and the Grade 2 side files) on branch `qvitrn-hybrid-token` at `ea33441fe777af67812353459dbb00cd88206665`, read on 6 Dec 2026 (Asia/Calcutta).
+This update was posted on [midnightntwrk/midnight-improvement-proposals#462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462) on 6 Dec 2026 (Asia/Calcutta). After the update the PR head is `ccced54a2665662be7b4d461fa31e521534a05e3` (44 commits; last commit 09:46 IST). What changed on the PR:
+
+- The description now opens with a **How to test** section: the public review repo <https://github.com/BikramBiswas786/qvitrn-mode1>, a link to its SETUP.md, the read-only commands (`npm install`, `npm test`, `npm run keyof`, `npm run read-preview`, `npm run check-evidence` with the expected `found 80, missing 0, other-contract 0, unlisted 0`), and the note that primary evidence is the indexer hash per run; links to `qvitrn-prove-run` are private runner logs.
+- The title is now "Q-VITRN: Keccak-256 preimage and Ed25519 asset standard on Midnight Preview". It no longer claims chain-enforced post-quantum security.
+- Sections 1 to 4 below were applied to `mips/mip-xxxx-post-quantum-hybrid-token.md`. The line numbers refer to that file at `ccced54a…` (they are the same as at the earlier head `ea33441f…`, where this draft was written).
+
+Still open on the MIP: the How to test section says the single-wallet tester step is coming in review-repo PR #2 and is not merged yet. Once PR #2 is merged, that line can point to SETUP.md step 8 instead. That edit needs the owner's go, like every MIP edit.
 
 Owner decision: Mode 1 is not redeployed. The indexed evidence stays; new rows are added after it.
 
 ## 1. Authority lock: point it at Grade 2; do not say "destroyed" for Mode 1 or Mode 2
+
+Status: applied (lines 123 and 197).
 
 The maintenance-authority section already records the chain fact (around line 123): on `f125cd8d…`, `b458df18…`, and `7e676d25…` the indexer shows threshold 1, counter 1, and one Schnorr key; the log word "destroyed" is not a chain check; `8d15ef41…` is the address whose committee length is 0.
 
@@ -18,6 +26,8 @@ Sweep the rest of the MIP for "destroys" / "destroyed" used about the Mode 1 or 
 
 ## 2. Grade 2 mint: say the builder holds both officers' secrets
 
+Status: applied (line 242).
+
 `grade2.md` and `institutional.md` already state this accurately, and it matches `qvitrn-grade2.compact` circuit `mint` (line 203): officer A opens through witnesses `pqSecret()` / `nextSecret()`, officer B through `officerBSecret()` / `officerBNext()`, and both Ed25519 signatures are checked over the same mint intent. Keep that text, including:
 
 > Both openings are witnesses of that one proof, so the machine that builds the mint holds both preimages and both next secrets. The two Ed25519 signatures do not split those witnesses.
@@ -25,6 +35,8 @@ Sweep the rest of the MIP for "destroys" / "destroyed" used about the Mode 1 or 
 If the main MIP body describes the two-officer mint more briefly (around line 242, "each opening a Keccak-256 preimage in the same mint"), add the same trust-assumption sentence there: the party who builds the mint proof holds both officers' current secrets; that is a trust assumption, not something the circuit enforces. The circuit does not check that the two officers are distinct parties, or that the secrets were held separately before the proof was built.
 
 ## 3. Evidence: add desk spend `0033e474…` after run 47535183818
+
+Status: applied (line 148).
 
 In the Mode 1 evidence row (around line 148), after the 5 December 2026 holder spend in run 47535183818 (block 410759, `account-a` 17, `account-user` 8, commitment `edf2278d…`), append:
 
@@ -34,10 +46,12 @@ The review repo's `npm run check-evidence` then reports `found 80, missing 0, ot
 
 ## 4. Use "retired", not "burned", for account `user`
 
+Status: applied (line 148).
+
 Where the MIP describes the Mode 1 account named `user` (registered with the published `0x07…07` vector secret; live commitment `79ca3dd5…` equals `keyOf(f125cd8d…, "user", 0x07…07)`), say the account is **retired**. The hash lock is void. A spend still needs the Ed25519 key, which is in the private `qvitrn-prove-run` history. It holds 0 tokens. Do not write "burned".
 
 ## 5. Unchanged
 
 Classic ML-DSA-65 remains the default off-chain successor key. `provesHardware=false` and `qrng=false` are unchanged. Do not claim the Compact proof is post-quantum. Do not use "first", "only", or "better than" as a ranking claim. Do not add customer or revenue claims. Do not claim a spend path or a keychain path that the review app does not implement.
 
-MIP #462 check (6 Dec 2026): all 43 commits on midnightntwrk/midnight-improvement-proposals#462 are authored and committed by BikramBiswas786 using the noreply address or biswasbikram786@gmail.com, both linked to the account, and license/cla shows SUCCESS. The unlinked bikram@qvitrn commits exist only in the private qvitrn-prove-run and never reach the MIP.
+MIP #462 check (6 Dec 2026, rechecked at `ccced54a…`): all 44 commits on midnightntwrk/midnight-improvement-proposals#462 are authored and committed by BikramBiswas786 using the noreply address or biswasbikram786@gmail.com, both linked to the account, and license/cla shows SUCCESS. The unlinked bikram@qvitrn commits exist only in the private qvitrn-prove-run and never reach the MIP.

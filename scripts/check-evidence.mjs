@@ -4,7 +4,7 @@
 // After the listed lookups, each contract in runs.json is compared with contract.actions
 // so an indexed action missing from the file is reported as UNLISTED.
 // Then re-verify every tester run file evidence/runs-<YYYY-MM-DD>.json written by
-// `npm run five-wallet` / `npm run spend`: each tx must be on the indexer with the recorded
+// `npm run tester:run` / `npm run spend`: each tx must be on the indexer with the recorded
 // hash and block, and contract calls must touch the recorded contract. Labels
 // ("deploy": "tester, non-canonical", "conforming") are checked too.
 // Usage: node scripts/check-evidence.mjs [runId]

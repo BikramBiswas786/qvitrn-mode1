@@ -4,7 +4,7 @@
 //   2. write it 0600 into the contract's custody folder as `deploy-key.backup.json`, which matches the
 //      sealed-file patterns the workflow uploads (`tester-custody-sealed`, `tester-deploy-key-sealed`);
 //   3. read it back and decrypt it; refuse to continue to the lock if any of that fails.
-// The plaintext is never written into the custody folder. The local plaintext copy in five.json is removed
+// The plaintext is never written into the custody folder. The local plaintext copy in the tester file is removed
 // after the lock by the caller. The sealed file is deleted locally only after the indexer shows length 0.
 import { readFile, rm, stat } from "node:fs/promises";
 import { join } from "node:path";

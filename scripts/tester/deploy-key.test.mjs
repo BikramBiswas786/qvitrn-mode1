@@ -31,7 +31,7 @@ test("the sealed deploy key exists, decrypts and is private BEFORE the lock call
     assert.equal(seenBeforeLock.exists, true);
     assert.deepEqual(seenBeforeLock.key, KEY);
     assert.deepEqual(seenBeforeLock.arg, KEY);
-    // still there after the failure, so a later `five-wallet:lock` can use it
+    // still there after the failure, so a later `tester:lock` can use it
     assert.deepEqual(await loadSealedDeployKey({ address: ADDR, passphrase: PASS, dir }), KEY);
     assert.equal(statSync(sealedDeployKeyPath(ADDR, dir)).mode & 0o077, 0);
   } finally {
@@ -95,26 +95,26 @@ test("only sealed text is in the folder that uploads: no plaintext key, no passp
 });
 
 test("the workflow seals and uploads the deploy key before the lock step, and never uploads the passphrase", () => {
-  const yml = readFileSync(join(REPO_ROOT, ".github", "workflows", "five-wallet.yml"), "utf8");
+  const yml = readFileSync(join(REPO_ROOT, ".github", "workflows", "tester-run.yml"), "utf8");
   const at = (needle) => yml.indexOf(needle);
-  assert.ok(at("npm run five-wallet -- --prepare") > 0);
-  assert.ok(at("name: tester-deploy-key-sealed") > at("npm run five-wallet -- --prepare"));
-  assert.ok(at("name: tester-deploy-key-sealed") < at("run: npm run five-wallet\n"), "upload must precede the lock/run step");
+  assert.ok(at("npm run tester:run -- --prepare") > 0);
+  assert.ok(at("name: tester-deploy-key-sealed") > at("npm run tester:run -- --prepare"));
+  assert.ok(at("name: tester-deploy-key-sealed") < at("run: npm run tester:run\n"), "upload must precede the lock/run step");
   const uploads = [...yml.matchAll(/upload-artifact@v4\n\s+with:\n\s+name: (\S+)\n\s+path: ([^\n]+)/g)].map((m) => ({ name: m[1], path: m[2] }));
   assert.ok(uploads.length >= 3);
-  for (const u of uploads) assert.equal(/pass|five\.json|wallet\.json|\.secret|\.current(?!-backup)/i.test(u.path), false, u.path);
+  for (const u of uploads) assert.equal(/pass|tester\.json|wallet\.json|\.secret|\.current(?!-backup)/i.test(u.path), false, u.path);
   assert.match(yml, /find "\$QVITRN_CUSTODY_DIR" -type f -name 'deploy-key\.backup\.json'/);
 });
 
-// five-wallet:lock refusals happen before any wallet is opened or any network call.
-const writeFive = (home) => {
+// tester:lock refusals happen before the fee wallet is loaded or any network call.
+const writeTester = (home) => {
   mkdirSync(join(home, ".qvitrn"), { recursive: true });
-  writeFileSync(join(home, ".qvitrn", "five.json"), JSON.stringify({ network: "preview", wallets: [1, 2, 3, 4, 5].map((n) => ({ name: `t${n}`, seed: randomBytes(32).toString("hex"), edSecret: randomBytes(32).toString("hex") })) }), { mode: 0o600 });
+  writeFileSync(join(home, ".qvitrn", "tester.json"), JSON.stringify({ network: "preview", accounts: ["holder", "recipient"].map((role) => ({ role, name: `${role}-x`, edSecret: randomBytes(32).toString("hex") })) }), { mode: 0o600 });
 };
 const runLock = (env, args = ["--contract", ADDR]) => {
   const home = tmp();
   try {
-    writeFive(home); // five.json must exist: five-wallet:lock never creates wallets
+    writeTester(home); // tester.json must exist: tester:lock never creates accounts
     const r = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/tester/lock.mjs", ...args], {
       cwd: REPO_ROOT, encoding: "utf8", timeout: 60000,
       env: { PATH: process.env.PATH, HOME: home, QVITRN_CUSTODY_DIR: join(home, "custody"), QVITRN_PASSPHRASE: PASS, ...env },
@@ -125,7 +125,7 @@ const runLock = (env, args = ["--contract", ADDR]) => {
   }
 };
 
-test("five-wallet:lock refuses a non-Preview network or host", () => {
+test("tester:lock refuses a non-Preview network or host", () => {
   const net = runLock({ QVITRN_NETWORK_ID: "mainnet" });
   assert.equal(net.code, 1);
   assert.match(net.out, /REFUSED: Preview only/);
@@ -134,7 +134,7 @@ test("five-wallet:lock refuses a non-Preview network or host", () => {
   assert.equal(runLock({}, []).code, 2);
 });
 
-test("five-wallet:lock refuses without a sealed file, and with the wrong passphrase", async () => {
+test("tester:lock refuses without a sealed file, and with the wrong passphrase", async () => {
   const none = runLock({});
   assert.equal(none.code, 1);
   assert.match(none.out, /no sealed deploy key/);
@@ -145,7 +145,7 @@ test("five-wallet:lock refuses without a sealed file, and with the wrong passphr
     process.env.QVITRN_CUSTODY_DIR = custody;
     await sealDeployKey({ address: ADDR, signingKey: KEY, passphrase: PASS });
     delete process.env.QVITRN_CUSTODY_DIR;
-    writeFive(home);
+    writeTester(home);
     const base = { PATH: process.env.PATH, HOME: home, QVITRN_CUSTODY_DIR: custody };
     const wrong = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/tester/lock.mjs", "--contract", ADDR], { cwd: REPO_ROOT, encoding: "utf8", timeout: 60000, env: { ...base, QVITRN_PASSPHRASE: "not-the-passphrase" } });
     assert.equal(wrong.status, 1);

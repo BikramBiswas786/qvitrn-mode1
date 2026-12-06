@@ -1,11 +1,11 @@
-// Shared setup for the tester commands: guards, passphrase, five-wallet file, evidence file.
+// Shared setup for the tester commands: guards, passphrase, tester file, evidence file.
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { freemem, totalmem } from "node:os";
 import { join } from "node:path";
 import { assertLocalProofServer, previewConfigFromEnv } from "./preview.mjs";
 import { assertRealSecret } from "../../src/mode1/dummy-guard.ts";
-import { assertPrivateOutsideRepo, defaultFiveFile, readPrivateJson, REPO_ROOT, writePrivateJson } from "./wallet-file.mjs";
+import { assertPrivateOutsideRepo, defaultTesterFile, readPrivateJson, REPO_ROOT, writePrivateJson } from "./wallet-file.mjs";
 
 export function memoryKb() {
   try {
@@ -39,47 +39,44 @@ export function loadPassphrase(env = process.env) {
   throw new Error("Set QVITRN_PASSPHRASE_FILE (a 0600 file outside the repo) for the AES-256-GCM custody backups. Nothing was sent.");
 }
 
-// Five fresh wallets: each has its own Midnight wallet seed (pays its own fees in Dust)
-// and its own Mode 1 account (name + Ed25519 key). Created once, then reused.
-export function loadOrCreateFive(env = process.env) {
-  const path = defaultFiveFile(env);
+// The tester file holds the two Mode 1 accounts of the single-wallet run (name + Ed25519 key each):
+// `holder` is the issuer, `recipient` receives the one spend. Both are paid for by the one fee wallet;
+// the file holds no wallet seed. Created once, then reused. The run also saves the contract address,
+// the deploy key (until the lock is read back) and the deploy tx id here.
+export const TESTER_ROLES = ["holder", "recipient"];
+export function loadOrCreateTester(env = process.env) {
+  const path = defaultTesterFile(env);
   if (existsSync(path)) {
-    const five = readPrivateJson(path);
-    if (five.network !== "preview" || !Array.isArray(five.wallets) || five.wallets.length !== 5) {
-      throw new Error(`${path} is not a Preview five-wallet file.`);
+    const tester = readPrivateJson(path);
+    const roles = Array.isArray(tester.accounts) ? tester.accounts.map((a) => a.role) : [];
+    if (tester.network !== "preview" || roles.join(",") !== TESTER_ROLES.join(",")) {
+      throw new Error(`${path} is not a Preview tester file (expected accounts ${TESTER_ROLES.join(" and ")}).`);
     }
-    for (const w of five.wallets) {
-      assertRealSecret(w.seed, `${w.name} wallet seed`);
-      assertRealSecret(w.edSecret, `${w.name} Ed25519 key`);
-    }
-    return { path, five };
+    for (const a of tester.accounts) assertRealSecret(a.edSecret, `${a.name} Ed25519 key`);
+    return { path, tester };
   }
   const stamp = Date.now().toString(36);
-  const five = {
+  const tester = {
     network: "preview",
-    note: "Q-VITRN Mode 1 tester wallets. Preview only. Never commit or share this file.",
+    note: "Q-VITRN Mode 1 tester accounts. Preview only. Never commit or share this file.",
     createdAt: new Date().toISOString(),
-    wallets: [1, 2, 3, 4, 5].map((n) => ({
-      name: `t${n}-${stamp}`,
-      seed: randomBytes(32).toString("hex"),
-      edSecret: randomBytes(32).toString("hex"),
-    })),
+    accounts: TESTER_ROLES.map((role) => ({ role, name: `${role}-${stamp}`, edSecret: randomBytes(32).toString("hex") })),
   };
-  writePrivateJson(path, five);
-  return { path, five };
+  writePrivateJson(path, tester);
+  return { path, tester };
 }
 
-// For commands that must never create wallets (five-wallet:lock).
-export function loadFiveStrict(env = process.env) {
-  const path = defaultFiveFile(env);
+// For commands that must never create accounts (tester:lock).
+export function loadTesterStrict(env = process.env) {
+  const path = defaultTesterFile(env);
   if (!existsSync(path)) {
-    throw new Error(`REFUSED: no five-wallet file at ${path}. This command never creates wallets. Run \`npm run five-wallet:init\` first, or point QVITRN_FIVE_FILE at the file the deploy used.`);
+    throw new Error(`REFUSED: no tester file at ${path}. This command never creates accounts. Run \`npm run tester:init\` first, or point QVITRN_TESTER_FILE at the file the deploy used.`);
   }
-  return loadOrCreateFive(env);
+  return loadOrCreateTester(env);
 }
 
-export function saveFive(path, five) {
-  writePrivateJson(path, five);
+export function saveTester(path, tester) {
+  writePrivateJson(path, tester);
 }
 
 export function evidencePath(date = new Date()) {
