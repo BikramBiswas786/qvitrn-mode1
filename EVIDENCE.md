@@ -2,11 +2,11 @@
 
 The public evidence is the **indexer transaction hash** in each row, re-checked with `npm run check-evidence`. That command looks up the 33-byte identifier from `evidence/runs.json` on the public Preview indexer (`https://indexer.preview.midnight.network/api/v4/graphql`, `transactions(offset: { identifier })`) and prints the hash, block, time, contract, action type and, for a `ContractCall`, the circuit name in `entryPoint` (`register`, `spend`, `allow`, `mint`, and so on). A `ContractUpdate` has no `entryPoint`; it is a maintenance-authority change. After the listed lookups, the script also reads `contract.actions` for every contract in the file and reports any indexed action whose identifiers are not in `runs.json` as `UNLISTED`.
 
-Expected last line: `found 79, missing 0, other-contract 0, unlisted 0`. Checked on 2026-12-06 (Asia/Calcutta).
+Expected last line: `found 80, missing 0, other-contract 0, unlisted 0`. Checked on 2026-12-06 (Asia/Calcutta).
 
 The 12 run links below are labelled **private runner log (not public)**. They point at `BikramBiswas786/qvitrn-prove-run`, which stays private, and return 404 without access. Step names and account names still come from those logs, because the indexer does not name the account. `entryPoint` can be checked on the indexer without the private log.
 
-A full `contract.actions` listing on 6 Dec 2026 (Asia/Calcutta) of Mode 1 `f125cd8d…` (16 actions), Mode 2 `7e676d25…` (14) and Grade 2 `8d15ef41…` (9) matches the tables after the rows below were added. The same pass also added six maintenance-authority `ContractUpdate`s (one right after each of those deploys, and one after each of the earlier Mode 1 and Grade 2 deploys) and three extra `register` calls that were on chain but not previously listed.
+A full `contract.actions` listing on 6 Dec 2026 (Asia/Calcutta) of Mode 1 `f125cd8d…` (16 actions), Mode 2 `7e676d25…` (15) and Grade 2 `8d15ef41…` (9) matches the tables after the rows below were added. The same pass also added six maintenance-authority `ContractUpdate`s (one right after each of those deploys, and one after each of the earlier Mode 1 and Grade 2 deploys) and three extra `register` calls that were on chain but not previously listed.
 
 ## Re-check it yourself (read-only)
 
@@ -110,6 +110,18 @@ Contract `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2` · C
 | Step | Indexer action | Block | Time | Indexer tx hash |
 |---|---|---|---|---|
 | user-transfer account-user transfer amount 1 to account-a | ContractCall `spend` | 406132 | 05 Dec 13:21 IST | `27a943f9ab6e7ffe2411234a54e43f04588876afa349225054856ffb91fd8f7f` |
+
+## Mode 2 holder spend
+
+[private runner log (not public)](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47573209450) — run 47573209450
+
+Contract `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2` · Compact 0.37.0 · runner profile `rev-holder`
+
+| Step | Indexer action | Block | Time | Indexer tx hash |
+|---|---|---|---|---|
+| user-transfer account-user transfer amount 1 to account-a | ContractCall `spend` | 414736 | 06 Dec 03:41 IST | `25251adc5b624367983145407304a91fdde839772f4cce522e69d60ff2f0d678` |
+
+Identifier `00f1f004eb7354b3102f95a6d62b9f6d6ac25f433d06c545b5f7c318f7490ad32f`. Block hash `8658ee93e7c17c6ce68c5319f52a46fbe94be2601d07105ae03f41d38eb70f6f`, 03:41:24 IST on 6 Dec 2026 (Asia/Calcutta). After this spend, `npm run read-preview` showed `account-a` balance 17 (commitment `77ba86a350da1fa1f043c859e9d7c95916787295c0d8613aa783404e33784b08`), `account-user` balance 8 (commitment `6ce9f9adc29e74a6355af2f0e4849e4864ed9842163d813513a00c4997b49f46`), and `user` balance 0 (commitment `a86365cb80c7ac377f1a3b0a8afbb6e18ab8d41b9bf9b505a1d90da4e5d08af7`). Mode 2 state sha256 `5c27035f1b6cba266f139aaaffde68548d812410c7f9f3289fec70624a553583`. Mode 2 was not redeployed; this row is added to the existing indexed evidence.
 
 ## Grade 2 deploy (0.37.0)
 

@@ -21,7 +21,7 @@ The proposal text is MIP pull request [midnightntwrk/midnight-improvement-propos
 
 Recheck these yourself with `npm run read-preview` (SETUP.md step 5). Mode 1 was deployed with Compact 0.36.1 (`pragma language_version 0.28.0`, run log of job 47347481270); the compiler used for Mode 2 is not recorded in this repo. The files here carry `0.29.0` so they compile with Compact 0.37.0; that pragma line is the only difference from the copies in MIP #462. Grade 2 was deployed with Compact 0.37.0. For Mode 1, the `register` and `spend` verifier keys from compiling `contracts/qvitrn-hybrid-3.compact` with Compact 0.37.0 byte-match the ones stored on `f125cd8d…` (`npm run check-verifier-keys -- mode1`, SETUP.md step 5b). Mode 2 and Grade 2 were not compared.
 
-The desk page from this repo is hosted at <https://qvitrn-mode1-desk.netlify.app/>. It is a corrected build of the earlier page at <https://qvitrn-standard.netlify.app/>; see "Desk page" below. The public evidence for the Preview runs is the indexer transaction hash in [EVIDENCE.md](./EVIDENCE.md), re-checked with `npm run check-evidence` (`found 79, missing 0, other-contract 0, unlisted 0`). Links to the runner logs are labelled private and are not required to check the hashes.
+The desk page from this repo is hosted at <https://qvitrn-mode1-desk.netlify.app/>. It is a corrected build of the earlier page at <https://qvitrn-standard.netlify.app/>; see "Desk page" below. The public evidence for the Preview runs is the indexer transaction hash in [EVIDENCE.md](./EVIDENCE.md), re-checked with `npm run check-evidence` (`found 80, missing 0, other-contract 0, unlisted 0`). Links to the runner logs are labelled private and are not required to check the hashes.
 
 ## Layout
 
