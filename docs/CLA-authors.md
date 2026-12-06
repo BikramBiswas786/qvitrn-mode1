@@ -20,4 +20,4 @@ Display names seen with those emails: `BikramBiswas786` and `Bikram Biswas` on t
 
 Classic ML-DSA-65 remains the default off-chain successor key in this repo. `provesHardware=false` and `qrng=false` are unchanged. This file is a CLA survey; it does not change commit history.
 
-MIP #462 check (6 Dec 2026, by Grok Bot): all 43 commits on midnightntwrk/midnight-improvement-proposals#462 are authored and committed by BikramBiswas786 using the noreply address or biswasbikram786@gmail.com, both linked to the account, and license/cla shows SUCCESS. The unlinked bikram@qvitrn commits exist only in the private qvitrn-prove-run and never reach the MIP.
+MIP #462 check (6 Dec 2026): all 43 commits on midnightntwrk/midnight-improvement-proposals#462 are authored and committed by BikramBiswas786 using the noreply address or biswasbikram786@gmail.com, both linked to the account, and license/cla shows SUCCESS. The unlinked bikram@qvitrn commits exist only in the private qvitrn-prove-run and never reach the MIP.
