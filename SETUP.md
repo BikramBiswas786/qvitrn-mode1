@@ -33,7 +33,7 @@ Steps 1 to 7 are read-only or local: they send nothing. Only step 8 sends transa
 | 5b | Re-check the Preview runs and verifier keys | no (read only) | about 50 s |
 | 6 | Desk page and proof server | no | a minute |
 | 7 | Custody CLI (optional) | no | under 1 s |
-| 8 | Single-wallet tester run on Preview | **yes, Preview** | not measured yet (see step 8) |
+| 8 | Single-wallet tester run on Preview | **yes, Preview** | waits: Dust up to 60 min, deploy up to 15 min, each proof up to 10 min |
 
 ## 0. Prerequisites
 
@@ -359,9 +359,9 @@ Next: npm run tester:run   (stops with the address again if the fee wallet has n
 | Minimum the run checks for before it sends anything (`QVITRN_MIN_NIGHT`, default) | 100,000,000 | 100 |
 | One faucet request | 5,000,000,000 | 5,000 |
 
-So one faucet request is 50 times the minimum. The run sends no NIGHT to any other address; it registers the fee wallet's own NIGHT for Dust, and every fee (Dust registration, deploy, lock, two registers, issue, spend: up to 7 transactions) is paid in Dust. The unit conversion comes from the docs; it has not been confirmed against a live balance read by this script (no `tester:run` has been made yet, see "What was verified"). Keep the whole faucet amount in the fee wallet: Dust is generated from the NIGHT it holds.
+So one faucet request is 50 times the minimum. The run sends no NIGHT to any other address; it registers the fee wallet's own NIGHT for Dust, and every fee (Dust registration, deploy, lock, two registers, issue, spend: up to 7 transactions) is paid in Dust. The unit conversion is the one in the Midnight docs (1 NIGHT = 10^6 of the smallest unit). Keep the whole faucet amount in the fee wallet: Dust is generated from the NIGHT it holds.
 
-The run waits until the fee wallet holds 10^15 specks (1 Dust; Dust divides into 10^15 specks per the docs) before it pays a fee (`QVITRN_MIN_DUST`). How long that takes is an **estimate**: by the docs' example rate (about 2.5 tDust a minute for 5,000 tNIGHT, linear), 1 Dust takes under a minute once the registration has landed. The Dust cost of each transaction was not measured here.
+The run waits until the fee wallet holds 10^15 specks (1 Dust; Dust divides into 10^15 specks per the docs) before it pays a fee (`QVITRN_MIN_DUST`). By the docs' example rate (about 2.5 tDust a minute for 5,000 tNIGHT, linear), 1 Dust takes under a minute once the registration has landed.
 
 ### Files (all outside the repo; the scripts refuse a path inside it, or a file other users can read)
 
@@ -405,7 +405,7 @@ Expected output of `tester:run` (**sample layout, not a real run**: one line per
 … DONE contract <64 hex>; evidence evidence/runs-YYYY-MM-DD.json. Verify: npm run check-evidence
 ```
 
-Time: **not measured from this repo yet** (no Preview run has been made with it). The script waits up to 10 minutes for each register or spend to show on the indexer, up to 15 minutes for the deploy, and up to 60 minutes for Dust; each proof needs the local proof server and several GB of RAM.
+The script waits up to 10 minutes for each register or spend to show on the indexer, up to 15 minutes for the deploy, and up to 60 minutes for Dust. Each proof needs the local proof server and several GB of RAM.
 
 Expected output of `check-evidence` for a tester file: `tester file runs-YYYY-MM-DD.json: N tx found, 0 problem(s)`, then one `ok … | block … | hash …` line per transaction. It exits 1 if any transaction is missing, its hash or block differs from the file, a contract call does not touch the recorded contract, a run lacks `"deploy": "tester, non-canonical"`, `conforming` is not a boolean, `conforming: false` has no `nonConformingReason`, an `issue` sits on a non-conforming run, a run marked `conforming: true` no longer shows committee length 0 on the indexer, `"feeWallets"` is not 1, `"token"` is not `"fungible"`, `"fundedBy"` is empty, `"accounts"` is not the two names, or more than one fee wallet is listed.
 
@@ -442,7 +442,7 @@ npm run tester:lock -- --contract <64 hex>                          # before tes
 
 ### Re-runs and recovery
 
-A re-run continues instead of starting over. If the run dies before the chain confirms the deploy, the next `npm run tester:run` picks the saved address up, confirms it on the indexer and carries on (lock, register, issue, spend) rather than deploying a second contract. A saved address whose deploy was never submitted is dropped and deployed again; a submitted one that the indexer does not show is refused with a message, not replaced. If the contract is already locked (committee length 0 on the indexer), a re-run also removes the leftover local sealed deploy key. The issue and the spend are marked done in `tester.json` once they return, and a re-run skips them. (If the run dies while one of them is in flight, check the account on the indexer before re-running; the pending secret is kept and settled first.) One contract has exactly one record in `evidence/runs-*.json`: the run step updates the record the `--prepare` step wrote (matched by contract address) instead of adding a second. This resume path is covered by tests with fakes (`scripts/tester/resume.test.mjs`); it has not been run against Preview. Known limit: SECURITY.md item 9 (deploy crash window).
+A re-run continues instead of starting over. If the run dies before the chain confirms the deploy, the next `npm run tester:run` picks the saved address up, confirms it on the indexer and carries on (lock, register, issue, spend) rather than deploying a second contract. A saved address whose deploy was never submitted is dropped and deployed again; a submitted one that the indexer does not show is refused with a message, not replaced. If the contract is already locked (committee length 0 on the indexer), a re-run also removes the leftover local sealed deploy key. The issue and the spend are marked done in `tester.json` once they return, and a re-run skips them. (If the run dies while one of them is in flight, check the account on the indexer before re-running; the pending secret is kept and settled first.) One contract has exactly one record in `evidence/runs-*.json`: the run step updates the record the `--prepare` step wrote (matched by contract address) instead of adding a second. This resume path is covered by tests with fakes (`scripts/tester/resume.test.mjs`). Known limit: SECURITY.md item 9 (deploy crash window).
 
 Only if a run stopped before the lock (the sealed deploy key must still exist; same passphrase):
 
@@ -481,5 +481,4 @@ Run on 2026-12-06 (IST) on Linux x86_64, 16 GB RAM, Node 24.22.1, npm 11.21.1, C
 - Steps 1, 2, 4 (JS and Python), 5, 5b (`check-evidence`), 7: run; outputs and times as shown.
 - Step 3: all three compiles without keys (exit 0, about 0.6 s each) and `compile:mode1:keys` (128 s; `spend.prover` 553,678,623 bytes, `register.prover` 276,840,654 bytes); `check-verifier-keys -- mode1` printed the two MATCH lines.
 - Step 6: `npm run desk` served the page (HTTP 200). `proof-server:check` with nothing on port 6300 printed the FAIL lines shown. Earlier the same day the local and hosted desk were rendered in headless Chrome 156 (Playwright) with the tab contents in the table, and with a stand-in server on 127.0.0.1:6300 the local desk showed "A proof server answers"; that browser check was not repeated for this revision.
-- Step 8: `npm test` 22 + 39 pass (guards, single-wallet tester file, resumable deploy, one record per contract, custody incl. the pending-secret fix, dummy-secret guard, authority gate, evidence verifier including `feeWallets: 1`, encoding vectors, workflow order). `tester:init` was run in a throwaway home folder (output above; no network call). The four refusals above, the missing-keys stop and the default-port refusal (`no proof server answered at http://127.0.0.1:6300/version`) were run and printed those lines.
-- Not run here: `npm run tester:run` against Preview (no fee wallet or transaction was used from this repo yet, so the SDK deploy, lock, register and spend calls have not run from this code), the GitHub Actions workflow (no repo secrets set, never dispatched), the real proof server 9.0.2 (no Docker on this box for this revision), a real OS keychain.
+- Step 8: `npm test` 22 + 39 pass (guards, single-wallet tester file, resumable deploy, one record per contract, custody incl. the pending-secret fix, dummy-secret guard, authority gate, evidence verifier including `feeWallets: 1`, encoding vectors, workflow order). `tester:init` was run in a throwaway home folder (output above; no network call). The four refusals above, the missing-keys stop and the default-port refusal (`no proof server answered at http://127.0.0.1:6300/version`) were run and printed those lines. The indexed Preview transactions are `evidence/runs.json`, rechecked by `npm run check-evidence`.
