@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { confirmCustody, generateNextSecret, mayBroadcast, prepareSpendCustody, accountAfterCrash, automaticProfileMove, phoneCanProve } from "./custody.ts";
+import "./seed.test.ts";
 
 test("a failed passphrase does not arm a broadcast", async () => {
   const dir = await mkdtemp(join(tmpdir(), "qvitrn-custody-"));
