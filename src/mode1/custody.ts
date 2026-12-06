@@ -7,6 +7,23 @@ import { openAccount, sealAccount, sealBackup as sealBackupV1 } from "./backup.t
 import { assertRealSecret } from "./dummy-guard.ts";
 import { cutSuccessor, packSuccessor, successorId, unpackSuccessor, type Successor } from "./successor.ts";
 
+export {
+  JOURNAL_STATUSES,
+  accountFromAccountSeed,
+  accountFromSecret0,
+  accountSeed,
+  applyChainCommitment,
+  encodeIndex,
+  fakeProve,
+  recoverWithoutSeed,
+  secret0,
+  secretN,
+  secret_0,
+  secret_n,
+  writeJournal,
+} from "./seed.ts";
+export type { Journal, JournalStatus } from "./seed.ts";
+
 export type CustodyWhere = "keychain" | "file";
 
 export type CustodyGate =
