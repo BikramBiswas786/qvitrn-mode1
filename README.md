@@ -23,7 +23,7 @@ The proposal text is MIP pull request [midnightntwrk/midnight-improvement-propos
 
 Recheck these yourself with `npm run read-preview` (SETUP.md step 5). Mode 1 was deployed with Compact 0.36.1 (`pragma language_version 0.28.0`, run log of job 47347481270); the compiler used for Mode 2 is not recorded in this repo. The files here carry `0.29.0` so they compile with Compact 0.37.0; that pragma line is the only difference from the copies in MIP #462. Grade 2 was deployed with Compact 0.37.0. For Mode 1, the `register` and `spend` verifier keys from compiling `contracts/qvitrn-hybrid-3.compact` with Compact 0.37.0 byte-match the ones stored on `f125cd8d…` (`npm run check-verifier-keys -- mode1`, SETUP.md step 5b). Mode 2 and Grade 2 were not compared.
 
-The desk page from this repo is hosted at <https://qvitrn-mode1-desk.netlify.app/>. It is a corrected build of the earlier page at <https://qvitrn-standard.netlify.app/>; see "Desk page" below. The public evidence for the Preview runs is the indexer transaction hash in [EVIDENCE.md](./EVIDENCE.md), re-checked with `npm run check-evidence` (`found 80, missing 0, other-contract 0, unlisted 0`). Links to the runner logs are labelled private and are not required to check the hashes.
+The desk page from this repo is hosted at both <https://qvitrn-mode1-desk.netlify.app/> and <https://qvitrn-standard.netlify.app/>. They are the same review build. The public evidence for the Preview runs is the indexer transaction hash in [EVIDENCE.md](./EVIDENCE.md), re-checked with `npm run check-evidence` (`found 80, missing 0, other-contract 0, unlisted 0`). Links to the runner logs are labelled private and are not required to check the hashes.
 
 ## Layout
 
@@ -60,14 +60,14 @@ desk/                 review build of the desk page (index.html, app.js)
 
 ## Desk page
 
-`desk/index.html` is based on the page deployed at <https://qvitrn-standard.netlify.app/>, with these changes so it only shows what it actually does:
+Both hosted URLs serve this page (deploy `6b14f1b9` on qvitrn-standard, 6 December 2026). It only shows what it does:
 
-- The live page's **Send** button only fetches `/proof-versions` and then says "Next secret rotated". Nothing is proved or submitted. Here Send stays disabled and says it is not built.
-- The live page keeps a "next secret" in `localStorage` and offers it as an unencrypted download. That secret is never used on chain. Removed here; this page holds no secret.
-- The live **keyOf checker** hashes `f125cd8d…` / `0x…01` / `0x…02` but compares against the published vector for `0x11…` / `account-a` / `0x07…`, so it shows **FAIL**. Here it uses the vector's real inputs, and the refusal lines are computed instead of fixed text.
-- The live **Balance** shows the word "live". Here it says the page does not read balances; `npm run read-preview` does.
-- The live sample text says "A builder wrote this book". Who wrote it is not shown in any source, so it is described as a sample.
-- `@noble/hashes` is served from `node_modules` instead of a CDN.
+- Send stays disabled and says it is not built. The page does not prove, sign or submit.
+- It holds no secret. There is no `localStorage` copy and no backup download.
+- The keyOf checker uses the published vector inputs (`f125cd8d…`, `account-a`, `0x07…`) and computes the refusal lines.
+- Balance is not read on the page. `npm run read-preview` does that.
+- The sample is described as a sample.
+- `@noble/hashes` is served from `vendor/` instead of a CDN.
 
 ## License
 

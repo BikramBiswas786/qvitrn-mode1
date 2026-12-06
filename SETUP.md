@@ -2,7 +2,7 @@
 
 ## How to test (short version)
 
-Repo: `BikramBiswas786/qvitrn-mode1` (public). Hosted desk: <https://qvitrn-mode1-desk.netlify.app/>. Midnight Preview only. Nothing in this short version sends a transaction. The only step that does is step 8: one fee wallet, one issue, one spend, one evidence file.
+Repo: `BikramBiswas786/qvitrn-mode1` (public). Hosted desk: <https://qvitrn-mode1-desk.netlify.app/> and <https://qvitrn-standard.netlify.app/> (same review build). Midnight Preview only. Nothing in this short version sends a transaction. The only step that does is step 8: one fee wallet, one issue, one spend, one evidence file.
 
 ```sh
 git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
@@ -278,7 +278,7 @@ Checked here with Chrome 156 and a stand-in server on port 6300 (not the real pr
 
 The hosted page also logs one Content-Security-Policy error for an inline script. It comes from the Netlify toolbar script that Netlify adds to the page, not from `desk/` (blocking `/.netlify/scripts/hud` removes it).
 
-The older page at <https://qvitrn-standard.netlify.app/> is a different build; README.md, "Desk page", lists what differs.
+The same page is also at <https://qvitrn-standard.netlify.app/>. Both URLs are the review build. Send stays disabled.
 
 If this fails: `EADDRINUSE` from `npm run desk` → port 8080 is taken; use `PORT=9000 npm run desk`. `proof-server:check` fails → `docker ps` should list `proof-server`; if Docker says permission denied on Linux, add your user to the `docker` group (then log out and in) or prefix `sudo`. Bind the port to `127.0.0.1` only: the proof server sees your secrets.
 
