@@ -40,6 +40,8 @@ Any failure returns `{ ok: false }` and `mayBroadcast()` returns false. The CLI 
 
 8. **Sealed CI backups expire.** The GitHub Actions workflow uploads only sealed custody files (90-day retention). If nobody restores them with `npm run custody:restore` before they expire, the accounts they cover are frozen. The passphrase is a repo secret and is never in the artifact.
 
+9. **Known limit: tester deploy crash window.** If `scripts/tester/deploy.mjs` dies after `submit()` succeeds but before the deploy transaction id is saved, and confirmation then times out, a rerun treats the deploy as never sent and deploys a second contract. The first contract may still land unlocked, and its deploy key is already gone from `five.json`. `issueGate` refuses `issue` on any contract whose committee length is not 0, so this is wasted fee, not a funds risk. A fix (pre-computed address, refuse-redeploy window, and a crash-window test) is planned in a follow-up PR.
+
 ## Reporting
 
 This is a review repo. Open an issue in this repository, or say so in the review thread. Do not post secrets, preimages or passphrases in an issue.
