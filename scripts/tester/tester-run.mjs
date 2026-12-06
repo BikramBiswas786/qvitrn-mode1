@@ -19,7 +19,7 @@ import { ensureSealedDeployKey, loadSealedDeployKey, removeSealedIfLocked, sealT
 import { resumeOrDeploy } from "./deploy.mjs";
 import { attachRun } from "../evidence-run.mjs";
 import { labelRun } from "../evidence-labels.mjs";
-import { mode1DeploySteps, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
+import { assertProvingKeys, mode1DeploySteps, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { installCliErrorHandler } from "./common.mjs";
 installCliErrorHandler();
@@ -32,6 +32,7 @@ const MIN_DUST = BigInt(process.env.QVITRN_MIN_DUST || "1000000000000000");
 const ISSUE_AMOUNT = 100n;
 const SPEND_AMOUNT = 40n;
 
+assertProvingKeys();
 const { config, proofServerVersion, usableGb } = await preflight();
 log(`preview ok; proof server ${proofServerVersion} on ${config.proofServer}; ${usableGb.toFixed(1)} GB RAM+swap`);
 const passphrase = loadPassphrase();

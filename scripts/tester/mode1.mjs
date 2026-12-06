@@ -9,6 +9,7 @@
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
+import { existsSync } from "node:fs";
 import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 import { createUnprovenDeployTx, submitCallTx, submitTxAsync } from "@midnightntwrk/midnight-js-contracts";
 import {
@@ -27,7 +28,19 @@ import { idOf, log, sleep, causeText } from "./midnight.mjs";
 import { REPO_ROOT } from "./wallet-file.mjs";
 
 export const ZK_PATH = join(REPO_ROOT, "managed", "mode1");
+if (!existsSync(join(ZK_PATH, "contract", "index.js"))) {
+  console.error("ERROR: managed/mode1 is missing. Compile Mode 1 first: npm run compile:mode1:keys (SETUP.md step 3). Nothing was sent.");
+  process.exit(1);
+}
 const { Contract, ledger } = await import(join(ZK_PATH, "contract", "index.js"));
+// The register and spend proofs need the proving keys from `npm run compile:mode1:keys`
+// (`npm run compile:mode1` skips them). Checked before any wallet is opened.
+export function assertProvingKeys() {
+  const missing = ["register.prover", "spend.prover"].filter((f) => !existsSync(join(ZK_PATH, "keys", f)));
+  if (missing.length) {
+    throw new Error(`managed/mode1/keys has no ${missing.join(" or ")}. Run npm run compile:mode1:keys (SETUP.md step 3, about 2 minutes). Nothing was sent.`);
+  }
+}
 export { ledger };
 
 import { pad, keyOf, registerMessage, intentOf, CHAIN, ASSET, FUNGIBLE } from "./encoding.mjs";

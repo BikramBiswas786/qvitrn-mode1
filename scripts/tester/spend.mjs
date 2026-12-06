@@ -6,7 +6,7 @@ import { loadFunderSeed } from "./wallet-file.mjs";
 import { authorityOf } from "./authority.mjs";
 import { labelRun } from "../evidence-labels.mjs";
 import { openWallet, contractProviders, indexerLookup, log } from "./midnight.mjs";
-import { registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
+import { assertProvingKeys, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { installCliErrorHandler } from "./common.mjs";
 installCliErrorHandler();
@@ -20,6 +20,7 @@ if (!["register", "issue", "transfer"].includes(command)) {
   console.error("usage: npm run spend -- <register|issue|transfer> --account <name> [--to <name>] [--amount <n>] [--contract <hex>]");
   process.exit(2);
 }
+assertProvingKeys();
 const { config } = await preflight();
 const passphrase = loadPassphrase();
 const { tester } = loadOrCreateTester();
