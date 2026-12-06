@@ -3,8 +3,13 @@
 // and for a ContractCall, the circuit name in entryPoint.
 // After the listed lookups, each contract in runs.json is compared with contract.actions
 // so an indexed action missing from the file is reported as UNLISTED.
+// Then re-verify every tester run file evidence/runs-<YYYY-MM-DD>.json written by
+// `npm run tester:run` / `npm run spend`: each tx must be on the indexer with the recorded
+// hash and block, and contract calls must touch the recorded contract. Labels
+// ("deploy": "tester, non-canonical", "conforming") are checked too.
 // Usage: node scripts/check-evidence.mjs [runId]
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { indexerAuthorityLookup, verifyRunsFile } from "./evidence-verify.mjs";
 
 const INDEXER = process.env.INDEXER_URL || "https://indexer.preview.midnight.network/api/v4/graphql";
 const ACTION_LIMIT = 200;
@@ -31,7 +36,7 @@ async function lookup(identifier) {
     `query($i: HexEncoded!) {
       transactions(offset: { identifier: $i }) {
         hash
-        block { height timestamp }
+        block { height hash timestamp }
         contractActions {
           __typename
           address
@@ -122,4 +127,14 @@ for (const address of contracts) {
 }
 
 console.log(`found ${found}, missing ${missing}, other-contract ${other}, unlisted ${unlisted}`);
-process.exit(missing || other || unlisted ? 1 : 0);
+
+let testerProblems = 0;
+const dir = new URL("../evidence/", import.meta.url);
+for (const name of readdirSync(dir).filter((f) => /^runs-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort()) {
+  const result = await verifyRunsFile(JSON.parse(readFileSync(new URL(name, dir), "utf8")), lookup, indexerAuthorityLookup(INDEXER));
+  console.log(`tester file ${name}: ${result.rows.length} tx found, ${result.problems.length} problem(s)`);
+  for (const row of result.rows) console.log(`  ok ${row.label} | block ${row.block} | hash ${row.hash}`);
+  for (const problem of result.problems) console.log(`  FAIL ${problem}`);
+  testerProblems += result.problems.length;
+}
+process.exit(missing || other || unlisted || testerProblems ? 1 : 0);

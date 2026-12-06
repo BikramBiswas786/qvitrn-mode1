@@ -8,7 +8,7 @@
     "node": ">=22.6"
   },
   "scripts": {
-    "test": "node --experimental-strip-types --test src/mode1/custody.test.ts src/mode1/successor.test.ts src/mode1/desk-cli.test.ts && node --test scripts/keyof.test.mjs",
+    "test": "node --experimental-strip-types --test src/mode1/custody.test.ts src/mode1/custody-pending.test.ts src/mode1/dummy-guard.test.ts src/mode1/successor.test.ts src/mode1/desk-cli.test.ts && node --experimental-strip-types --test scripts/keyof.test.mjs scripts/tester/tester.test.mjs scripts/tester/mode1-vectors.test.mjs scripts/tester/authority.test.mjs scripts/tester/labels.test.mjs scripts/tester/deploy-key.test.mjs scripts/tester/resume.test.mjs",
     "keyof": "node scripts/keyof.mjs",
     "read-preview": "node scripts/read-preview.mjs",
     "proof-server:check": "node scripts/midnight-proof-server-check.mjs",
@@ -20,11 +20,27 @@
     "desk-cli": "node scripts/qvitrn-desk.mjs",
     "build:desk": "node scripts/build-desk.mjs",
     "check-evidence": "node scripts/check-evidence.mjs",
-    "check-verifier-keys": "node scripts/check-verifier-keys.mjs"
+    "check-verifier-keys": "node scripts/check-verifier-keys.mjs",
+    "tester:init": "node scripts/tester/tester-init.mjs",
+    "tester:run": "node --experimental-strip-types scripts/tester/tester-run.mjs",
+    "spend": "node --experimental-strip-types scripts/tester/spend.mjs",
+    "custody:restore": "node --experimental-strip-types scripts/tester/custody-restore.mjs",
+    "tester:lock": "node --experimental-strip-types scripts/tester/lock.mjs"
   },
   "dependencies": {
+    "@midnight-ntwrk/compact-runtime": "0.22.0",
     "@midnightntwrk/ledger-v9": "^1.0.2",
+    "@midnightntwrk/midnight-js-contracts": "6.0.0",
+    "@midnightntwrk/midnight-js-http-client-proof-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-indexer-public-data-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-level-private-state-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-node-zk-config-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-protocol": "6.0.0",
+    "@midnightntwrk/midnight-js-types": "6.0.0",
+    "@midnightntwrk/wallet-sdk": "2.0.1",
+    "@noble/curves": "1.9.7",
     "@noble/hashes": "^2.0.1",
-    "@noble/post-quantum": "^0.7.1"
+    "@noble/post-quantum": "^0.7.1",
+    "ws": "8.18.3"
   }
 }

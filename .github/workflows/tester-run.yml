@@ -1,0 +1,114 @@
+name: tester-run (Midnight Preview, manual, single wallet)
+# Runs `npm run tester:run` on a GitHub runner: proof server 9.0.2 in Docker bound to
+# 127.0.0.1:6300, 10 GB swap, Compact 0.37.0 keys compiled on the runner.
+# Manual only. Preview only. Nothing here runs on push or pull_request.
+#
+# Repo secrets it reads (never committed, never echoed):
+#   QVITRN_WALLET_SEED   fee wallet master seed (64 hex) holding Preview tNIGHT
+#   QVITRN_TESTER_JSON   the tester file from `npm run tester:init` (contents of ~/.qvitrn/tester.json)
+#   QVITRN_PASSPHRASE    seals the AES-256-GCM custody backups (8+ characters)
+#
+# Uploads: evidence/runs-*.json (public ids) and the SEALED custody files only
+# (*.backup.json, *.current-backup.json, *.receipt.json). Plaintext secrets and the passphrase
+# are never uploaded. Restore locally with `npm run custody:restore`.
+# The deploy key of the fresh contract is sealed (AES-256-GCM, run passphrase) and uploaded as
+# `tester-deploy-key-sealed` BEFORE the authority lock runs; if the run dies before the lock, lock later with
+# `npm run tester:lock -- --contract <address>` using that artifact and the same passphrase.
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: Type "preview" to confirm. Any other value stops the job.
+        required: true
+        default: ""
+permissions:
+  contents: read
+jobs:
+  tester-run:
+    if: ${{ inputs.network == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      QVITRN_CUSTODY_DIR: ${{ github.workspace }}/../qvitrn-custody
+      QVITRN_TESTER_FILE: ${{ github.workspace }}/../qvitrn-secrets/tester.json
+      QVITRN_PASSPHRASE_FILE: ${{ github.workspace }}/../qvitrn-secrets/pass.txt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: swap
+        run: |
+          sudo fallocate -l 10G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          free -g
+      - name: proof server 9.0.2 on loopback
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          npm run proof-server:check
+      - name: install and test
+        run: |
+          npm ci
+          npm test
+      - name: compile Mode 1 with keys (Compact 0.37.0)
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          npm run compile:mode1:keys
+      - name: secrets to private files outside the checkout
+        env:
+          TESTER: ${{ secrets.QVITRN_TESTER_JSON }}
+          PASS: ${{ secrets.QVITRN_PASSPHRASE }}
+        run: |
+          umask 077
+          mkdir -p "$(dirname "$QVITRN_TESTER_FILE")"
+          test -n "$TESTER" || { echo "QVITRN_TESTER_JSON secret is missing"; exit 1; }
+          test -n "$PASS" || { echo "QVITRN_PASSPHRASE secret is missing"; exit 1; }
+          printf '%s' "$TESTER" > "$QVITRN_TESTER_FILE"
+          printf '%s' "$PASS" > "$QVITRN_PASSPHRASE_FILE"
+      - name: prepare (Dust for the fee wallet, deploy, seal the deploy key; stops BEFORE the authority lock)
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: npm run tester:run -- --prepare
+      - name: collect the sealed deploy key (AES-256-GCM; never the passphrase)
+        if: always()
+        run: |
+          mkdir -p sealed-deploy-key
+          find "$QVITRN_CUSTODY_DIR" -type f -name 'deploy-key.backup.json' -exec cp --parents {} sealed-deploy-key/ \; || true
+      - name: upload the sealed deploy key BEFORE the lock
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tester-deploy-key-sealed
+          path: sealed-deploy-key/
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: tester run (lock authority, register holder and recipient, one issue, one spend)
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: npm run tester:run
+      - name: check evidence
+        if: always()
+        run: npm run check-evidence || true
+      - name: collect sealed custody files only
+        if: always()
+        run: |
+          mkdir -p sealed
+          find "$QVITRN_CUSTODY_DIR" -type f \( -name '*.backup.json' -o -name '*.current-backup.json' -o -name '*.receipt.json' \) -exec cp --parents {} sealed/ \; || true
+      - name: upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tester-evidence
+          path: evidence/runs-*.json
+          if-no-files-found: ignore
+      - name: upload sealed custody (no passphrase in this artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tester-custody-sealed
+          path: sealed/
+          if-no-files-found: ignore
+          retention-days: 90

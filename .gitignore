@@ -29,3 +29,14 @@ result*.json
 .venv/
 desk-site/
 .netlify/
+
+# Tester spend path (npm run tester:run / npm run spend). These live outside the repo by
+# default (~/.qvitrn/); the patterns below are a second line of defence.
+wallet.json
+tester.json
+midnight-preview-*.json
+*.current
+*.current-backup.json
+*.successor
+*.secret.tmp
+qvitrn-tester-*/
