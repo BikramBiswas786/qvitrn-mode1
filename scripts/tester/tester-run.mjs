@@ -52,7 +52,14 @@ const evidence = existsSync(outPath)
   : { network: "preview", profile: "qvitrn-hybrid-3", proofServer: proofServerVersion, runs: [] };
 // --prepare: deploy and seal the deploy key, then stop BEFORE the lock (CI uploads the sealed key in between).
 const PREPARE = process.argv.includes("--prepare");
-let run = { startedAt: new Date().toISOString(), contract: tester.contract ?? null, wallets: [], entries: [] };
+let run = {
+  startedAt: new Date().toISOString(), contract: tester.contract ?? null,
+  // One fee wallet pays every fee. `holder` and `recipient` are two Mode 1 accounts (contract entries,
+  // not wallets) on this one tester deploy, both funded by that same wallet. Fungible token only.
+  feeWallets: 1, accounts: [holder.name, recipient.name], fundedBy: "one fee wallet (faucet tNIGHT) for both accounts",
+  token: "fungible",
+  wallets: [], entries: [],
+};
 labelRun(run, null); // "tester, non-canonical"; conforming false until committee length 0 is read back
 evidence.runs.push(run);
 if (tester.contract) run = attachRun(evidence, run, tester.contract);
