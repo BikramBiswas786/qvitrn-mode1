@@ -55,8 +55,8 @@ const PREPARE = process.argv.includes("--prepare");
 let run = {
   startedAt: new Date().toISOString(), contract: tester.contract ?? null,
   // One fee wallet pays every fee. `holder` and `recipient` are two Mode 1 accounts (contract entries,
-  // not wallets) on this one tester deploy, both funded by that same wallet. Fungible token only.
-  feeWallets: 1, accounts: [holder.name, recipient.name], fundedBy: "one fee wallet (faucet tNIGHT) for both accounts",
+  // not wallets) on this one tester deploy. Fungible token only.
+  feeWallets: 1, accounts: [holder.name, recipient.name], fundedBy: "fees paid by one fee wallet",
   token: "fungible",
   wallets: [], entries: [],
 };

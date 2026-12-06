@@ -38,5 +38,16 @@ export function labelProblems(run, name = "run") {
   } else if (run.nonConformingReason !== undefined) {
     problems.push(`${name}: conforming true must not carry a "nonConformingReason"`);
   }
+  if (run.feeWallets !== 1) problems.push(`${name}: "feeWallets" must be 1`);
+  if (run.token !== "fungible") problems.push(`${name}: "token" must be "fungible"`);
+  if (typeof run.fundedBy !== "string" || !run.fundedBy.trim()) {
+    problems.push(`${name}: "fundedBy" must say which wallet pays the fees`);
+  }
+  if (!Array.isArray(run.accounts) || run.accounts.length !== 2 || run.accounts.some((a) => typeof a !== "string" || !a.trim())) {
+    problems.push(`${name}: "accounts" must name the holder and the recipient`);
+  }
+  if (Array.isArray(run.wallets) && run.wallets.length > 1) {
+    problems.push(`${name}: more than one fee wallet is listed`);
+  }
   return problems;
 }

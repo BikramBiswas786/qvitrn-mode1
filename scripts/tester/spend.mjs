@@ -44,6 +44,11 @@ if (out.tx) {
   evidence.runs.push(labelRun({
     startedAt: new Date().toISOString(),
     contract: address,
+    feeWallets: 1,
+    accounts: tester.accounts.map((a) => a.name),
+    fundedBy: "fees paid by one fee wallet",
+    token: "fungible",
+    wallets: [],
     entries: [{ op: command, account: account.name, amount: flag("amount") ?? null, to: flag("to") ?? null, tx: out.tx, indexerHash: found?.hash ?? null, block: found?.block?.height ?? null, blockHash: found?.block?.hash ?? null }],
   }, authority));
   writeEvidence(path, evidence);

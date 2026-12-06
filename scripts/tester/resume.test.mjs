@@ -84,13 +84,19 @@ test("deploy: a pending address that was never submitted is dropped and a new co
 test("evidence: one contract -> one record; the run step updates the prepare record instead of appending", () => {
   const prepare = { startedAt: "t0", contract: ADDR, wallets: [{ name: "fee-wallet" }], entries: [{ op: "deploy", tx: "d" }] };
   const evidence = { runs: [prepare] };
-  const fresh = { startedAt: "t1", contract: null, wallets: [{ name: "fee-wallet" }], entries: [{ op: "deploy", tx: "d" }, { op: "register", tx: "r" }] };
+  const fresh = {
+    startedAt: "t1", contract: null, wallets: [{ name: "fee-wallet" }],
+    entries: [{ op: "deploy", tx: "d" }, { op: "register", tx: "r" }],
+    feeWallets: 1, accounts: ["holder", "recipient"], fundedBy: "fees paid by one fee wallet", token: "fungible",
+  };
   evidence.runs.push(fresh);
   const kept = attachRun(evidence, fresh, ADDR);
   assert.equal(kept, prepare);
   assert.equal(evidence.runs.length, 1);
   assert.deepEqual(kept.entries.map((e) => e.op), ["deploy", "register"], "no duplicate deploy entry");
   assert.deepEqual(kept.wallets.map((w) => w.name), ["fee-wallet"], "the fee wallet is listed once");
+  assert.equal(kept.feeWallets, 1);
+  assert.equal(kept.token, "fungible");
   // a new contract gets its own record
   const other = { entries: [], wallets: [] };
   evidence.runs.push(other);
@@ -121,7 +127,14 @@ test("rerun of an already-locked contract removes the local sealed deploy key on
 });
 
 test("check-evidence confirms that a lock-authority tx touches the contract", async () => {
-  const run = (address) => labelRun({ contract: ADDR, entries: [{ op: "lock-authority", account: "t1", tx: "L", indexerHash: "hL", block: 5 }] }, { committee: [] });
+  const run = (address) => labelRun({
+    contract: ADDR,
+    feeWallets: 1,
+    token: "fungible",
+    fundedBy: "fees paid by one fee wallet",
+    accounts: ["holder", "recipient"],
+    entries: [{ op: "lock-authority", account: "t1", tx: "L", indexerHash: "hL", block: 5 }],
+  }, { committee: [] });
   const file = (r) => ({ network: "preview", runs: [r] });
   const lookupWith = (address) => async () => ({ hash: "hL", block: { height: 5 }, contractActions: [{ address }] });
   assert.equal((await verifyRunsFile(file(run()), lookupWith(ADDR), async () => ({ committee: [] }))).ok, true);

@@ -15,6 +15,9 @@ export function attachRun(evidence, run, address) {
   const names = new Set((existing.wallets ?? []).map((w) => w.name));
   existing.wallets = existing.wallets ?? [];
   for (const w of run.wallets ?? []) if (!names.has(w.name)) existing.wallets.push(w);
+  for (const key of ["feeWallets", "accounts", "fundedBy", "token"]) {
+    if (existing[key] === undefined && run[key] !== undefined) existing[key] = run[key];
+  }
   existing.resumedAt = run.startedAt;
   evidence.runs = evidence.runs.filter((r) => r !== run);
   return existing;

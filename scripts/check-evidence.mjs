@@ -6,7 +6,7 @@
 // Then re-verify every tester run file evidence/runs-<YYYY-MM-DD>.json written by
 // `npm run tester:run` / `npm run spend`: each tx must be on the indexer with the recorded
 // hash and block, and contract calls must touch the recorded contract. Labels
-// ("deploy": "tester, non-canonical", "conforming") are checked too.
+// ("deploy": "tester, non-canonical", "conforming", "feeWallets": 1, "token": "fungible") are checked too.
 // Usage: node scripts/check-evidence.mjs [runId]
 import { readFileSync, readdirSync } from "node:fs";
 import { indexerAuthorityLookup, verifyRunsFile } from "./evidence-verify.mjs";

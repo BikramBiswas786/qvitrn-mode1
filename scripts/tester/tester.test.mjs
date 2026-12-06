@@ -102,6 +102,10 @@ const runsFile = {
       contract: "c".repeat(64),
       deploy: "tester, non-canonical",
       conforming: true,
+      feeWallets: 1,
+      token: "fungible",
+      fundedBy: "fees paid by one fee wallet",
+      accounts: ["holder", "recipient"],
       entries: [
         { op: "dust-register", account: "fee-wallet", tx: "01", indexerHash: "h1", block: 10 },
         { op: "deploy", account: "t1", tx: "02", indexerHash: "h2", block: 11 },
