@@ -2,6 +2,12 @@
 
 Q-VITRN protects token and asset ownership against quantum attacks. A large quantum computer running Shor's algorithm can recover an elliptic-curve private key from its public key, which would let an attacker sign as the owner. Q-VITRN adds a one-time hash lock that Shor's algorithm does not break, so a stolen signing key alone cannot move an asset.
 
+## Public claim
+
+Q-VITRN is a post-quantum-resistant Keccak-256 hash-locked hybrid token and asset authorization standard for Midnight, with Preview evidence and a versioned migration path for future Midnight-supported lattice verification.
+
+The current Compact proof system, the Ed25519 gate, the maintenance governance, and the Preview deployment are not fully post-quantum and are not mainnet-ready. The specification is [docs/qvitrn-token-1.md](./docs/qvitrn-token-1.md).
+
 This is a token and asset contract for **Midnight Preview** where every spend has to pass two checks:
 
 1. **A hash lock.** Each account stores `keyOf = Keccak-256(domain, contract, account, secret)`. To spend, the holder proves they know `secret` (a private input to the proof) and commits to the next one, `nextKey = keyOf(..., nextSecret)`. The commitment rotates on every spend, so a secret opens the account once.
