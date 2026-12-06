@@ -1,6 +1,8 @@
-# Q-VITRN Mode 1 (review repo)
+# Q-VITRN: post-quantum hybrid token and asset standard on Midnight (review repo)
 
-A token and asset contract for **Midnight Preview** where every spend has to pass two checks:
+Q-VITRN protects token and asset ownership against quantum attacks. A large quantum computer running Shor's algorithm can recover an elliptic-curve private key from its public key, which would let an attacker sign as the owner. Q-VITRN adds a one-time hash lock that Shor's algorithm does not break, so a stolen signing key alone cannot move an asset.
+
+This is a token and asset contract for **Midnight Preview** where every spend has to pass two checks:
 
 1. **A hash lock.** Each account stores `keyOf = Keccak-256(domain, contract, account, secret)`. To spend, the holder proves they know `secret` (a private input to the proof) and commits to the next one, `nextKey = keyOf(..., nextSecret)`. The commitment rotates on every spend, so a secret opens the account once.
 2. **An Ed25519 signature** over the same 13-field intent (chain, contract, account, asset, token, previous state, recipient, data, op, amount, nonce, next key).
