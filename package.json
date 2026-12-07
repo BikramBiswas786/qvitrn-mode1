@@ -34,7 +34,9 @@
     "tester:run": "node --experimental-strip-types scripts/tester/tester-run.mjs",
     "spend": "node --experimental-strip-types scripts/tester/spend.mjs",
     "custody:restore": "node --experimental-strip-types scripts/tester/custody-restore.mjs",
-    "tester:lock": "node --experimental-strip-types scripts/tester/lock.mjs"
+    "tester:lock": "node --experimental-strip-types scripts/tester/lock.mjs",
+    "compile:hybrid4": "compact compile --skip-zk contracts/qvitrn-hybrid-4.compact managed/hybrid4",
+    "compile:hybrid4s": "compact compile --skip-zk contracts/qvitrn-hybrid-4s.compact managed/hybrid4s"
   },
   "dependencies": {
     "@midnight-ntwrk/compact-runtime": "0.22.0",

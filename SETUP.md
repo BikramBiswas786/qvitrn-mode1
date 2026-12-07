@@ -10,7 +10,7 @@ npm install                       # Node 22.6+; about 3 s with a warm npm cache
 npm test                          # two runs: 22 and 39 tests pass (about 10 s)
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer (about 3 s)
-npm run check-evidence            # last line: found 80, missing 0, other-contract 0, unlisted 0 (about 50 s)
+npm run check-evidence            # last line: found 83, missing 0, other-contract 0, unlisted 0 (about 50 s)
 npm run desk                      # desk page on http://127.0.0.1:8080/
 ```
 
@@ -87,8 +87,8 @@ npm test
 Expected: two runs, both green (real output, summary lines only).
 
 ```
-ℹ tests 22   ℹ pass 22   ℹ fail 0      # src/mode1: custody, custody-pending, dummy-guard, successor, desk CLI
-ℹ tests 38   ℹ pass 38   ℹ fail 0      # scripts: keyof, tester guards and files, Mode 1 vectors, authority lock, labels, sealed deploy key, resume
+ℹ tests 25   ℹ pass 25   ℹ fail 0      # src: custody, recovery policy, dummy-guard, successor, desk CLI
+ℹ tests 67   ℹ pass 67   ℹ fail 0      # scripts and ops: keyof, vectors, fungible/NFT/SFT/ET/governance, evidence, supply chain
 ```
 
 The tests write only to temporary directories. The keychain test uses a fake keychain hook (`QVITRN_KEYCHAIN`), not your real keychain. No test touches the network except through fakes.
@@ -111,9 +111,12 @@ compact compile --version        # 0.37.0 (60d8bf030 2026-12-01)
 Compile without proving keys (fast):
 
 ```sh
-npm run compile:mode1     # -> managed/mode1/{contract,zkir,compiler}
-npm run compile:mode2     # -> managed/mode2
+npm run compile:mode1     # -> managed/mode1
+npm run compile:mode2     # -> managed/mode2   (qvitrn-rev-3)
 npm run compile:grade2    # -> managed/grade2
+npm run compile:token1    # -> managed/token1
+npm run compile:hybrid4   # -> managed/hybrid4   (source compiles; not a deployed Preview contract)
+npm run compile:hybrid4s  # -> managed/hybrid4s  (source compiles; Preview register+issue only, see EVIDENCE.md)
 ```
 
 Expected: each exits 0 with no output (measured 0.6 s each), and `managed/<name>/contract/index.js` exists. `managed/` is git-ignored.
@@ -223,7 +226,7 @@ Time: about 50 s (it looks up every listed transaction on the indexer).
 npm run check-evidence
 ```
 
-Expected last line (real output): `found 80, missing 0, other-contract 0, unlisted 0`. Above it, one `ok … | block … | hash …` line per transaction. EVIDENCE.md lists every row. The indexer hashes, not the private runner links, are the public evidence.
+Expected last line (real output, 2026-12-07): `found 83, missing 0, other-contract 0, unlisted 0`. Above it, one `ok … | block … | hash …` line per transaction. EVIDENCE.md lists every row. The indexer hashes, not the private runner links, are the public evidence. The three identifiers added after the earlier `found 80` line are the hybrid-4s deploy, register, and issue on `ca9d320d…`.
 
 If you compiled Mode 1 with keys (step 3), compare its verifier keys to the deployed contract:
 
