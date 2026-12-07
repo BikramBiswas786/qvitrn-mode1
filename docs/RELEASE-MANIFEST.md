@@ -1,0 +1,47 @@
+# Release candidate manifest — agent/rc-2026-12-07
+
+Commit: a5974d3 (after independent checker)
+
+## Branches merged into 267293c (base of this RC)
+
+- agent/21-profile
+- agent/05-asset-id
+- agent/09-arithmetic
+- agent/14-deploy-retry
+- agent/03-hybrid-4
+- agent/11-seed-chain
+- agent/19-supply-chain
+- plus repo-map and Preprod package (4637c1c)
+- L1 committee / evidence schema / institutional notes (267293c)
+- independent second implementation (a5974d3)
+
+## Validation matrix (this environment, 7 December 2026)
+
+- npm test: 39 passed, 0 failed
+- npm run keyof: matches published vector c734ab74…
+- npm run read-preview: Mode 1 / Mode 2 / Grade 2 empty committee confirmed
+- npm run check-evidence: found 80, missing 0, other-contract 0, unlisted 0
+- npm audit --omit=dev: 0 vulnerabilities
+- npm run compile:mode1 / compile:grade2 (--skip-zk): succeed
+- independent/keyof_check.py (pysha3 Keccak-256): PASS on vectors-hybrid3.json worked example + Option S structural
+
+## hybrid-4s key measurement (GitHub Actions, not this machine)
+
+Run 47695907648, Compact 0.37.0
+- register.prover: 276,840,920 bytes, SHA-256 21c264ff22edde9a66626a939f37406d70da5ce47b13c046d32183e691e67a45
+- spend.prover: 553,678,182 bytes, SHA-256 1359c3e72294215a53923e0a81a73bd5f1a9a424978476970354f7cd3ce486e3
+- register.verifier: 3,225 bytes, SHA-256 a79b6e9c253e2e30164e2ff9ab8f11b879e77fd819e7b7b459a491f8a29b1600
+- spend.verifier: 3,225 bytes, SHA-256 44b675869c5caedbe6db39a00955701c173ee7d921e0b8a5b1382e99fb5b932f
+Elapsed keygen 229.61 s. No transaction. Not a proved spend.
+
+## Launch gates
+
+- Preview reviewer release: READY with limitations
+- Institutional pilot: NOT READY (requires external audit + hardened multi-party custody)
+- Mainnet: NOT READY (requires accepted MIP, mainnet deploy, external audit, operational controls)
+
+Limitations that require external inputs:
+- Full L3 circuit prove + resource measurements for hybrid-4s (needs 16 GB+ runner with the keys)
+- Live Preprod end-to-end (needs Blockfrost project token + authorized disposable wallet)
+- Signed commits (needs signing key loaded)
+- Independent audit and MIP acceptance (external parties)

@@ -1,40 +1,106 @@
 #!/usr/bin/env python3
-"""Independent second implementation of Q-VITRN keyOf and account derivation.
-Uses pure Python (hashlib) to recompute published vectors. Not a Compact proof.
+"""Independent second implementation of Q-VITRN keyOf and Option S account derivation.
+
+Uses pysha3 for real Keccak-256 (not NIST SHA3). Matches published vectors-hybrid3.json
+worked example. Does not use Compact, the prover, or a Midnight client.
+
+primary Node checker: scripts/keyof.mjs
+this file: second independent implementation for the Preview gate
 """
-import hashlib
+from __future__ import annotations
+
 import json
 import sys
+from pathlib import Path
 
-def pad32(s: str) -> bytes:
-    b = s.encode()
-    return b + b'\x00' * (32 - len(b))
+try:
+    import sha3
+except ImportError:
+    print("need pysha3", file=sys.stderr)
+    raise SystemExit(2)
+
+WORKED = "c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1"
+WORD_25 = "545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea"
+DOMAIN = "qvitrn-hybrid-key3"
+
 
 def keccak256(data: bytes) -> bytes:
-    # Note: Python's hashlib.sha3_256 is not Keccak-256 (NIST SHA3 differs in padding).
-    # For exact match we would need pysha3 or pycryptodome. This is a structural check.
-    # Real independent check uses the published Node vectors or noble-hashes.
-    # Here we document the formula and load vectors for comparison structure.
-    return hashlib.sha3_256(data).digest()  # placeholder; see note
+    k = sha3.keccak_256()
+    k.update(data)
+    return k.digest()
 
-def key_of(contract: bytes, account: bytes, secret: bytes) -> bytes:
-    domain = pad32("qvitrn-hybrid-key3")
-    return keccak256(domain + contract + account + secret)
 
-def main():
-    print("Independent keyOf checker (structural)")
-    print("Formula: keccak256(pad32('qvitrn-hybrid-key3') || contract32 || account32 || secret32)")
-    print("Published worked value: c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1")
-    print("This Python file is a second implementation reference; exact Keccak requires a Keccak-256 library.")
-    print("Node implementation in scripts/keyof.mjs is the primary verified checker.")
-    # Load vectors if present
-    try:
-        with open("../evidence/vectors-hybrid3.json") as f:
+def pad(text: str) -> bytes:
+    raw = text.encode()
+    if len(raw) > 32:
+        raise ValueError("pad overflow")
+    return raw + bytes(32 - len(raw))
+
+
+def key_of(contract: bytes, account: bytes, secret: bytes, domain: str = DOMAIN) -> bytes:
+    if not (len(contract) == len(account) == len(secret) == 32):
+        raise ValueError("each field is 32 bytes")
+    return keccak256(pad(domain) + contract + account + secret)
+
+
+def account_of(secret0: bytes) -> bytes:
+    """Option S: accountSeed = keccak256(pad('qvitrn-account-seed4') || secret0)
+    account = keccak256(pad('qvitrn-account4') || accountSeed)
+    """
+    if len(secret0) != 32:
+        raise ValueError("secret0 must be 32 bytes")
+    account_seed = keccak256(pad("qvitrn-account-seed4") + secret0)
+    return keccak256(pad("qvitrn-account4") + account_seed)
+
+
+def check() -> list[str]:
+    failures = []
+    contract = bytes.fromhex("11" * 32)
+    account = pad("account-a")
+    secret = bytes.fromhex("07" * 32)
+    got = key_of(contract, account, secret).hex()
+    if got != WORKED:
+        failures.append(f"worked keyOf {got} != {WORKED}")
+
+    word = keccak256((25).to_bytes(8, "little")).hex()
+    if word != WORD_25:
+        failures.append(f"wordOf(25) {word} != {WORD_25}")
+
+    # Option S smoke: deterministic, different secret0 gives different account
+    s0 = bytes.fromhex("11" * 32)
+    s1 = bytes.fromhex("22" * 32)
+    a0 = account_of(s0)
+    a1 = account_of(s1)
+    if a0 == a1:
+        failures.append("Option S accountOf not distinguishing secrets")
+    if len(a0) != 32:
+        failures.append("Option S account not 32 bytes")
+
+    return failures
+
+
+def main() -> int:
+    failures = check()
+    vectors_path = Path(__file__).resolve().parent.parent / "checker" / "vectors-hybrid3.json"
+    if vectors_path.exists():
+        with open(vectors_path) as f:
             v = json.load(f)
-            print("Loaded vectors file, structure ok")
-    except Exception as e:
-        print("No vectors file or load error (expected in some layouts):", e)
+        worked = v.get("worked_example", {})
+        if worked.get("keyOf") == WORKED:
+            print("vectors-hybrid3.json worked keyOf matches")
+        else:
+            failures.append("vectors file keyOf mismatch")
+    else:
+        print("vectors file not found (optional)")
+
+    if failures:
+        for f in failures:
+            print("FAIL", f)
+        return 1
+    print("PASS independent keyOf + Option S structural checks")
+    print(f"worked keyOf = {WORKED}")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
