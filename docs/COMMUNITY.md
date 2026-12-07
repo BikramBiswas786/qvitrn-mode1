@@ -68,7 +68,7 @@ npm run hybrid4:deploy-gate
 
 Expected: exit 2 and `hybrid-4 deploy: REFUSED`. Compact cannot bind a `Curve25519Point` to the 32-byte account encoding. Do not deploy this file to "close" it. Closing it by deploying would split the account id from the signing key.
 
-hybrid-4s is the later profile. It is already on Preview at `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39` for register (block 436643) and issue (block 436694) only. No transfer spend. No authority replacement. No second deploy.
+hybrid-4s is the later profile that Compact can actually check. Account id is derived from the opened secret, not from Ed25519 bytes. Original Preview contract `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39`: register block 436643, issue block 436694, then continue run 47877376507 (register-holder, transfer 1, nft-mint). Second contract `36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a` from run 47885973884: deploy, register, issue 25, register-holder, transfer 1, nft-mint. Authority was not replaced. SFT and data spends are not in those two runs.
 
 ## 5. The other review surfaces
 
@@ -101,7 +101,8 @@ test -f managed/hybrid4/contract/index.js && test -f managed/hybrid4s/contract/i
 | Mode 1 | `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` | Canonical hybrid. Full asset evidence. One-key maintenance committee. |
 | Mode 2 | `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2` | Same shape, `persistentHash`. Not canonical. |
 | Grade 2 | `8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a` | Two officers, supply cap, empty committee. |
-| hybrid-4s | `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39` | Register and issue only. |
+| hybrid-4s original | `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39` | Register, issue, transfer 1, nft-mint. |
+| hybrid-4s second | `36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a` | Deploy plus the same lifecycle. Not hybrid-4. |
 | hybrid-4 | none | Compile only. Deploy refused. |
 | Grade 1 | none | Not specified. |
 

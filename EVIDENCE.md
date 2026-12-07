@@ -2,7 +2,7 @@
 
 The public evidence is the **indexer transaction hash** in each row, re-checked with `npm run check-evidence`. That command looks up the 33-byte identifier from `evidence/runs.json` on the public Preview indexer (`https://indexer.preview.midnight.network/api/v4/graphql`, `transactions(offset: { identifier })`) and prints the hash, block, time, contract, action type and, for a `ContractCall`, the circuit name in `entryPoint` (`register`, `spend`, `allow`, `mint`, and so on). A `ContractUpdate` has no `entryPoint`; it is a maintenance-authority change. After the listed lookups, the script also reads `contract.actions` for every contract in the file and reports any indexed action whose identifiers are not in `runs.json` as `UNLISTED`.
 
-Expected last line: `found 83, missing 0, other-contract 0, unlisted 0`. Checked on 2026-12-07 (Asia/Calcutta). The added three identifiers are the hybrid-4s deploy, register, and issue on `ca9d320d`.
+Expected last line, re-checked 8 December 2026 against the Preview indexer: `found 92, missing 0, other-contract 0, unlisted 0`. The 7 December count was `found 83` before the continue spends and the second hybrid-4s contract were listed.
 
 The 12 run links below are labelled **private runner log (not public)**. They point at `BikramBiswas786/qvitrn-prove-run`, which stays private, and return 404 without access. Step names and account names still come from those logs, because the indexer does not name the account. `entryPoint` can be checked on the indexer without the private log.
 
@@ -242,4 +242,33 @@ The deploy is from run 47787783421. That run crashed after deploy, before any ca
 | register | ContractCall `register` | 436643 | 07 Dec 16:13 IST | `8fcca02922e20ab47f19e78b1174290a29d7a4a54b3454ebeee208bcdcf4d5c3` |
 | issue | ContractCall `spend` | 436694 | 07 Dec 16:18 IST | `3ae49d44141ef0e234f8a94fd04e5eaf5aaed3daf7b40c0535f8e49f92a29548` |
 
-Issue used the `spend` circuit with operation `issue` and amount 25. A later transfer spend is not in this package. The next preimage is not published.
+Issue used the `spend` circuit with operation `issue` and amount 25. The next preimage is not published.
+
+### Continue on the same contract
+
+[private runner log (not public)](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47877376507) — run 47877376507. No second deploy. Authority not replaced.
+
+| Step | Indexer action | Block | Indexer tx hash |
+|---|---|---|---|
+| register-holder | ContractCall `register` | 440815 | `6651e61981c82834fd1c4aaa067904fa602da1eff229b3b40ef578a1f2cf2348` |
+| transfer 1 | ContractCall `spend` | 440863 | `56db7d3f27682a2b278a5219694584ba45531c1b737362e77fbd14c4b498094b` |
+| nft-mint | ContractCall `spend` | 440913 | `057d0a0c68fe4c84fecdfc326edfe3d804549b72efd2800bb0061798aff8c1ec` |
+
+### Second hybrid-4s contract
+
+[private runner log (not public)](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47885973884) — run 47885973884.
+
+Contract `36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a`. This is not hybrid-4. Authority was not replaced. SFT and data are not in this run.
+
+| Step | Indexer action | Block | Indexer tx hash |
+|---|---|---|---|
+| deploy | ContractDeploy | 441256 | `8799ec776d7d3cb3593af94afe2c33fae8fad1dc1bb858ec5ab1c5efeba37a1d` |
+| register | ContractCall `register` | 441283 | `6a0ea5b026253fed337d38cc3a154e18b3d6bfcf9285a41017b23a002487f255` |
+| issue 25 | ContractCall `spend` | 441343 | `a39c67bcef190b4f9b15a1b1cbed28cb56f43de3d6b4c453918280edecd06d18` |
+| register-holder | ContractCall `register` | 441373 | `eb964cf731eaf1c764263c77b877ec46cd9bbf50c1ef5b0937672a6abb37bd40` |
+| transfer 1 | ContractCall `spend` | 441433 | `0c23d00d730a168833ec976a49a1992df98c91cd52e5587d196f9932405c7de0` |
+| nft-mint | ContractCall `spend` | 441489 | `62d6daea7b5106fb2a60d0338dce1069d6f2cf47109166afcb9bb28c5dbd11af` |
+
+### hybrid-4
+
+Not deployed. Compact 0.37.0 standard library: serialization is not yet supported for curve type `Curve25519Point`. `npm run hybrid4:deploy-gate` exits 2. That is the correct result.

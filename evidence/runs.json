@@ -518,6 +518,68 @@
           "tx": "002bfa2febbbee8270a0041ddf19fc1fedde28987cfc452c8b9caedad0080ffc6b"
         }
       ]
+    },
+    {
+      "run": "47877376507",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47877376507",
+      "label": "hybrid-4s continue: register-holder, transfer 1, nft-mint on the original contract",
+      "profile": "hybrid4s",
+      "compiler": "0.37.0",
+      "contract": "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39",
+      "deployTx": null,
+      "calls": [
+        {
+          "step": "register-holder",
+          "tx": "00c3d161d511345b481455321e8993a3a31637a47e12dcd5cbab9f2378177ec1f0"
+        },
+        {
+          "step": "transfer",
+          "op": "transfer",
+          "amount": "1",
+          "tx": "00056678f02d611dc7ac55e5e0f66e365000b1fe80f8dd5c96d92d4ab30cc07a31"
+        },
+        {
+          "step": "nft-mint",
+          "op": "nft-mint",
+          "tx": "00e65857a41f541f6817015574972f5b45146a4961b939853a3a3e193b6aaa10d9"
+        }
+      ]
+    },
+    {
+      "run": "47885973884",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47885973884",
+      "label": "hybrid-4s second Preview deploy with register, issue, transfer, and nft-mint",
+      "profile": "hybrid4s",
+      "compiler": "0.37.0",
+      "contract": "36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a",
+      "deployTx": "0060f252c0cccb0ebfa11df0c059672a592f10f503a90a94d2b7bd7b381d6d7d71",
+      "calls": [
+        {
+          "step": "register",
+          "tx": "002bc386e43e2da6d907b36c791d7b5ce041a72c61d4405de27d949937f48febab"
+        },
+        {
+          "step": "issue",
+          "op": "issue",
+          "amount": "25",
+          "tx": "00f7e59f2d0666c89b1df053133e6429a881f5bdb83b50da429b154693d931fcdd"
+        },
+        {
+          "step": "register-holder",
+          "tx": "00b5b2ab85c5fe185d0832b7ee6b57254bdf497b5c5e800a444b67fa9a331e0c2b"
+        },
+        {
+          "step": "transfer",
+          "op": "transfer",
+          "amount": "1",
+          "tx": "0070e981d3840239482cdd79c30ebb62c0b8bbc1cb1ef40830201cc923f9691c68"
+        },
+        {
+          "step": "nft-mint",
+          "op": "nft-mint",
+          "tx": "0081d16934d48bef4c7413c9620410d462876b29f4f6ba1e981ae75c8e6456da52"
+        }
+      ]
     }
   ]
 }

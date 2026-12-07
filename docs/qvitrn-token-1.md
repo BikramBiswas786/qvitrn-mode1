@@ -50,7 +50,7 @@ Assets do not move themselves to a future lattice contract. An automatic move wo
 
 - Public mainnet deployment
 - A completed and accepted MIP
-- A complete hybrid-4s asset package. Preview register and issue are submitted on `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39`; authority was not replaced; a transfer spend is not included
+- hybrid-4s now has transfer and nft-mint on `ca9d320d…` and on second contract `36b1f29b…`. Authority was not replaced. SFT and data spends are not in those runs. hybrid-4 is still not deployed.
 - A lattice-enabled Midnight verifier in production
 - An independent cryptographic or smart-contract security audit
 - Phone-native Mode 1 proving

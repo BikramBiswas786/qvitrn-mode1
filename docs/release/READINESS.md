@@ -7,7 +7,7 @@ This report does not authorize mainnet and does not close a gate that lacks evid
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | Preview reviewer release | READY with documented limits | Re-run on this integration: `npm test` 92/92, `keyof` pass, `read-preview` pass, `check-evidence` found 83, missing 0, other-contract 0, unlisted 0. |
-| Hybrid-4s proof package | READY for register and issue only | Contract `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39`. Register block 436643. Issue block 436694. No second deploy. Authority not replaced. Transfer spend not included. Next preimage is not public. |
+| Hybrid-4s proof package | READY for register, issue, transfer, and nft-mint on Preview | Original `ca9d320d…` plus second contract `36b1f29b…`. Authority not replaced. SFT and data are not in those runs. Next preimage is not public. hybrid-4 remains refused. |
 | Preprod | NOT READY | No Preprod indexer credential and no funded disposable Preprod wallet. `scripts/preprod/qualify.mjs` refuses Preview and mainnet endpoints. |
 | Production operations | NOT READY | `ops/audit-closure.json` is unsigned. Critical and high findings are not closed. |
 | Institutional pilot | NOT READY | `ops/pilot-acceptance.json` is unsigned and not reproducible. |
