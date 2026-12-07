@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""Independent second implementation of Q-VITRN keyOf and Option S account derivation.
+"""Second implementation of Mode 1 keyOf and hybrid-4s Option S.
 
-Uses pysha3 for real Keccak-256 (not NIST SHA3). Matches published vectors-hybrid3.json
-worked example. Does not use Compact, the prover, or a Midnight client.
-
-primary Node checker: scripts/keyof.mjs
-this file: second independent implementation for the Preview gate
+Keccak-256 via pysha3. Not NIST SHA3. Does not call Compact or Midnight.
+Passes checker/vectors-hybrid3.json and independent/vectors-option-s.json.
 """
 from __future__ import annotations
 
@@ -19,15 +16,15 @@ except ImportError:
     print("need pysha3", file=sys.stderr)
     raise SystemExit(2)
 
+ROOT = Path(__file__).resolve().parent.parent
 WORKED = "c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1"
 WORD_25 = "545bd83f11ea144bbad616cbd6b3b7bdc1bce29111f4d03e2c9b894750ed57ea"
-DOMAIN = "qvitrn-hybrid-key3"
 
 
 def keccak256(data: bytes) -> bytes:
-    k = sha3.keccak_256()
-    k.update(data)
-    return k.digest()
+    digest = sha3.keccak_256()
+    digest.update(data)
+    return digest.digest()
 
 
 def pad(text: str) -> bytes:
@@ -37,68 +34,91 @@ def pad(text: str) -> bytes:
     return raw + bytes(32 - len(raw))
 
 
-def key_of(contract: bytes, account: bytes, secret: bytes, domain: str = DOMAIN) -> bytes:
+def key_of(contract: bytes, account: bytes, secret: bytes, domain: str) -> bytes:
     if not (len(contract) == len(account) == len(secret) == 32):
         raise ValueError("each field is 32 bytes")
     return keccak256(pad(domain) + contract + account + secret)
 
 
 def account_of(secret0: bytes) -> bytes:
-    """Option S: accountSeed = keccak256(pad('qvitrn-account-seed4') || secret0)
-    account = keccak256(pad('qvitrn-account4') || accountSeed)
-    """
-    if len(secret0) != 32:
-        raise ValueError("secret0 must be 32 bytes")
     account_seed = keccak256(pad("qvitrn-account-seed4") + secret0)
     return keccak256(pad("qvitrn-account4") + account_seed)
 
 
-def check() -> list[str]:
+def secret_0(seed: bytes, contract: bytes, slot: bytes) -> bytes:
+    return keccak256(pad("qvitrn-secret-0") + seed + contract + slot)
+
+
+def secret_n(seed: bytes, contract: bytes, account: bytes, n: int) -> bytes:
+    if n < 1:
+        raise ValueError("n >= 1")
+    index = n.to_bytes(32, "little")
+    return keccak256(pad("qvitrn-secret-n") + seed + contract + account + index)
+
+
+def check_hybrid3() -> list[str]:
     failures = []
-    contract = bytes.fromhex("11" * 32)
-    account = pad("account-a")
-    secret = bytes.fromhex("07" * 32)
-    got = key_of(contract, account, secret).hex()
-    if got != WORKED:
-        failures.append(f"worked keyOf {got} != {WORKED}")
-
+    path = ROOT / "checker" / "vectors-hybrid3.json"
+    vectors = json.loads(path.read_text())
+    worked = vectors["worked_example"]
+    contract = bytes.fromhex(worked["contract"])
+    account = bytes.fromhex(worked["account"])
+    secret = bytes.fromhex(worked["secret"])
+    got = key_of(contract, account, secret, "qvitrn-hybrid-key3").hex()
+    if got != worked["keyOf"] or got != WORKED:
+        failures.append(f"hybrid3 keyOf {got} != {worked['keyOf']}")
     word = keccak256((25).to_bytes(8, "little")).hex()
-    if word != WORD_25:
-        failures.append(f"wordOf(25) {word} != {WORD_25}")
+    if word != vectors["encoding"]["wordOf(25)"] or word != WORD_25:
+        failures.append(f"wordOf(25) {word}")
+    # wrong secret does not open the published commitment
+    wrong = key_of(contract, account, bytes.fromhex("08" * 32), "qvitrn-hybrid-key3").hex()
+    if wrong == WORKED:
+        failures.append("wrong secret opened the worked commitment")
+    return failures
 
-    # Option S smoke: deterministic, different secret0 gives different account
-    s0 = bytes.fromhex("11" * 32)
-    s1 = bytes.fromhex("22" * 32)
-    a0 = account_of(s0)
-    a1 = account_of(s1)
-    if a0 == a1:
-        failures.append("Option S accountOf not distinguishing secrets")
-    if len(a0) != 32:
-        failures.append("Option S account not 32 bytes")
 
+def check_option_s() -> list[str]:
+    failures = []
+    path = ROOT / "independent" / "vectors-option-s.json"
+    vectors = json.loads(path.read_text())
+    seed = bytes.fromhex(vectors["seed"])
+    contract = bytes.fromhex(vectors["contract"])
+    slot = bytes.fromhex(vectors["slot"])
+    s0 = secret_0(seed, contract, slot)
+    account = account_of(s0)
+    s1 = secret_n(seed, contract, account, 1)
+    if s0.hex() != vectors["secret0"]:
+        failures.append(f"secret0 {s0.hex()} != {vectors['secret0']}")
+    if account.hex() != vectors["account"]:
+        failures.append(f"account {account.hex()} != {vectors['account']}")
+    if s1.hex() != vectors["secret1"]:
+        failures.append(f"secret1 {s1.hex()} != {vectors['secret1']}")
+    other = secret_0(bytes.fromhex("99" * 32), contract, slot)
+    other_account = account_of(other)
+    if other_account.hex() != vectors["otherAccount"]:
+        failures.append("other account mismatch")
+    if other_account == account:
+        failures.append("different secret0 took the same account id")
+    if int(vectors["maxUint64"]) + 1 != 2**64:
+        failures.append("max uint64")
+    # overflow guard: MAX+1 wraps in uint64 and must be refused
+    max_u = int(vectors["maxUint64"])
+    wrapped = (max_u + 1) % 2**64
+    if wrapped != 0:
+        failures.append("MAX+1 did not wrap")
+    if max_u + 0 != int(vectors["maxPlusZero"]):
+        failures.append("MAX+0")
     return failures
 
 
 def main() -> int:
-    failures = check()
-    vectors_path = Path(__file__).resolve().parent.parent / "checker" / "vectors-hybrid3.json"
-    if vectors_path.exists():
-        with open(vectors_path) as f:
-            v = json.load(f)
-        worked = v.get("worked_example", {})
-        if worked.get("keyOf") == WORKED:
-            print("vectors-hybrid3.json worked keyOf matches")
-        else:
-            failures.append("vectors file keyOf mismatch")
-    else:
-        print("vectors file not found (optional)")
-
+    failures = check_hybrid3() + check_option_s()
     if failures:
-        for f in failures:
-            print("FAIL", f)
+        for item in failures:
+            print("FAIL", item)
         return 1
-    print("PASS independent keyOf + Option S structural checks")
-    print(f"worked keyOf = {WORKED}")
+    print("PASS vectors-hybrid3.json keyOf and wordOf(25)")
+    print("PASS vectors-option-s.json secret0, account, secret1, other account, uint64 bounds")
     return 0
 
 

@@ -45,3 +45,32 @@ Limitations that require external inputs:
 - Live Preprod end-to-end (needs Blockfrost project token + authorized disposable wallet)
 - Signed commits (needs signing key loaded)
 - Independent audit and MIP acceptance (external parties)
+
+## Recount, 7 December 2026, commit after 23030c1
+
+`npm test` is one command. Result: 116 passed, 0 failed.
+Earlier figures 39, 66, and 32/13 were subsets (the old two-step script, and separate model files). They are not the candidate count.
+
+`npm run test:independent` (pysha3): PASS on checker/vectors-hybrid3.json and independent/vectors-option-s.json.
+
+hybrid-4s guard tests in scripts/hybrid4-guards.test.mjs fail if the account-id assert, the reused-key assert, or the overflow assert is deleted from the source. They are source checks, not a circuit execution.
+
+## Preprod live probe, 7 December 2026
+
+No Preview evidence was relabeled.
+
+| Endpoint | Result |
+|---|---|
+| Retired indexer https://indexer.preprod.midnight.network/api/v4/graphql | HTTP 410, decommissioned 2026-10-09 |
+| Blockfrost https://midnight-preprod.blockfrost.io/api/v0 | HTTP 403 without a project id |
+| Faucet https://midnight-tmnight-preprod.nethermind.dev/ | HTTP 200 |
+
+No Preprod transaction was sent. A project id is still required before a read or a walkthrough. Preview wallets were not reused on Preprod.
+
+## Key generation dispatched again
+
+GitHub Actions run 47751804222, workflow compile-4s, started 7 December 2026. Key generation only. Not a proved spend. Hashes are recorded when the run finishes. The previous measurement remains run 47695907648.
+
+## Signing
+
+No secret signing key is on this machine. `gpg --list-secret-keys` is empty. The GitHub token cannot list user GPG keys (HTTP 403). Commits on this branch are unsigned. A new key was not created.

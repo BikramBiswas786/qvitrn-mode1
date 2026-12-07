@@ -1,5 +1,9 @@
 # Security and custody
 
+## Which profile
+
+Mode 1 (`contracts/qvitrn-hybrid-3.compact`, Preview `f125cd8d…`) is the custody rule below. hybrid-4s (`contracts/qvitrn-hybrid-4.compact`) uses the same store-before-proof rule and Option S account ids. hybrid-4s is not deployed. Losing the next secret after a Mode 1 rotation still freezes that Mode 1 account. There is no issuer restore on either profile.
+
 This code is unaudited and runs on Midnight Preview only. Do not put real funds behind it.
 
 ## The custody rule (what the contract enforces)

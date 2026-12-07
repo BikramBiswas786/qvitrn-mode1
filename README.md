@@ -8,6 +8,36 @@ Q-VITRN is a post-quantum-resistant Keccak-256 hash-locked hybrid token and asse
 
 The current Compact proof system, the Ed25519 gate, the maintenance governance, and the Preview deployment are not fully post-quantum and are not mainnet-ready. The specification is [docs/qvitrn-token-1.md](./docs/qvitrn-token-1.md).
 
+
+## Reviewer answers
+
+Each answer names the profile it applies to. Mode 1 is the deployed Preview contract `f125cd8d…` (`contracts/qvitrn-hybrid-3.compact`). hybrid-4s is `contracts/qvitrn-hybrid-4.compact`. It has a key-generation measurement and no Preview transaction.
+
+**What Keccak-256 protects.** Mode 1: the one-time secret preimage of `keyOf` (domain `qvitrn-hybrid-key3`). A 256-bit digest has about 128-bit Grover-style preimage security. It is not a signature. hybrid-4s: the same preimage check, domain `qvitrn-hybrid-key4`, and the account id is `accountOf(secret0)`.
+
+**What Ed25519 still does.** Mode 1 and hybrid-4s: a classical signature over the 32-byte Keccak digest of the intent. Recovering that key does not open the hash lock.
+
+**What the Compact proof assumes.** Mode 1 and hybrid-4s: Midnight's elliptic-curve zk-SNARK. That assumption is classical. It is not the hash lock.
+
+**Who pays fees.** Mode 1 tester path: one fee wallet. hybrid-4s: not deployed, so there is no fee payer.
+
+**Where secrets are stored.** Mode 1 desktop gate (`src/mode1/custody.ts`): the next secret is written to the OS keychain, or a mode-0600 file if the keychain write fails, and an AES-256-GCM backup is sealed, before a proof starts. hybrid-4s uses the same client rule. It has not been exercised on chain.
+
+**If a secret is lost.** Mode 1: after the chain rotates, loss of both the stored next secret and the sealed backup freezes the account. There is no issuer restore. A crash before acceptance leaves the current secret usable. hybrid-4s: the same rule, not deployed.
+
+**Can a phone prove a Mode 1 spend?** No. The Mode 1 spend key is 553,678,623 bytes. The hybrid-4s spend key measured on run 47695907648 is 553,678,182 bytes (key generation, 229.61 s, not a proof). A phone does not prove either profile.
+
+**How a holder migrates.** Not automatic, on either profile. The holder spends the hash lock into a new contract. hybrid-4s does not rewrite `f125cd8d…`. A future lattice check is a new profile.
+
+**What is recorded on chain.** Mode 1: the commitment, the Ed25519 point, and the asset state. The secret is a witness and is not written. hybrid-4s: the same shape, no deployment.
+
+**What an evidence record proves.** For Mode 1, Mode 2, and Grade 2: the indexer has the listed Preview transactions. `npm run check-evidence` reports found 80, missing 0. It does not prove a hybrid-4s spend. There is none.
+
+**What is Preview-only.** Every deployed contract. hybrid-4s is not deployed. Nothing here is mainnet.
+
+**What is not audited.** Mode 1, Mode 2, Grade 2, and hybrid-4s.
+
+
 This is a token and asset contract for **Midnight Preview** where every spend has to pass two checks:
 
 1. **A hash lock.** Each account stores `keyOf = Keccak-256(domain, contract, account, secret)`. To spend, the holder proves they know `secret` (a private input to the proof) and commits to the next one, `nextKey = keyOf(..., nextSecret)`. The commitment rotates on every spend, so a secret opens the account once.

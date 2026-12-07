@@ -1,5 +1,9 @@
 # Setup and testing
 
+## Which profile this guide runs
+
+Steps 1 to 8 exercise **Mode 1** (`contracts/qvitrn-hybrid-3.compact`, Preview `f125cd8d…`). They do not deploy or spend **hybrid-4s**. hybrid-4s is `contracts/qvitrn-hybrid-4.compact`: Option S account ids, compiled as a type-check with `compact compile --skip-zk`, and key-generation only on GitHub Actions run 47695907648. `python3 independent/keyof_check.py` recomputes the Mode 1 worked vector and the hybrid-4s Option S dummy vectors. It is not a proof.
+
 ## How to test (short version)
 
 Repo: `BikramBiswas786/qvitrn-mode1` (public). Hosted desk: <https://qvitrn-mode1-desk.netlify.app/> and <https://qvitrn-standard.netlify.app/> (same review build). Midnight Preview only. Nothing in this short version sends a transaction. The only step that does is step 8: one fee wallet, one issue, one spend, one evidence file.
@@ -7,7 +11,7 @@ Repo: `BikramBiswas786/qvitrn-mode1` (public). Hosted desk: <https://qvitrn-mode
 ```sh
 git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
 npm install                       # Node 22.6+; about 3 s with a warm npm cache
-npm test                          # two runs: 22 and 39 tests pass (about 10 s)
+npm test                          # 116 passed, 0 failed (about 20 s)
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer (about 3 s)
 npm run check-evidence            # last line: found 80, missing 0, other-contract 0, unlisted 0 (about 50 s)
@@ -481,4 +485,4 @@ Run on 2026-12-06 (IST) on Linux x86_64, 16 GB RAM, Node 24.22.1, npm 11.21.1, C
 - Steps 1, 2, 4 (JS and Python), 5, 5b (`check-evidence`), 7: run; outputs and times as shown.
 - Step 3: all three compiles without keys (exit 0, about 0.6 s each) and `compile:mode1:keys` (128 s; `spend.prover` 553,678,623 bytes, `register.prover` 276,840,654 bytes); `check-verifier-keys -- mode1` printed the two MATCH lines.
 - Step 6: `npm run desk` served the page (HTTP 200). `proof-server:check` with nothing on port 6300 printed the FAIL lines shown. Earlier the same day the local and hosted desk were rendered in headless Chrome 156 (Playwright) with the tab contents in the table, and with a stand-in server on 127.0.0.1:6300 the local desk showed "A proof server answers"; that browser check was not repeated for this revision.
-- Step 8: `npm test` 22 + 39 pass (guards, single-wallet tester file, resumable deploy, one record per contract, custody incl. the pending-secret fix, dummy-secret guard, authority gate, evidence verifier including `feeWallets: 1`, encoding vectors, workflow order). `tester:init` was run in a throwaway home folder (output above; no network call). The four refusals above, the missing-keys stop and the default-port refusal (`no proof server answered at http://127.0.0.1:6300/version`) were run and printed those lines. The indexed Preview transactions are `evidence/runs.json`, rechecked by `npm run check-evidence`.
+- Step 8: current `npm test` is 116 passed, 0 failed (one command, including the previous custody, tester, evidence, and hybrid-4s source-guard tests). The older "22 + 39" figure was the previous two-command script, not this count. `tester:init` was run in a throwaway home folder (output above; no network call). The four refusals above, the missing-keys stop and the default-port refusal (`no proof server answered at http://127.0.0.1:6300/version`) were run and printed those lines. The indexed Preview transactions are `evidence/runs.json`, rechecked by `npm run check-evidence`.
