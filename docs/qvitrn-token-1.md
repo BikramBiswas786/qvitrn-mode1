@@ -65,3 +65,7 @@ Preview reviewer release: READY with limitations
 Institutional pilot: NOT READY
 
 Mainnet: NOT READY
+
+## Implementation
+
+`contracts/qvitrn-token-1.compact` is the versioned profile. It compiles with `npm run compile:token1`. Mode 1 `contracts/qvitrn-hybrid-3.compact` is not modified. Constructor vectors accept only `qvitrn-token-1` at version 1 and refuse a missing profile, an unknown profile, a downgraded version, and an empty issuer. This contract is not deployed. Compilation is not Preview or Preprod evidence.
