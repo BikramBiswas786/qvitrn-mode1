@@ -1,0 +1,114 @@
+# Community developer walkthrough
+
+Midnight Preview only. No real funds. No mainnet. This is the working prototype a developer can clone today. It is not an independent audit and it is not a funding certificate.
+
+Run every command. Do not stop after the first one.
+
+## 0. Tools
+
+```sh
+git --version
+node --version          # 22.6 or newer
+npm --version
+compact compile --version   # 0.37.0 (60d8bf030 2026-12-01), only for the compile commands
+```
+
+## 1. Clone and install
+
+```sh
+git clone https://github.com/BikramBiswas786/qvitrn-mode1.git
+cd qvitrn-mode1
+npm install
+```
+
+## 2. Tests, key vector, live chain, evidence
+
+```sh
+npm test
+npm run keyof
+npm run read-preview
+npm run check-evidence
+```
+
+Re-run 7 December 2026 (IST), commit `5d062bb` and later:
+
+- `npm test`: 25 pass, then 67 pass, fail 0
+- `npm run keyof`: `ok c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1` and five `refused` lines
+- `npm run read-preview`:
+  - Mode 1 `f125cd8d…` committee length 1, `account-a` 18, `account-user` 7, `user` 0
+  - Mode 2 `7e676d25…` committee length 1, `account-a` 17, `account-user` 8, `user` 0
+  - Grade 2 `8d15ef41…` committee length 0
+- `npm run check-evidence`: `found 83, missing 0, other-contract 0, unlisted 0`
+
+Balances can change if someone spends later. The committee lengths and the evidence counts are the checks.
+
+## 3. Compile every profile in this repo
+
+```sh
+npm run compile:mode1
+npm run compile:mode2
+npm run compile:grade2
+npm run compile:token1
+npm run compile:hybrid4
+npm run compile:hybrid4s
+npm run compile:fungible1
+npm run compile:nft1
+npm run compile:nftauth1
+npm run compile:sftet1
+npm run compile:governance1
+```
+
+Each command is `compact compile --skip-zk`. Exit 0 and no output is success. `managed/` is git-ignored.
+
+## 4. hybrid-4 deploy gate
+
+```sh
+npm run hybrid4:deploy-gate
+```
+
+Expected: exit 2 and `hybrid-4 deploy: REFUSED`. Compact cannot bind a `Curve25519Point` to the 32-byte account encoding. Do not deploy this file to "close" it. Closing it by deploying would split the account id from the signing key.
+
+hybrid-4s is the later profile. It is already on Preview at `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39` for register (block 436643) and issue (block 436694) only. No transfer spend. No authority replacement. No second deploy.
+
+## 5. The other review surfaces
+
+```sh
+git clone https://github.com/BikramBiswas786/qvitrn-mode2.git
+cd qvitrn-mode2
+compact compile --skip-zk contracts/qvitrn-rev-3.compact managed/mode2
+test -f managed/mode2/contract/index.js && echo COMPILE_OK
+
+git clone https://github.com/BikramBiswas786/qvitrn-grade2.git
+cd qvitrn-grade2
+compact compile --skip-zk contracts/qvitrn-grade2.compact managed/grade2
+test -f managed/grade2/contract/index.js && echo COMPILE_OK
+
+git clone https://github.com/BikramBiswas786/qvitrn-grade1.git
+cd qvitrn-grade1
+test ! -d contracts && echo GRADE1_NOT_SPECIFIED
+
+git clone https://github.com/BikramBiswas786/qvitrn-hybrid.git
+cd qvitrn-hybrid
+compact compile --skip-zk contracts/qvitrn-hybrid-4.compact managed/hybrid4
+compact compile --skip-zk contracts/qvitrn-hybrid-4s.compact managed/hybrid4s
+test -f managed/hybrid4/contract/index.js && test -f managed/hybrid4s/contract/index.js && echo COMPILE_OK
+```
+
+## 6. What a developer can use
+
+| Surface | Preview address | Use |
+|---|---|---|
+| Mode 1 | `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` | Canonical hybrid. Full asset evidence. One-key maintenance committee. |
+| Mode 2 | `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2` | Same shape, `persistentHash`. Not canonical. |
+| Grade 2 | `8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a` | Two officers, supply cap, empty committee. |
+| hybrid-4s | `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39` | Register and issue only. |
+| hybrid-4 | none | Compile only. Deploy refused. |
+| Grade 1 | none | Not specified. |
+
+## 7. What is still open
+
+- Independent audit: not done. A self-review is not an audit.
+- Preprod: no indexer credential and no funded disposable wallet.
+- Institutional pilot: no signed acceptance.
+- Mainnet: not authorized and not performed.
+- The Compact proof and the Ed25519 gate are classical. The hash lock is the quantum-resistant half.
