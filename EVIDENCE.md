@@ -2,7 +2,7 @@
 
 The public evidence is the **indexer transaction hash** in each row, re-checked with `npm run check-evidence`. That command looks up the 33-byte identifier from `evidence/runs.json` on the public Preview indexer (`https://indexer.preview.midnight.network/api/v4/graphql`, `transactions(offset: { identifier })`) and prints the hash, block, time, contract, action type and, for a `ContractCall`, the circuit name in `entryPoint` (`register`, `spend`, `allow`, `mint`, and so on). A `ContractUpdate` has no `entryPoint`; it is a maintenance-authority change. After the listed lookups, the script also reads `contract.actions` for every contract in the file and reports any indexed action whose identifiers are not in `runs.json` as `UNLISTED`.
 
-Expected last line: `found 80, missing 0, other-contract 0, unlisted 0`. Checked on 2026-12-06 (Asia/Calcutta).
+Expected last line: `found 83, missing 0, other-contract 0, unlisted 0`. Checked on 2026-12-07 (Asia/Calcutta). The added three identifiers are the hybrid-4s deploy, register, and issue on `ca9d320d`.
 
 The 12 run links below are labelled **private runner log (not public)**. They point at `BikramBiswas786/qvitrn-prove-run`, which stays private, and return 404 without access. Step names and account names still come from those logs, because the indexer does not name the account. `entryPoint` can be checked on the indexer without the private log.
 
@@ -227,3 +227,19 @@ Contract `926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a` · C
 | spend a data-move amount 0 | ContractCall `spend` | 381334 | 03 Dec 19:59 IST | `ef8b390aece42f29ac60f8c31a3a4403b872d4512b7d098e597ae072558322bc` |
 | spend b transfer amount 4 | ContractCall `spend` | 381384 | 03 Dec 20:04 IST | `e90dfdef20fa1e2e993b99f719c5648b789515f543e17910124298462cf51580` |
 | spend b nft-move amount 0 | ContractCall `spend` | 381437 | 03 Dec 20:10 IST | `02defe618ecd4439cc620660525347a3a5641a2676f28fcb60cf6677f70d90f8` |
+
+## Hybrid-4s Option S
+
+[private runner log (not public)](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47799434065) — run 47799434065
+
+Contract `ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39` · Compact 0.37.0 · runner profile `hybrid4s`
+
+The deploy is from run 47787783421. That run crashed after deploy, before any call. Run 47799434065 joined the same address and did not deploy again. Authority was not replaced: the maintenance key from the first deploy was not saved off the runner.
+
+| Step | Indexer action | Block | Time | Indexer tx hash |
+|---|---|---|---|---|
+| deploy | ContractDeploy | 435956 | 07 Dec 15:05 IST | `bbc567e482b0a5d1f4486ad2b3285372e3c80299e89f75e3b2bfffc19df22205` |
+| register | ContractCall `register` | 436643 | 07 Dec 16:13 IST | `8fcca02922e20ab47f19e78b1174290a29d7a4a54b3454ebeee208bcdcf4d5c3` |
+| issue | ContractCall `spend` | 436694 | 07 Dec 16:18 IST | `3ae49d44141ef0e234f8a94fd04e5eaf5aaed3daf7b40c0535f8e49f92a29548` |
+
+Issue used the `spend` circuit with operation `issue` and amount 25. A later transfer spend is not in this package. The next preimage is not published.

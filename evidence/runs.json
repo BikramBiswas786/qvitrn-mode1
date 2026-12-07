@@ -495,6 +495,29 @@
           "tx": "0033e4740461ccceb839f5658d52a77c2f93276709b34a5c1889af69667819d8d8"
         }
       ]
+    },
+    {
+      "run": "47799434065",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47799434065",
+      "label": "hybrid-4s Option S register and issue on the existing Preview deploy",
+      "profile": "hybrid4s",
+      "compiler": "0.37.0",
+      "contract": "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39",
+      "deployTx": "004b94e3119978bab8568f985a84b85b0e6742889e52bb2b84aca58a6419d5b4d8",
+      "calls": [
+        {
+          "step": "register",
+          "account": "accountOf(secret0)",
+          "tx": "000637e5b3e03d793549854c39cf8cad34db8e72c8c86d13194d38e5dac383348b"
+        },
+        {
+          "step": "issue",
+          "account": "accountOf(secret0)",
+          "op": "issue",
+          "amount": "25",
+          "tx": "002bfa2febbbee8270a0041ddf19fc1fedde28987cfc452c8b9caedad0080ffc6b"
+        }
+      ]
     }
   ]
 }
