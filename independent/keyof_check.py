@@ -111,16 +111,81 @@ def check_option_s() -> list[str]:
     return failures
 
 
+def commit4(contract: bytes, account: bytes, secret: bytes) -> bytes:
+    return keccak256(pad("qvitrn-commit4") + contract + account + secret)
+
+
+def intent_hash(account: bytes, asset: bytes, amount: int, nonce: int, next_commit: bytes, contract: bytes) -> bytes:
+    def le32(n: int) -> bytes:
+        return n.to_bytes(32, "little")
+    return keccak256(
+        pad("qvitrn-token-1")
+        + pad("ed25519")
+        + account
+        + asset
+        + le32(amount)
+        + le32(nonce)
+        + next_commit
+        + contract
+    )
+
+
+def recover_scan(seed: bytes, contract: bytes, slot: bytes, target: bytes, limit: int = 64) -> int | None:
+    """Scan n from 0. n=0 uses secret_0 (no account). Later n uses the derived account."""
+    s0 = secret_0(seed, contract, slot)
+    account = account_of(s0)
+    if commit4(contract, account, s0) == target:
+        return 0
+    for n in range(1, limit + 1):
+        sn = secret_n(seed, contract, account, n)
+        if commit4(contract, account, sn) == target:
+            return n
+    return None
+
+
+def check_chain_and_intent() -> list[str]:
+    failures = []
+    seed = bytes.fromhex("11" * 32)
+    contract = bytes.fromhex("22" * 32)
+    slot = (0).to_bytes(32, "little")
+    s0 = secret_0(seed, contract, slot)
+    account = account_of(s0)
+    s1 = secret_n(seed, contract, account, 1)
+    c0 = commit4(contract, account, s0)
+    c1 = commit4(contract, account, s1)
+    if c0 == c1:
+        failures.append("commit4 did not rotate")
+    found = recover_scan(seed, contract, slot, c1, limit=8)
+    if found != 1:
+        failures.append(f"recovery scan returned {found}, expected 1")
+    missing = recover_scan(seed, contract, slot, bytes.fromhex("ff" * 32), limit=4)
+    if missing is not None:
+        failures.append("recovery scan matched a random commitment")
+    asset = pad("fungible")
+    ih = intent_hash(account, asset, 1, 0, c1, contract)
+    if len(ih) != 32:
+        failures.append("intent hash length")
+    # unknown profile is a different digest
+    bad = keccak256(pad("other-profile") + pad("ed25519") + account + asset + (1).to_bytes(32, "little") + (0).to_bytes(32, "little") + c1 + contract)
+    if bad == ih:
+        failures.append("profile word did not bind the intent")
+    return failures
+
+
+
 def main() -> int:
-    failures = check_hybrid3() + check_option_s()
+    failures = check_hybrid3() + check_option_s() + check_chain_and_intent()
     if failures:
         for item in failures:
             print("FAIL", item)
         return 1
     print("PASS vectors-hybrid3.json keyOf and wordOf(25)")
     print("PASS vectors-option-s.json secret0, account, secret1, other account, uint64 bounds")
+    print("PASS secret chain, recovery scan, and intent hash")
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
