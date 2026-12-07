@@ -74,3 +74,16 @@ GitHub Actions run 47751804222, workflow compile-4s, started 7 December 2026. Ke
 ## Signing
 
 No secret signing key is on this machine. `gpg --list-secret-keys` is empty. The GitHub token cannot list user GPG keys (HTTP 403). Commits on this branch are unsigned. A new key was not created.
+
+## hybrid-4s key generation reproduced
+
+Run [47751804222](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47751804222). Conclusion success. Compiler 0.37.0 (60d8bf030 2026-12-01). Elapsed 237.85 s. Runner MemTotal 8,121,080 KB, SwapTotal 13,631,480 KB. `submitted` is false. No transaction.
+
+| Key | Bytes | SHA-256 |
+|---|---|---|
+| register.prover | 276,840,920 | `21c264ff22edde9a66626a939f37406d70da5ce47b13c046d32183e691e67a45` |
+| spend.prover | 553,678,182 | `1359c3e72294215a53923e0a81a73bd5f1a9a424978476970354f7cd3ce486e3` |
+| register.verifier | 3,225 | `a79b6e9c253e2e30164e2ff9ab8f11b879e77fd819e7b7b459a491f8a29b1600` |
+| spend.verifier | 3,225 | `44b675869c5caedbe6db39a00955701c173ee7d921e0b8a5b1382e99fb5b932f` |
+
+These SHA-256 values match run 47695907648. This run is key generation only. It is not a proved spend. The Mode 1 proved spend remains run 47535183818 (secret stored before the proof; runner MemTotal 8,122,092 KB plus 10 GiB swap; job 18m8s). Peak prover RSS was not printed by that job.

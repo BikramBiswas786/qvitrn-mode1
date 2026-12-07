@@ -1,0 +1,36 @@
+{
+  "profile": "qvitrn-hybrid-4s",
+  "submitted": false,
+  "compiler": "0.37.0 (60d8bf030 2026-12-01)",
+  "started": "2026-12-07T04:50:38Z",
+  "finished": "2026-12-07T04:54:35Z",
+  "elapsed": "ELAPSED_SEC 237.85",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "mem_kb": {
+    "MemTotal": 8121080,
+    "MemAvailable": 6563664,
+    "SwapTotal": 13631480
+  },
+  "keys": [
+    {
+      "name": "register.prover",
+      "bytes": 276840920,
+      "sha256": "21c264ff22edde9a66626a939f37406d70da5ce47b13c046d32183e691e67a45"
+    },
+    {
+      "name": "register.verifier",
+      "bytes": 3225,
+      "sha256": "a79b6e9c253e2e30164e2ff9ab8f11b879e77fd819e7b7b459a491f8a29b1600"
+    },
+    {
+      "name": "spend.prover",
+      "bytes": 553678182,
+      "sha256": "1359c3e72294215a53923e0a81a73bd5f1a9a424978476970354f7cd3ce486e3"
+    },
+    {
+      "name": "spend.verifier",
+      "bytes": 3225,
+      "sha256": "44b675869c5caedbe6db39a00955701c173ee7d921e0b8a5b1382e99fb5b932f"
+    }
+  ]
+}
