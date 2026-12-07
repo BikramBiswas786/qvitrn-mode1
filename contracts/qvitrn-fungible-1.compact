@@ -1,0 +1,222 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Profile qvitrn-fungible-1. Does not modify Mode 1 or qvitrn-token-1.
+// Each balance is keyed by account and asset. Issue, transfer, and burn
+// refuse a zero amount, a stale previous-state hash, a replayed nonce,
+// overflow, underflow, and a secret that does not open the account key.
+// This file is not deployed.
+
+witness minterSecret(): Bytes<32>;
+witness holderSecret(): Bytes<32>;
+
+export ledger profileId: Bytes<32>;
+export ledger profileVersion: Uint<64>;
+export ledger issuerCommitment: Bytes<32>;
+export ledger minterAccount: Bytes<32>;
+export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
+export ledger nonceOf: Map<Bytes<32>, Uint<64>>;
+export ledger stateOf: Map<Bytes<32>, Bytes<32>>;
+export ledger balances: Map<Bytes<32>, Uint<64>>;
+export ledger maxSupply: Map<Bytes<32>, Uint<64>>;
+export ledger issued: Map<Bytes<32>, Uint<64>>;
+export ledger burned: Map<Bytes<32>, Uint<64>>;
+
+constructor(profile: Bytes<32>, version: Uint<64>, issuer: Bytes<32>, minter: Bytes<32>) {
+  const profilePublic = disclose(profile);
+  const versionPublic = disclose(version);
+  const issuerPublic = disclose(issuer);
+  const minterPublic = disclose(minter);
+  assert(profilePublic == pad(32, "qvitrn-fungible-1"), "profile");
+  assert(versionPublic == 1, "version");
+  assert(issuerPublic != pad(32, ""), "issuer");
+  assert(minterPublic != pad(32, ""), "minter");
+  profileId = profilePublic;
+  profileVersion = versionPublic;
+  issuerCommitment = keccak256<Vector<3, Bytes<32>>>([
+    pad(32, "qvitrn-fungible-1-issuer"),
+    profilePublic,
+    issuerPublic
+  ]);
+  minterAccount = minterPublic;
+}
+
+export pure circuit profileOf(): Bytes<32> {
+  return pad(32, "qvitrn-fungible-1");
+}
+
+export pure circuit assetId(name: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<3, Bytes<32>>>([
+    pad(32, "qvitrn-fungible-1-asset"),
+    pad(32, "qvitrn-fungible-1"),
+    name
+  ]);
+}
+
+export pure circuit balanceKey(account: Bytes<32>, asset: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<3, Bytes<32>>>([pad(32, "qvitrn-fungible-1-bal"), account, asset]);
+}
+
+export pure circuit keyOf(contractId: Bytes<32>, account: Bytes<32>, secret: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-fungible-1-key"), contractId, account, secret]);
+}
+
+export pure circuit wordOf(value: Uint<64>): Bytes<32> {
+  return keccak256<Uint<64>>(value);
+}
+
+export pure circuit checkedAdd(left: Uint<64>, right: Uint<64>): Uint<64> {
+  assert(left + right >= left, "overflow");
+  return (left + right) as Uint<64>;
+}
+
+export pure circuit checkedSub(left: Uint<64>, right: Uint<64>): Uint<64> {
+  assert(right <= left, "underflow");
+  return (left - right) as Uint<64>;
+}
+
+export circuit selfOf(): Bytes<32> {
+  return disclose(kernel.self().bytes);
+}
+
+circuit hold(slot: Bytes<32>): Uint<64> {
+  return balances.member(slot) ? balances.lookup(slot) : 0;
+}
+
+export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>): [] {
+  const accountPublic = disclose(account);
+  const keyPublic = disclose(keyHashIn);
+  const here = disclose(kernel.self().bytes);
+  assert(accountPublic != pad(32, ""), "account");
+  assert(!keyHash.member(accountPublic), "registered");
+  assert(keyOf(here, accountPublic, holderSecret()) == keyPublic, "auth");
+  keyHash.insert(accountPublic, keyPublic);
+  nonceOf.insert(accountPublic, 0);
+  stateOf.insert(accountPublic, disclose(pad(32, "state-0")));
+}
+
+export circuit issue(
+  assetName: Bytes<32>,
+  amount: Uint<64>,
+  supplyCap: Uint<64>,
+  previous: Bytes<32>,
+  nonce: Uint<64>
+): [] {
+  const namePublic = disclose(assetName);
+  const amountPublic = disclose(amount);
+  const capPublic = disclose(supplyCap);
+  const previousPublic = disclose(previous);
+  const noncePublic = disclose(nonce);
+  const accountPublic = minterAccount;
+  const here = disclose(kernel.self().bytes);
+  assert(profileId == profileOf(), "profile");
+  assert(namePublic != pad(32, ""), "asset");
+  assert(amountPublic > 0, "amount");
+  assert(keyHash.member(accountPublic), "not registered");
+  assert(keyOf(here, accountPublic, minterSecret()) == keyHash.lookup(accountPublic), "auth");
+  assert(stateOf.lookup(accountPublic) == previousPublic, "stale");
+  assert(nonceOf.lookup(accountPublic) == noncePublic, "replay");
+  const asset = assetId(namePublic);
+  const cap = maxSupply.member(asset) ? maxSupply.lookup(asset) : capPublic;
+  assert(capPublic == cap, "cap");
+  if (!maxSupply.member(asset)) {
+    assert(capPublic > 0, "cap");
+    maxSupply.insert(asset, capPublic);
+  }
+  const already = issued.member(asset) ? issued.lookup(asset) : 0;
+  const nextIssued = checkedAdd(already, amountPublic);
+  assert(nextIssued <= maxSupply.lookup(asset), "supply");
+  const slot = balanceKey(accountPublic, asset);
+  const nextHeld = checkedAdd(hold(slot), amountPublic);
+  issued.insert(asset, nextIssued);
+  balances.insert(slot, nextHeld);
+  const nextNonce = checkedAdd(noncePublic, 1);
+  const nextState = keccak256<Vector<5, Bytes<32>>>([
+    pad(32, "qvitrn-fungible-1-state"),
+    previousPublic,
+    asset,
+    wordOf(amountPublic),
+    wordOf(nextNonce)
+  ]);
+  nonceOf.insert(accountPublic, nextNonce);
+  stateOf.insert(accountPublic, disclose(nextState));
+}
+
+export circuit transfer(
+  sender: Bytes<32>,
+  recipient: Bytes<32>,
+  assetName: Bytes<32>,
+  amount: Uint<64>,
+  previous: Bytes<32>,
+  nonce: Uint<64>
+): [] {
+  const senderPublic = disclose(sender);
+  const recipientPublic = disclose(recipient);
+  const namePublic = disclose(assetName);
+  const amountPublic = disclose(amount);
+  const previousPublic = disclose(previous);
+  const noncePublic = disclose(nonce);
+  const here = disclose(kernel.self().bytes);
+  assert(amountPublic > 0, "amount");
+  assert(senderPublic != recipientPublic, "same account");
+  assert(keyHash.member(senderPublic), "not registered");
+  assert(keyHash.member(recipientPublic), "recipient");
+  assert(keyOf(here, senderPublic, holderSecret()) == keyHash.lookup(senderPublic), "auth");
+  assert(stateOf.lookup(senderPublic) == previousPublic, "stale");
+  assert(nonceOf.lookup(senderPublic) == noncePublic, "replay");
+  const asset = assetId(namePublic);
+  const source = balanceKey(senderPublic, asset);
+  const dest = balanceKey(recipientPublic, asset);
+  const nextSource = checkedSub(hold(source), amountPublic);
+  const nextDest = checkedAdd(hold(dest), amountPublic);
+  balances.insert(source, nextSource);
+  balances.insert(dest, nextDest);
+  const nextNonce = checkedAdd(noncePublic, 1);
+  const nextState = keccak256<Vector<5, Bytes<32>>>([
+    pad(32, "qvitrn-fungible-1-state"),
+    previousPublic,
+    asset,
+    wordOf(amountPublic),
+    wordOf(nextNonce)
+  ]);
+  nonceOf.insert(senderPublic, nextNonce);
+  stateOf.insert(senderPublic, disclose(nextState));
+}
+
+export circuit burn(
+  sender: Bytes<32>,
+  assetName: Bytes<32>,
+  amount: Uint<64>,
+  previous: Bytes<32>,
+  nonce: Uint<64>
+): [] {
+  const senderPublic = disclose(sender);
+  const namePublic = disclose(assetName);
+  const amountPublic = disclose(amount);
+  const previousPublic = disclose(previous);
+  const noncePublic = disclose(nonce);
+  const here = disclose(kernel.self().bytes);
+  assert(amountPublic > 0, "amount");
+  assert(keyHash.member(senderPublic), "not registered");
+  assert(keyOf(here, senderPublic, holderSecret()) == keyHash.lookup(senderPublic), "auth");
+  assert(stateOf.lookup(senderPublic) == previousPublic, "stale");
+  assert(nonceOf.lookup(senderPublic) == noncePublic, "replay");
+  const asset = assetId(namePublic);
+  const slot = balanceKey(senderPublic, asset);
+  const nextHeld = checkedSub(hold(slot), amountPublic);
+  const alreadyBurned = burned.member(asset) ? burned.lookup(asset) : 0;
+  const nextBurned = checkedAdd(alreadyBurned, amountPublic);
+  balances.insert(slot, nextHeld);
+  burned.insert(asset, nextBurned);
+  const nextNonce = checkedAdd(noncePublic, 1);
+  const nextState = keccak256<Vector<5, Bytes<32>>>([
+    pad(32, "qvitrn-fungible-1-state"),
+    previousPublic,
+    asset,
+    wordOf(amountPublic),
+    wordOf(nextNonce)
+  ]);
+  nonceOf.insert(senderPublic, nextNonce);
+  stateOf.insert(senderPublic, disclose(nextState));
+}

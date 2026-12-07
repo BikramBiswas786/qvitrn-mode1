@@ -126,20 +126,25 @@ function runCommand(
 
 const SERVICE = "qvitrn-mode1";
 
-function keychainCall(op: "store" | "lookup", account: string, secretHex: string): {
-  command: string;
-  args: string[];
-  stdin: string;
-} {
-  const hook = process.env.QVITRN_KEYCHAIN;
+export function keychainInvocation(
+  op: "store" | "lookup",
+  account: string,
+  secretHex: string,
+  platform: NodeJS.Platform = process.platform,
+  hook = process.env.QVITRN_KEYCHAIN,
+): { command: string; args: string[]; stdin: string } {
   if (hook) return { command: hook, args: [op, account], stdin: op === "store" ? secretHex : "" };
-  if (process.platform === "darwin") {
+  if (platform === "darwin") {
     if (op === "store") {
-      return { command: "security", args: ["add-generic-password", "-U", "-s", SERVICE, "-a", account, "-w", secretHex], stdin: "" };
+      return {
+        command: "security",
+        args: ["-i"],
+        stdin: `add-generic-password -U -s ${SERVICE} -a ${account} -w ${secretHex}\n`,
+      };
     }
     return { command: "security", args: ["find-generic-password", "-s", SERVICE, "-a", account, "-w"], stdin: "" };
   }
-  if (process.platform === "win32") {
+  if (platform === "win32") {
     const script =
       op === "store"
         ? "$s=[Console]::In.ReadToEnd().Trim(); $v=New-Object Windows.Security.Credentials.PasswordVault; try { $v.Remove(($v.Retrieve('qvitrn-mode1',$env:QVITRN_ACCOUNT))) } catch {}; $v.Add((New-Object Windows.Security.Credentials.PasswordCredential('qvitrn-mode1',$env:QVITRN_ACCOUNT,$s)))"
@@ -154,6 +159,14 @@ function keychainCall(op: "store" | "lookup", account: string, secretHex: string
     return { command: "secret-tool", args: ["store", "--label", "qvitrn mode1 next", "service", SERVICE, "account", account], stdin: secretHex };
   }
   return { command: "secret-tool", args: ["lookup", "service", SERVICE, "account", account], stdin: "" };
+}
+
+function keychainCall(op: "store" | "lookup", account: string, secretHex: string): {
+  command: string;
+  args: string[];
+  stdin: string;
+} {
+  return keychainInvocation(op, account, secretHex);
 }
 
 async function keychainWrite(account: string, secretHex: string): Promise<boolean> {

@@ -1,0 +1,222 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Profile qvitrn-nft-auth-1.
+// An attach or detach binds profile, contract, asset, collection, token,
+// source, destination, nonce, previous state, next commitment, and operation.
+// Checks finish before any ledger write. A failed call leaves the prior state.
+// Not deployed. Does not modify Mode 1 or qvitrn-nft-1.
+
+witness holderSecret(): Bytes<32>;
+witness nextSecret(): Bytes<32>;
+
+export ledger profileId: Bytes<32>;
+export ledger minterAccount: Bytes<32>;
+export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
+export ledger edPk: Map<Bytes<32>, Curve25519Point>;
+export ledger nonceOf: Map<Bytes<32>, Uint<64>>;
+export ledger stateOf: Map<Bytes<32>, Bytes<32>>;
+export ledger owners: Map<Bytes<32>, Bytes<32>>;
+export ledger attached: Map<Bytes<32>, Bytes<32>>;
+
+constructor(minter: Bytes<32>) {
+  const minterPublic = disclose(minter);
+  assert(minterPublic != pad(32, ""), "minter");
+  profileId = pad(32, "qvitrn-nft-auth-1");
+  minterAccount = minterPublic;
+}
+
+export pure circuit tokenKey(collection: Bytes<32>, tokenId: Uint<64>): Bytes<32> {
+  return keccak256<Vector<3, Bytes<32>>>([
+    pad(32, "qvitrn-nft-auth-1-token"),
+    collection,
+    keccak256<Uint<64>>(tokenId)
+  ]);
+}
+
+export pure circuit keyOf(contractId: Bytes<32>, account: Bytes<32>, secret: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-nft-auth-1-key"), contractId, account, secret]);
+}
+
+export pure circuit intentOf(
+  profile: Bytes<32>,
+  contractId: Bytes<32>,
+  asset: Bytes<32>,
+  collection: Bytes<32>,
+  token: Bytes<32>,
+  source: Bytes<32>,
+  destination: Bytes<32>,
+  previous: Bytes<32>,
+  nextCommitment: Bytes<32>,
+  op: Bytes<32>,
+  nonceWord: Bytes<32>
+): Bytes<32> {
+  return keccak256<Vector<12, Bytes<32>>>([
+    pad(32, "qvitrn-nft-auth-1"),
+    profile,
+    contractId,
+    asset,
+    collection,
+    token,
+    source,
+    destination,
+    previous,
+    nextCommitment,
+    op,
+    nonceWord
+  ]);
+}
+
+export pure circuit wordOf(value: Uint<64>): Bytes<32> {
+  return keccak256<Uint<64>>(value);
+}
+
+export pure circuit checkedAdd(left: Uint<64>, right: Uint<64>): Uint<64> {
+  assert(left + right >= left, "overflow");
+  return (left + right) as Uint<64>;
+}
+
+export circuit selfOf(): Bytes<32> {
+  return disclose(kernel.self().bytes);
+}
+
+export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>, pk: Curve25519Point): [] {
+  const accountPublic = disclose(account);
+  const keyPublic = disclose(keyHashIn);
+  const here = disclose(kernel.self().bytes);
+  assert(accountPublic != pad(32, ""), "account");
+  assert(!keyHash.member(accountPublic), "registered");
+  assert(keyOf(here, accountPublic, holderSecret()) == keyPublic, "auth");
+  keyHash.insert(accountPublic, keyPublic);
+  edPk.insert(accountPublic, disclose(pk));
+  nonceOf.insert(accountPublic, 0);
+  stateOf.insert(accountPublic, disclose(pad(32, "state-0")));
+}
+
+export circuit grant(collection: Bytes<32>, tokenId: Uint<64>, owner: Bytes<32>): [] {
+  const collectionPublic = disclose(collection);
+  const ownerPublic = disclose(owner);
+  const id = tokenKey(collectionPublic, disclose(tokenId));
+  const here = disclose(kernel.self().bytes);
+  assert(collectionPublic != pad(32, ""), "collection");
+  assert(disclose(tokenId) > 0, "token");
+  assert(ownerPublic != pad(32, ""), "owner");
+  assert(!owners.member(id), "duplicate");
+  assert(keyHash.member(minterAccount), "not registered");
+  assert(keyOf(here, minterAccount, holderSecret()) == keyHash.lookup(minterAccount), "auth");
+  assert(keyHash.member(ownerPublic), "owner");
+  owners.insert(id, ownerPublic);
+}
+
+export circuit attach(
+  asset: Bytes<32>,
+  collection: Bytes<32>,
+  tokenId: Uint<64>,
+  source: Bytes<32>,
+  destination: Bytes<32>,
+  nextCommitment: Bytes<32>,
+  sig: Ed25519Signature,
+  pk: Curve25519Point,
+  previous: Bytes<32>,
+  nonce: Uint<64>
+): [] {
+  const assetPublic = disclose(asset);
+  const collectionPublic = disclose(collection);
+  const sourcePublic = disclose(source);
+  const destinationPublic = disclose(destination);
+  const nextPublic = disclose(nextCommitment);
+  const previousPublic = disclose(previous);
+  const noncePublic = disclose(nonce);
+  const here = disclose(kernel.self().bytes);
+  const id = tokenKey(collectionPublic, disclose(tokenId));
+  const op = pad(32, "attach");
+  assert(assetPublic != pad(32, ""), "asset");
+  assert(collectionPublic != pad(32, ""), "collection");
+  assert(sourcePublic != destinationPublic, "same account");
+  assert(destinationPublic != pad(32, ""), "destination");
+  assert(keyHash.member(sourcePublic), "not registered");
+  assert(keyHash.member(destinationPublic), "destination");
+  assert(owners.member(id), "token");
+  assert(owners.lookup(id) == sourcePublic, "owner");
+  assert(!attached.member(id) || attached.lookup(id) == pad(32, ""), "attached");
+  assert(keyOf(here, sourcePublic, holderSecret()) == keyHash.lookup(sourcePublic), "auth");
+  assert(keyOf(here, sourcePublic, nextSecret()) == nextPublic, "commitment");
+  assert(nextPublic != keyHash.lookup(sourcePublic), "commitment");
+  assert(pk == edPk.lookup(sourcePublic), "pk");
+  assert(stateOf.lookup(sourcePublic) == previousPublic, "stale");
+  assert(nonceOf.lookup(sourcePublic) == noncePublic, "replay");
+  const intent = intentOf(
+    profileId,
+    here,
+    assetPublic,
+    collectionPublic,
+    id,
+    sourcePublic,
+    destinationPublic,
+    previousPublic,
+    nextPublic,
+    op,
+    wordOf(noncePublic)
+  );
+  assert(ed25519Verify<32>(intent, sig, pk), "signature");
+  attached.insert(id, destinationPublic);
+  keyHash.insert(sourcePublic, nextPublic);
+  const nextNonce = checkedAdd(noncePublic, 1);
+  const nextState = keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-nft-auth-1-state"), previousPublic, id, op]);
+  nonceOf.insert(sourcePublic, nextNonce);
+  stateOf.insert(sourcePublic, disclose(nextState));
+}
+
+export circuit detach(
+  asset: Bytes<32>,
+  collection: Bytes<32>,
+  tokenId: Uint<64>,
+  source: Bytes<32>,
+  destination: Bytes<32>,
+  nextCommitment: Bytes<32>,
+  sig: Ed25519Signature,
+  pk: Curve25519Point,
+  previous: Bytes<32>,
+  nonce: Uint<64>
+): [] {
+  const assetPublic = disclose(asset);
+  const collectionPublic = disclose(collection);
+  const sourcePublic = disclose(source);
+  const destinationPublic = disclose(destination);
+  const nextPublic = disclose(nextCommitment);
+  const previousPublic = disclose(previous);
+  const noncePublic = disclose(nonce);
+  const here = disclose(kernel.self().bytes);
+  const id = tokenKey(collectionPublic, disclose(tokenId));
+  const op = pad(32, "detach");
+  assert(assetPublic != pad(32, ""), "asset");
+  assert(owners.lookup(id) == sourcePublic, "owner");
+  assert(attached.member(id), "attached");
+  assert(attached.lookup(id) == destinationPublic, "attached");
+  assert(keyOf(here, sourcePublic, holderSecret()) == keyHash.lookup(sourcePublic), "auth");
+  assert(keyOf(here, sourcePublic, nextSecret()) == nextPublic, "commitment");
+  assert(pk == edPk.lookup(sourcePublic), "pk");
+  assert(stateOf.lookup(sourcePublic) == previousPublic, "stale");
+  assert(nonceOf.lookup(sourcePublic) == noncePublic, "replay");
+  const intent = intentOf(
+    profileId,
+    here,
+    assetPublic,
+    collectionPublic,
+    id,
+    sourcePublic,
+    destinationPublic,
+    previousPublic,
+    nextPublic,
+    op,
+    wordOf(noncePublic)
+  );
+  assert(ed25519Verify<32>(intent, sig, pk), "signature");
+  attached.insert(id, disclose(pad(32, "")));
+  keyHash.insert(sourcePublic, nextPublic);
+  const nextNonce = checkedAdd(noncePublic, 1);
+  const nextState = keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-nft-auth-1-state"), previousPublic, id, op]);
+  nonceOf.insert(sourcePublic, nextNonce);
+  stateOf.insert(sourcePublic, disclose(nextState));
+}

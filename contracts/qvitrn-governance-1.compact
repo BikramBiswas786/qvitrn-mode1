@@ -1,0 +1,105 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Profile qvitrn-governance-1.
+// Two officer keys are two keys. They are not evidence of two institutions.
+// A verifier upgrade requires every officer, a higher version, and an unlocked committee.
+// Asset balances are not written by upgrade or lock.
+// Not deployed. Does not modify Mode 1.
+
+witness officerASecret(): Bytes<32>;
+witness officerBSecret(): Bytes<32>;
+
+export ledger profileVersion: Uint<64>;
+export ledger verifierVersion: Uint<64>;
+export ledger threshold: Uint<64>;
+export ledger locked: Boolean;
+export ledger officerA: Bytes<32>;
+export ledger officerB: Bytes<32>;
+export ledger keyA: Bytes<32>;
+export ledger keyB: Bytes<32>;
+export ledger balances: Map<Bytes<32>, Uint<64>>;
+export ledger nonceOf: Uint<64>;
+
+constructor(
+  nameA: Bytes<32>,
+  nameB: Bytes<32>,
+  assetName: Bytes<32>,
+  openingBalance: Uint<64>
+) {
+  const a = disclose(nameA);
+  const b = disclose(nameB);
+  const assetPublic = disclose(assetName);
+  const balancePublic = disclose(openingBalance);
+  assert(a != pad(32, ""), "officer");
+  assert(b != pad(32, ""), "officer");
+  assert(a != b, "same officer");
+  assert(assetPublic != pad(32, ""), "asset");
+  profileVersion = 1;
+  verifierVersion = 1;
+  threshold = 2;
+  locked = false;
+  officerA = a;
+  officerB = b;
+  keyA = pad(32, "");
+  keyB = pad(32, "");
+  nonceOf = 0;
+  balances.insert(assetPublic, balancePublic);
+}
+
+export pure circuit keyOf(contractId: Bytes<32>, account: Bytes<32>, secret: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-governance-1-key"), contractId, account, secret]);
+}
+
+export pure circuit checkedAdd(left: Uint<64>, right: Uint<64>): Uint<64> {
+  assert(left + right >= left, "overflow");
+  return (left + right) as Uint<64>;
+}
+
+export circuit selfOf(): Bytes<32> {
+  return disclose(kernel.self().bytes);
+}
+
+export circuit enroll(keyAIn: Bytes<32>, keyBIn: Bytes<32>): [] {
+  const a = officerA;
+  const b = officerB;
+  const here = disclose(kernel.self().bytes);
+  const nextA = disclose(keyAIn);
+  const nextB = disclose(keyBIn);
+  assert(keyA == pad(32, ""), "enrolled");
+  assert(keyOf(here, a, officerASecret()) == nextA, "auth");
+  assert(keyOf(here, b, officerBSecret()) == nextB, "auth");
+  assert(nextA != nextB, "same officer");
+  keyA = nextA;
+  keyB = nextB;
+}
+
+export circuit upgrade(nextProfile: Uint<64>, nextVerifier: Uint<64>, nonce: Uint<64>): [] {
+  const profilePublic = disclose(nextProfile);
+  const verifierPublic = disclose(nextVerifier);
+  const noncePublic = disclose(nonce);
+  const here = disclose(kernel.self().bytes);
+  assert(locked == false, "lock");
+  assert(keyA != pad(32, ""), "enrolled");
+  assert(profilePublic > profileVersion, "downgrade");
+  assert(verifierPublic > verifierVersion, "downgrade");
+  assert(noncePublic == nonceOf, "replay");
+  assert(keyOf(here, officerA, officerASecret()) == keyA, "auth");
+  assert(keyOf(here, officerB, officerBSecret()) == keyB, "auth");
+  profileVersion = profilePublic;
+  verifierVersion = verifierPublic;
+  nonceOf = checkedAdd(noncePublic, 1);
+}
+
+export circuit lock(nonce: Uint<64>): [] {
+  const noncePublic = disclose(nonce);
+  const here = disclose(kernel.self().bytes);
+  assert(locked == false, "lock");
+  assert(keyA != pad(32, ""), "enrolled");
+  assert(noncePublic == nonceOf, "replay");
+  assert(keyOf(here, officerA, officerASecret()) == keyA, "auth");
+  assert(keyOf(here, officerB, officerBSecret()) == keyB, "auth");
+  locked = true;
+  nonceOf = checkedAdd(noncePublic, 1);
+}

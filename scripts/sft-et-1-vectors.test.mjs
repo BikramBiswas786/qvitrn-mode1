@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { pad, start, view, witness } from "./lib/circuit-session.mjs";
+
+if (!existsSync(new URL("../managed/sftet1/contract/index.js", import.meta.url))) {
+  const compiled = spawnSync("compact", ["compile", "--skip-zk", "contracts/qvitrn-sft-et-1.compact", "managed/sftet1"], { stdio: "inherit" });
+  assert.equal(compiled.status, 0);
+}
+
+const { Contract, pureCircuits, ledger } = await import("../managed/sftet1/contract/index.js");
+const secret = pad("sft-secret");
+const registrar = pad("registrar");
+const user = pad("user-a");
+
+async function boot() {
+  const session = await start(Contract, { holderSecret: witness(secret) }, [registrar]);
+  let ctx = session.ctx;
+  ctx = (await session.contract.circuits.register(ctx, registrar, pureCircuits.keyOf(session.self, registrar, secret))).context;
+  ctx = (await session.contract.circuits.register(ctx, user, pureCircuits.keyOf(session.self, user, secret))).context;
+  return { ...session, ctx };
+}
+
+const prev = (ctx, account) => view(ledger, ctx).stateOf.lookup(account);
+const nonce = (ctx, account) => view(ledger, ctx).nonceOf.lookup(account);
+const lot = (ctx, account, collection, token) => {
+  const key = pureCircuits.lotKey(account, collection, token);
+  const book = view(ledger, ctx).lots;
+  return book.member(key) ? book.lookup(key) : 0n;
+};
+
+test("partial SFT transfer keeps lot isolation and rejects a short quantity", async () => {
+  const { contract, ctx: initial } = await boot();
+  let ctx = (
+    await contract.circuits.mintLot(initial, pad("col-a"), 1n, registrar, 10n, prev(initial, registrar), nonce(initial, registrar))
+  ).context;
+  ctx = (await contract.circuits.mintLot(ctx, pad("col-b"), 1n, registrar, 4n, prev(ctx, registrar), nonce(ctx, registrar))).context;
+  await assert.rejects(
+    () => contract.circuits.transferLot(ctx, registrar, user, pad("col-a"), 1n, 11n, prev(ctx, registrar), nonce(ctx, registrar)),
+    /underflow/,
+  );
+  ctx = (await contract.circuits.transferLot(ctx, registrar, user, pad("col-a"), 1n, 3n, prev(ctx, registrar), nonce(ctx, registrar))).context;
+  assert.equal(lot(ctx, registrar, pad("col-a"), 1n), 7n);
+  assert.equal(lot(ctx, user, pad("col-a"), 1n), 3n);
+  assert.equal(lot(ctx, registrar, pad("col-b"), 1n), 4n);
+});
+
+test("ET rejects unregistered types, wrong schemas, wrong records, stale state, and unauthorized updates", async () => {
+  const { contract, ctx: initial } = await boot();
+  const bad = new Contract({ holderSecret: witness(pad("wrong-secret")) });
+  await assert.rejects(
+    () => contract.circuits.putRecord(initial, pad("deed"), 1n, pad("rec-1"), pad("meta-1"), prev(initial, registrar), nonce(initial, registrar)),
+    /unregistered/,
+  );
+  let ctx = (await contract.circuits.registerType(initial, pad("deed"), 1n, prev(initial, registrar), nonce(initial, registrar))).context;
+  await assert.rejects(
+    () => contract.circuits.putRecord(ctx, pad("deed"), 2n, pad("rec-1"), pad("meta-1"), prev(ctx, registrar), nonce(ctx, registrar)),
+    /schema/,
+  );
+  await assert.rejects(
+    () => contract.circuits.putRecord(ctx, pad("deed"), 1n, pad(""), pad("meta-1"), prev(ctx, registrar), nonce(ctx, registrar)),
+    /record/,
+  );
+  await assert.rejects(
+    () => contract.circuits.putRecord(ctx, pad("deed"), 1n, pad("rec-1"), pad("meta-1"), pad("stale"), nonce(ctx, registrar)),
+    /stale/,
+  );
+  await assert.rejects(
+    () => bad.circuits.putRecord(ctx, pad("deed"), 1n, pad("rec-1"), pad("meta-1"), prev(ctx, registrar), nonce(ctx, registrar)),
+    /auth/,
+  );
+  ctx = (await contract.circuits.putRecord(ctx, pad("deed"), 1n, pad("rec-1"), pad("meta-1"), prev(ctx, registrar), nonce(ctx, registrar))).context;
+  const first = pureCircuits.recordKey(pad("deed"), pad("rec-1"));
+  ctx = (await contract.circuits.putRecord(ctx, pad("deed"), 1n, pad("rec-2"), pad("meta-2"), prev(ctx, registrar), nonce(ctx, registrar))).context;
+  const book = view(ledger, ctx).records;
+  assert.equal(Buffer.from(book.lookup(first)).toString().replace(/\0+$/, ""), "meta-1");
+  assert.equal(Buffer.from(book.lookup(pureCircuits.recordKey(pad("deed"), pad("rec-2")))).toString().replace(/\0+$/, ""), "meta-2");
+});

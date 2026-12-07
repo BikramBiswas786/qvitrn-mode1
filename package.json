@@ -8,7 +8,7 @@
     "node": ">=22.6"
   },
   "scripts": {
-    "test": "node --experimental-strip-types --test src/mode1/custody.test.ts src/mode1/custody-pending.test.ts src/mode1/dummy-guard.test.ts src/mode1/successor.test.ts src/mode1/desk-cli.test.ts && node --experimental-strip-types --test scripts/keyof.test.mjs scripts/tester/tester.test.mjs scripts/tester/mode1-vectors.test.mjs scripts/tester/authority.test.mjs scripts/tester/labels.test.mjs scripts/tester/deploy-key.test.mjs scripts/tester/resume.test.mjs scripts/token1-vectors.test.mjs",
+    "test": "node --experimental-strip-types --test src/mode1/custody.test.ts src/mode1/custody-pending.test.ts src/mode1/dummy-guard.test.ts src/mode1/successor.test.ts src/mode1/desk-cli.test.ts src/custody/recovery-policy.test.ts && node --experimental-strip-types --test scripts/keyof.test.mjs scripts/tester/tester.test.mjs scripts/tester/mode1-vectors.test.mjs scripts/tester/authority.test.mjs scripts/tester/labels.test.mjs scripts/tester/deploy-key.test.mjs scripts/tester/resume.test.mjs scripts/token1-vectors.test.mjs scripts/fungible-1-vectors.test.mjs scripts/nft-1-vectors.test.mjs scripts/nft-auth-1-vectors.test.mjs scripts/sft-et-1-vectors.test.mjs scripts/governance-1-vectors.test.mjs scripts/arithmetic-replay.test.mjs scripts/deploy-journal.test.mjs scripts/evidence-schema.test.mjs scripts/preprod/qualify.test.mjs ops/status.test.mjs scripts/supply-chain.test.mjs",
     "keyof": "node scripts/keyof.mjs",
     "read-preview": "node scripts/read-preview.mjs",
     "proof-server:check": "node scripts/midnight-proof-server-check.mjs",
@@ -16,11 +16,19 @@
     "compile:mode2": "compact compile --skip-zk contracts/qvitrn-rev-3.compact managed/mode2",
     "compile:grade2": "compact compile --skip-zk contracts/qvitrn-grade2.compact managed/grade2",
     "compile:token1": "compact compile --skip-zk contracts/qvitrn-token-1.compact managed/token1",
+    "compile:fungible1": "compact compile --skip-zk contracts/qvitrn-fungible-1.compact managed/fungible1",
+    "compile:nft1": "compact compile --skip-zk contracts/qvitrn-nft-1.compact managed/nft1",
+    "compile:nftauth1": "compact compile --skip-zk contracts/qvitrn-nft-auth-1.compact managed/nftauth1",
+    "compile:sftet1": "compact compile --skip-zk contracts/qvitrn-sft-et-1.compact managed/sftet1",
+    "compile:governance1": "compact compile --skip-zk contracts/qvitrn-governance-1.compact managed/gov1",
     "compile:mode1:keys": "compact compile contracts/qvitrn-hybrid-3.compact managed/mode1",
     "desk": "node scripts/serve-desk.mjs",
     "desk-cli": "node scripts/qvitrn-desk.mjs",
     "build:desk": "node scripts/build-desk.mjs",
     "check-evidence": "node scripts/check-evidence.mjs",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "pins": "node scripts/dependency-pins.mjs",
+    "preprod:qualify": "node scripts/preprod/qualify.mjs",
     "check-verifier-keys": "node scripts/check-verifier-keys.mjs",
     "tester:init": "node scripts/tester/tester-init.mjs",
     "tester:run": "node --experimental-strip-types scripts/tester/tester-run.mjs",
@@ -42,6 +50,9 @@
     "@noble/curves": "1.9.7",
     "@noble/hashes": "^2.0.1",
     "@noble/post-quantum": "^0.7.1",
-    "ws": "8.18.3"
+    "ws": "8.23.1"
+  },
+  "overrides": {
+    "ws": "8.23.1"
   }
 }

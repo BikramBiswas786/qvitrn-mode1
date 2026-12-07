@@ -1,0 +1,11 @@
+{
+  "node": ">=22.6",
+  "compact": "0.37.0",
+  "compactLanguage": "0.29.0",
+  "compactRuntime": "0.22.0",
+  "midnightJs": "6.0.0",
+  "walletSdk": "2.0.1",
+  "proofServer": "9.0.2",
+  "ws": "8.23.1",
+  "wsReview": "GHSA-58qx-3vcg-4xpx GHSA-96hv-2xvq-fx4p GHSA-37g9-w4hg-h9qr patched in ws 8.23.1; same major as 8.18.3, no Midnight SDK upgrade"
+}
