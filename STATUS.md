@@ -12,7 +12,7 @@ How to test: [docs/testing/README.md](docs/testing/README.md) and [TESTING.md](T
 | Maintenance locks | Readback is required. A one-key committee warns and the spend continues. A 2-of-2 or an unreadable authority is refused. Mode 1, Mode 2, and both hybrid-4s contracts are still 1-of-1. Grade 2 `8d15ef41…` and hybrid-5 `8b6b569d…` are immutable locks. An empty committee cannot take a later verifier key. |
 | Negative probes | `scripts/hybrid4s-circuit.test.mjs` runs the compiled circuit. A wrong secret is refused, a second register is refused, a reused next key is refused, and an issue past `Uint<64>` is refused. |
 | hybrid-4 | Refused. `npm run hybrid4:deploy-gate` exits 2. |
-| hybrid-5 | Deployed. Address `8b6b569d…`. Immutable lock (committee length 0, counter 1). Scheme word on the intent. No register, issue, or spend yet. |
+| hybrid-5 | Deployed. Address `8b6b569d…`. Immutable lock (committee length 0, counter 1). Scheme word on the intent. Register, issue 25, register-holder, transfer 1 done. Tx ids in evidence/runs.json (run 48142905520). |
 | Audit | [docs/AUDIT.md](docs/AUDIT.md). Repo audit, not a third-party audit. |
 | Preprod | Not ready. |
 | Institutional pilot | Not ready. Grade 2 is one proof, not dual control. |

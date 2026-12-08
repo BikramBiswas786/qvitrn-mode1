@@ -595,6 +595,36 @@
           "tx": "009a3742cda1b33fe0aa924644410a28e9de7f88910eb66436dd89b2fbe89e6010"
         }
       ]
+    },
+    {
+      "run": "48142905520",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48142905520",
+      "label": "hybrid-5 register, issue, register-holder, transfer",
+      "profile": "hybrid5",
+      "compiler": "0.37.0",
+      "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      "calls": [
+        {
+          "step": "register",
+          "tx": "009f723ab86bb785f4b92c69f59beb4c226bd517af9b43cb63a124554fd08f94c1"
+        },
+        {
+          "step": "issue",
+          "op": "issue",
+          "amount": "25",
+          "tx": "0018b3a685c778a80cdbe03e133f3d1a8b793d73dcacfc23f8f3c5462574817d3e"
+        },
+        {
+          "step": "register-holder",
+          "tx": "001f298fee051ea9c46652467f7fcb8e83648ff5a9470c46347bf231b4fc9b7d52"
+        },
+        {
+          "step": "transfer",
+          "op": "transfer",
+          "amount": "1",
+          "tx": "0042e280492a81edc2042e944cff22df584ebe83dac9a5b2c8d2df038a7e6ab055"
+        }
+      ]
     }
   ]
 }

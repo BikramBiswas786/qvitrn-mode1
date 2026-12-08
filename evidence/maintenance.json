@@ -267,7 +267,7 @@
     },
     "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e": {
       "profile": "hybrid-5",
-      "status": "Reference profile with a scheme word on the intent. Immutable lock. No register, issue, or spend yet. Ed25519 is still the circuit check.",
+      "status": "Reference profile with a scheme word on the intent. Immutable lock. Register, issue, register-holder, transfer done (run 48142905520). Ed25519 is still the circuit check.",
       "deployIndexerHash": "a6d39eab2e9c2209dfd8b05ca7dc89adf6b05c8227b0546184effebe6e9f68e6",
       "lockIndexerHash": "7df9801ac407c2c2b899aec3b28623aff31fac957a15ddecf22a12247c1d5da9",
       "lock": "immutable lock",
