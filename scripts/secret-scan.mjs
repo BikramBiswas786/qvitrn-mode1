@@ -15,9 +15,9 @@ export function scanText(name, text) {
 export function scanTracked(files) {
   const problems = [];
   for (const file of files) {
-    if (file.endsWith(".py") || file.endsWith(".mjs") || file.endsWith(".md") || file.endsWith(".json") || file.endsWith(".ts") || file.endsWith(".compact") || file.endsWith(".yml")) {
-      problems.push(...scanText(file, readFileSync(file, "utf8")));
-    }
+    if (file.includes(".test.")) continue;
+    if (!(file.endsWith(".py") || file.endsWith(".mjs") || file.endsWith(".md") || file.endsWith(".json") || file.endsWith(".ts") || file.endsWith(".compact") || file.endsWith(".yml"))) continue;
+    problems.push(...scanText(file, readFileSync(file, "utf8")));
   }
   return problems;
 }

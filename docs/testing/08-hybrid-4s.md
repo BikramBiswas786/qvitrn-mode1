@@ -24,10 +24,10 @@ secret_n = keccak256([pad(32, "qvitrn-secret-n"), seed, contractId, account, n])
 - Key generation: CI run 47751804222. spend.prover is 553,678,182 bytes, SHA-256 starts 1359c3e7..., compiler 0.37.0, 237.85 seconds on a runner using swap. That is key generation, not proving time.
 
 ## What you can test
-- Level 1: `npm ci && npm test && npm run keyof && python3 independent/keyof_check.py` (the Python check uses independent/vectors-option-s.json).
-- Level 2: `npm run read-preview` and `npm run check-evidence` (found 92, missing 0, unlisted 0). Record the maintenance committee length, threshold and counter of both contracts. Both were deployed with the default authority and it was not replaced, so expect a one-key committee. [verify]
-- Level 4: `node scripts/hybrid4-guards.test.mjs`.
-- Level 5: register, issue, transfer, NFT mint through the desktop client. Record wall time and peak memory with the machine name.
+- Level 1: `npm ci && npm test && npm run keyof && pip install -r checker/requirements.txt && python3 checker/check-keyof.py`. The Python checker is the Mode 1 vector (`c734ab74…`). There is no `independent/keyof_check.py`.
+- Level 2: `npm run read-preview` and `npm run check-evidence` (found 92, missing 0, unlisted 0). Verified on the indexer on 8 December 2026: both hybrid-4s contracts are a one-key committee, length 1, threshold 1, counter 0. That is not an immutable lock and not a governed lock.
+- Level 4: `npm run hybrid4:deploy-gate` exits 2. That refuses hybrid-4. It is not a hybrid-4s circuit test. There is no `scripts/hybrid4-guards.test.mjs`.
+- Level 5: the desk page does not prove or submit. The proved spends already on these two contracts are the CI runs below. A new spend needs the proof server and a disposable wallet; do not deploy a third contract until the maintenance authority is replaced.
 
 ## Not yet tested (most useful to add)
 SFT actions, data actions, a seed-only recovery on a live contract, and negative cases on the compiled circuit: a wrong `secret0` refused, a reused next key refused, overflow at 2^64 - 1 refused.

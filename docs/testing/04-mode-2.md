@@ -9,7 +9,7 @@ Optional second spend mode. The commitment is `persistentHash` of domain `qvitrn
 ## What you can test
 - Level 2: `npm run read-preview`. Expected: maintenance committee of 1 key. `npm run check-evidence`.
 - Level 3: `npm run compile:mode2`.
-- Level 5: [fill: how a spend is run in this mode].
+- Level 5: not wired in this repo. `npm run spend` and `npm run tester:run` are the Mode 1 tester. Do not point them at this contract. The indexed Mode 2 spends are already in EVIDENCE.md.
 
 ## Known limits
 One-key maintenance committee (that key can replace verifier keys). Not redeployed. Not part of the current standard.

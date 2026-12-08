@@ -15,7 +15,7 @@ This is a token and asset contract for **Midnight Preview** where every spend ha
 
 Both are asserted inside the Compact circuit (`contracts/qvitrn-hybrid-3.compact`, `register` at line 83, `spend` at line 101). The hash half is the part meant to survive a quantum attacker who recovers the Ed25519 key. The proof system itself is not post-quantum (see Limits).
 
-This repo is for review. It has the contracts, an independent `keyOf` checker, the desktop custody library with its tests, a read-only check of the live Preview contracts, and a local build of the desk page. **Setup and test steps are in [SETUP.md](./SETUP.md).** Per-model testing guides for every hybrid, Mode and Grade are in [docs/testing/README.md](./docs/testing/README.md). Custody rules and known issues are in [SECURITY.md](./SECURITY.md).
+This repo is for review. It has the contracts, an independent `keyOf` checker, the desktop custody library with its tests, a read-only check of the live Preview contracts, and a local build of the desk page. **Setup and test steps are in [SETUP.md](./SETUP.md).** Per-model testing guides for every hybrid, Mode and Grade are in [docs/testing/README.md](./docs/testing/README.md). Status: [STATUS.md](./STATUS.md). Preview reviewer release. Maintenance locks pending. Negative probes pending. Not audited. Custody rules and known issues are in [SECURITY.md](./SECURITY.md).
 
 The proposal text is MIP pull request [midnightntwrk/midnight-improvement-proposals#462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462) (open, not accepted).
 

@@ -1,14 +1,17 @@
 # Grade 1
 
+Contract: none.
+Source: none. The review repo [qvitrn-grade1](https://github.com/BikramBiswas786/qvitrn-grade1) says `GRADE1_NOT_SPECIFIED`.
+
 ## What it is
-[fill: contract id, source file and one-line description from the owner.] The full Grade 1 job ran twelve actions on one proof server and took about 1 hour 40 minutes, roughly 8 minutes per action. That timing was measured on an earlier circuit. Do not reuse it for hybrid-4s.
+A reserved profile name. It is not specified, not deployed, and not in the evidence index. An older job's "twelve actions, about 1 hour 40 minutes" was measured on a different circuit. Do not reuse that timing, and do not copy Mode 1 evidence here.
 
 ## What you can test
-- Level 2: `npm run check-evidence`. List the Grade 1 records. [fill: how to filter them]
-- Level 5: [fill: how to re-run Grade 1 on Preview].
+- There is no Grade 1 row in `evidence/runs.json`. `npm run check-evidence` should not be read as a Grade 1 pass.
+- Level 5 does not exist. There is no re-run command.
 
 ## What to report
-Which twelve actions ran, their transaction ids, and the proof server version.
+If you find a Grade 1 contract address in this repo, that is a bug. Report the file.
 
 ## Limits
-One operator, one proof. It is not an institutional control.
+Not an institutional control. Not a token standard yet.

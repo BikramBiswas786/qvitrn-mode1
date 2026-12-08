@@ -13,7 +13,7 @@ The Mode 1 spend prover key is 553,678,623 bytes (about 528 MiB). A phone does n
 - Level 1: `npm ci && npm test && npm run keyof`.
 - Level 2: `npm run read-preview` (confirm length 1, threshold 1) and `npm run check-evidence`.
 - Level 3: `npm run compile:mode1` with Compact 0.37.0.
-- Level 5: a Preview spend through the desktop client. [fill: command or screen] Each proof takes several minutes.
+- Level 5: not the desk page. The desk does not prove or submit. A new Preview spend is `npm run tester:run` after the wallet steps in SETUP.md. Each proof takes several minutes and needs the proof server plus a disposable wallet.
 
 ## Known limits
 - The one maintenance key can still replace the contract's verifier keys.
