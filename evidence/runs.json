@@ -629,6 +629,22 @@
           "indexerHash": "b689840892b95dd9e831935755df6bc93f8494501616603de297a22941548ded"
         }
       ]
+    },
+    {
+      "run": "48179492391",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48179492391",
+      "label": "hybrid-5 nft-mint spend. The script lost the id; the indexer has the call.",
+      "profile": "hybrid5",
+      "compiler": "0.37.0",
+      "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      "calls": [
+        {
+          "step": "spend",
+          "op": "nft-mint",
+          "tx": "0079a2af1983f4f6b967b350f35c22b71d7f68228c96bd6841466440df9bba2467",
+          "indexerHash": "b15f0df8daadcc3488e920501d1c86862bbadedce7872745bc5de8efad97cab4"
+        }
+      ]
     }
   ]
 }
