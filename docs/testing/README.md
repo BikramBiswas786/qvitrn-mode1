@@ -29,7 +29,7 @@ Names answer different questions. A "hybrid" is the contract code. A "Mode" is h
 
 ## The five levels (each model guide says which apply)
 
-1. **Offline (about 10 minutes, no wallet):** `npm ci`, `npm test`, `npm run keyof`, `pip install -r checker/requirements.txt`, `python3 checker/check-keyof.py`. Expected: 95 tests pass (25, then 70), fail 0; keyof matches `c734ab74…`; the Python checker prints the same digest.
+1. **Offline (about 10 minutes, no wallet):** `npm ci`, `npm test`, `npm run keyof`, `pip install -r checker/requirements.txt`, `python3 checker/check-keyof.py`. Without Compact, the first test process is 22 pass and the second process fails to load seven files that compile on import. That is a missing compiler. With Compact 0.37.0 those files run. keyof matches `c734ab74…` either way.
 2. **Read-only Preview (network, no wallet):** `npm run read-preview`, `npm run check-evidence`. Expected: found 92, missing 0, other-contract 0, unlisted 0. The maintenance lines must match [evidence/maintenance.json](../../evidence/maintenance.json).
 3. **Compile:** needs Compact compiler 0.37.0. A compile with `--skip-zk` only type-checks. It is not a proof. See [TESTING.md](../../TESTING.md) for the command list.
 4. **hybrid-4 refusal:** `npm run hybrid4:deploy-gate` must exit 2. That is the correct result. There is no `scripts/hybrid4-guards.test.mjs`.
