@@ -1,6 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { pad, start, view, witness } from "./lib/circuit-session.mjs";
+
+function ensure(contract, out) {
+  if (existsSync(new URL(`../managed/${out}/contract/index.js`, import.meta.url))) return;
+  const compiled = spawnSync("compact", ["compile", "--skip-zk", contract, `managed/${out}`], { stdio: "inherit" });
+  if (compiled.status !== 0) throw new Error(`compact compile failed for ${contract}`);
+}
+
+ensure("contracts/qvitrn-fungible-1.compact", "fungible1");
+ensure("contracts/qvitrn-nft-1.compact", "nft1");
+ensure("contracts/qvitrn-token-1.compact", "token1");
 
 const fungible = await import("../managed/fungible1/contract/index.js");
 const nft = await import("../managed/nft1/contract/index.js");
