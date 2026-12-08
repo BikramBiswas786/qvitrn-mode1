@@ -16,6 +16,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
+      - name: secrets preflight
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: |
+          set +x
+          if [ -z "$QVITRN_WALLET_SEED" ]; then
+            echo "Missing repository secret: QVITRN_WALLET_SEED"
+            exit 1
+          fi
+          echo "QVITRN_WALLET_SEED is set"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

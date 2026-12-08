@@ -33,6 +33,35 @@ jobs:
       QVITRN_TESTER_FILE: ${{ github.workspace }}/../qvitrn-secrets/tester.json
       QVITRN_PASSPHRASE_FILE: ${{ github.workspace }}/../qvitrn-secrets/pass.txt
     steps:
+      - name: secrets preflight
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+          QVITRN_TESTER_JSON: ${{ secrets.QVITRN_TESTER_JSON }}
+          QVITRN_PASSPHRASE: ${{ secrets.QVITRN_PASSPHRASE }}
+        run: |
+          set +x
+          missing=0
+          if [ -z "$QVITRN_WALLET_SEED" ]; then
+            echo "Missing repository secret: QVITRN_WALLET_SEED"
+            missing=1
+          else
+            echo "QVITRN_WALLET_SEED is set"
+          fi
+          if [ -z "$QVITRN_TESTER_JSON" ]; then
+            echo "Missing repository secret: QVITRN_TESTER_JSON"
+            missing=1
+          else
+            echo "QVITRN_TESTER_JSON is set"
+          fi
+          if [ -z "$QVITRN_PASSPHRASE" ]; then
+            echo "Missing repository secret: QVITRN_PASSPHRASE"
+            missing=1
+          else
+            echo "QVITRN_PASSPHRASE is set"
+          fi
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
