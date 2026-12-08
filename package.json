@@ -2,7 +2,7 @@
   "name": "qvitrn-mode1",
   "version": "0.1.0",
   "private": true,
-  "description": "Q-VITRN Mode 1 hash-lock token on Midnight Preview: contracts, keyOf checker, desktop custody library, read-only Preview checks, and the desk page.",
+  "description": "Reference implementation of the Q-VITRN hybrid token and asset standard: Keccak-256 preimage plus Ed25519 on Midnight Preview. Not post-quantum end to end.",
   "type": "module",
   "engines": {
     "node": ">=22.6"

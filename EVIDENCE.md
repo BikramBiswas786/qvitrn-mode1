@@ -2,7 +2,7 @@
 
 The public evidence is the **indexer transaction hash** in each row, re-checked with `npm run check-evidence`. That command looks up the 33-byte identifier from `evidence/runs.json` on the public Preview indexer (`https://indexer.preview.midnight.network/api/v4/graphql`, `transactions(offset: { identifier })`) and prints the hash, block, time, contract, action type and, for a `ContractCall`, the circuit name in `entryPoint` (`register`, `spend`, `allow`, `mint`, and so on). A `ContractUpdate` has no `entryPoint`; it is a maintenance-authority change. After the listed lookups, the script also reads `contract.actions` for every contract in the file and reports any indexed action whose identifiers are not in `runs.json` as `UNLISTED`.
 
-Expected last line, re-checked 8 December 2026 against the Preview indexer: `found 92, missing 0, other-contract 0, unlisted 0`. The 7 December count was `found 83` before the continue spends and the second hybrid-4s contract were listed.
+Expected last line after the hybrid-5 deploy and maintenance update: `found 94, missing 0, other-contract 0, unlisted 0`. The 8 December count before those two identifiers was `found 92`. The 7 December count was `found 83`.
 
 The 12 run links below are labelled **private runner log (not public)**. They point at `BikramBiswas786/qvitrn-prove-run`, which stays private, and return 404 without access. Step names and account names still come from those logs, because the indexer does not name the account. `entryPoint` can be checked on the indexer without the private log.
 
@@ -272,3 +272,16 @@ Contract `36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a`. Thi
 ### hybrid-4
 
 Not deployed. Compact 0.37.0 standard library: serialization is not yet supported for curve type `Curve25519Point`. `npm run hybrid4:deploy-gate` exits 2. That is the correct result.
+
+### hybrid-5
+
+[prove-run 48101188095](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48101188095). Compact 0.37.0. This is the reference profile with a scheme word. It is not an edit of hybrid-4s.
+
+Contract `8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e`.
+
+| Step | Indexer action | Block | Identifier | Indexer hash |
+|---|---|---|---|---|
+| deploy | ContractDeploy | 454399 | `0034c9ba3c49eaaf4c9dbb499cca7e0b407c852471c35fb287ca0f4f8d5731ed99` | `a6d39eab2e9c2209dfd8b05ca7dc89adf6b05c8227b0546184effebe6e9f68e6` |
+| maintenance update | ContractUpdate | 454403 | `009a3742cda1b33fe0aa924644410a28e9de7f88910eb66436dd89b2fbe89e6010` | `7df9801ac407c2c2b899aec3b28623aff31fac957a15ddecf22a12247c1d5da9` |
+
+Committee length 0, threshold 1, counter 1. No `ContractCall`. No register, issue, or spend. The circuit still checks Ed25519. An empty committee cannot take a later verifier key, so a lattice check is a new profile.

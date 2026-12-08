@@ -2,14 +2,14 @@ pragma language_version 0.29.0;
 
 import CompactStandardLibrary;
 
-// Profile qvitrn-hybrid-5. Draft. Not deployed.
+// Profile qvitrn-hybrid-5. Reference deployment:
+// 8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e
+// The maintenance committee on that address is empty. A later verifier key
+// cannot be inserted there. A lattice check, when Compact has one, is a new
+// profile. Compact 0.37.0 has no mlDsa65Verify, so this circuit checks Ed25519.
 // Same account derivation as hybrid-4s: accountOf(secret0).
-// Adds a scheme word to the intent so a later circuit can check a lattice
-// signature without changing the account id. Compact 0.37.0 has no
-// mlDsa65Verify, so this circuit still checks Ed25519. When Midnight ships
-// the builtin, the maintenance authority inserts a new verifier key for a
-// circuit that branches on the scheme. That is the upgrade path Midnight's
-// Contract Maintenance Authority is for.
+// The intent carries a scheme word so the account id does not have to change
+// when a later profile checks a different signature.
 //
 // Account id uses the hybrid-4s domains, qvitrn-account-seed4 and qvitrn-account4,
 // so the same secret0 is the same account id. Key, register, and intent domains

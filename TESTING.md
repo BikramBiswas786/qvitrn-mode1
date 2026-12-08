@@ -35,4 +35,4 @@ There is no `independent/keyof_check.py` and no `scripts/hybrid4-guards.test.mjs
 
 ## Not in this release
 
-The immutable-lock or governed-lock choice, negative probes, SFT and data actions on hybrid-4s, hybrid-5, an audit, and Preprod. See [STATUS.md](STATUS.md).
+The spend on hybrid-5, a governed committee of 3 or more keys, SFT and data actions on hybrid-4s, an independent audit, and Preprod. See [STATUS.md](STATUS.md). hybrid-5 itself is deployed and locked.

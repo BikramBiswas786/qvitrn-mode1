@@ -1,5 +1,5 @@
 {
-  "recorded": "2026-12-08",
+  "recorded": "2026-12-09",
   "source": "https://indexer.preview.midnight.network/api/v4/graphql",
   "rule": "check-evidence rejects an evidence contract that has no length, threshold, counter, and verifier-key SHA-256 here. A governed lock is at least 3 keys with threshold 2 or more. An immutable lock is an empty committee. A one-key committee is neither.",
   "contracts": {
@@ -262,6 +262,29 @@
           "op": "spend",
           "bytes": 3225,
           "sha256": "44b675869c5caedbe6db39a00955701c173ee7d921e0b8a5b1382e99fb5b932f"
+        }
+      ]
+    },
+    "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e": {
+      "profile": "hybrid-5",
+      "status": "Reference profile with a scheme word on the intent. Immutable lock. No register, issue, or spend yet. Ed25519 is still the circuit check.",
+      "deployIndexerHash": "a6d39eab2e9c2209dfd8b05ca7dc89adf6b05c8227b0546184effebe6e9f68e6",
+      "lockIndexerHash": "7df9801ac407c2c2b899aec3b28623aff31fac957a15ddecf22a12247c1d5da9",
+      "lock": "immutable lock",
+      "length": 0,
+      "threshold": 1,
+      "counter": 1,
+      "committeeKeySha256": [],
+      "verifierKeys": [
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "6eead87e7a25b5b983e9d39f4d602445b60edcd419378cb6103b837cc0706863"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "442706937581f6110720f63f533d3999a0193acc0671667ec0cb1bb30e5eb9b0"
         }
       ]
     }

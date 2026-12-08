@@ -580,6 +580,21 @@
           "tx": "0081d16934d48bef4c7413c9620410d462876b29f4f6ba1e981ae75c8e6456da52"
         }
       ]
+    },
+    {
+      "run": "48101188095",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48101188095",
+      "label": "hybrid-5 Preview deploy and immutable maintenance lock",
+      "profile": "hybrid5",
+      "compiler": "0.37.0",
+      "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      "deployTx": "0034c9ba3c49eaaf4c9dbb499cca7e0b407c852471c35fb287ca0f4f8d5731ed99",
+      "calls": [
+        {
+          "step": "maintenance-update",
+          "tx": "009a3742cda1b33fe0aa924644410a28e9de7f88910eb66436dd89b2fbe89e6010"
+        }
+      ]
     }
   ]
 }

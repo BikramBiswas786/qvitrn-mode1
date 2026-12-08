@@ -10,7 +10,7 @@ npm install                       # Node 22.6+; about 3 s with a warm npm cache
 npm test                          # two runs: 22 and 39 tests pass (about 10 s)
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer (about 3 s)
-npm run check-evidence            # last line: found 83, missing 0, other-contract 0, unlisted 0 (about 50 s)
+npm run check-evidence            # last line after the hybrid-5 rows: found 94, missing 0, other-contract 0, unlisted 0
 npm run desk                      # desk page on http://127.0.0.1:8080/
 ```
 

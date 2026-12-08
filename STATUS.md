@@ -1,6 +1,6 @@
 # Status
 
-Preview reviewer release. Circuit probes pass. hybrid-5 compiles, not deployed. Not a third-party audit.
+Q-VITRN is the hybrid token and asset standard. The reference deployments are on Midnight Preview. A spend is a Keccak-256 preimage plus an Ed25519 signature in one Compact circuit. That is the standard. The proof is an elliptic-curve zk-SNARK, so a spend is not post-quantum end to end. Not a third-party audit.
 
 Tag: `preview-reviewer-2026-12-08`.
 
@@ -8,11 +8,11 @@ How to test: [docs/testing/README.md](docs/testing/README.md) and [TESTING.md](T
 
 | Gate | Status |
 |---|---|
-| Preview reviewer release | This tag. `check-evidence` found 92, missing 0, other-contract 0, unlisted 0. |
-| Maintenance locks | Readback is required. A one-key committee warns and the spend continues, because that is the only authority Midnight installs today. A 2-of-2 or an unreadable authority is refused. The committees on Mode 1, Mode 2, and both hybrid-4s contracts have not been replaced: the deploy keys are not in this environment, and emptying a committee removes the verifier-key upgrade. Grade 2 `8d15ef41…` is an immutable lock. |
+| Preview reviewer release | This tag. After the hybrid-5 rows, `check-evidence` must print found 94, missing 0, other-contract 0, unlisted 0. |
+| Maintenance locks | Readback is required. A one-key committee warns and the spend continues. A 2-of-2 or an unreadable authority is refused. Mode 1, Mode 2, and both hybrid-4s contracts are still 1-of-1. Grade 2 `8d15ef41…` and hybrid-5 `8b6b569d…` are immutable locks. An empty committee cannot take a later verifier key. |
 | Negative probes | `scripts/hybrid4s-circuit.test.mjs` runs the compiled circuit. A wrong secret is refused, a second register is refused, a reused next key is refused, and an issue past `Uint<64>` is refused. |
 | hybrid-4 | Refused. `npm run hybrid4:deploy-gate` exits 2. |
-| hybrid-5 | Compiles. Same account id as hybrid-4s. Scheme word on the intent. Not deployed. There is no proof server and no deploy key in this environment. |
+| hybrid-5 | Deployed. Address `8b6b569d…`. Immutable lock (committee length 0, counter 1). Scheme word on the intent. No register, issue, or spend yet. |
 | Audit | [docs/AUDIT.md](docs/AUDIT.md). Repo audit, not a third-party audit. |
 | Preprod | Not ready. |
 | Institutional pilot | Not ready. Grade 2 is one proof, not dual control. |

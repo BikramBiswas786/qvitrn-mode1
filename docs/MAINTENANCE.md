@@ -7,7 +7,7 @@ Midnight's docs say the authority exists so a contract can survive a proof-syste
 | Name | Committee | What it means |
 |---|---|---|
 | immutable lock | length 0 | Nobody can replace the verifier keys. No future proof-system upgrade on this address. One-way. |
-| governed lock | length 3 or more, threshold 2 or more | A later verifier replacement needs the threshold. A 2-of-2 is not this. Multi-key is not settable on Midnight today. One-way when it is. |
+| governed lock | length 3 or more, threshold 2 or more | A later verifier replacement needs the threshold. A 2-of-2 is not this. The ledger can hold more than one verifying key. This repo has not deployed that shape. |
 | one-key committee | length 1, threshold 1 | The only Contract Maintenance Authority Midnight currently installs. That key can insert new verifier keys when the proof system upgrades. It can also replace the verifier keys. A spend warns and continues. |
 
 Deployed contracts keep their code and their addresses. Replacing the authority does not change the circuit. It has not been done on Mode 1 (`f125cd8d…`), Mode 2 (`7e676d25…`), or either hybrid-4s contract (`ca9d320d…`, `36b1f29b…`). The deploy keys are not in this environment, and the replacement is one-way. Do not deploy a third hybrid-4s contract until that choice is on chain.
@@ -24,4 +24,4 @@ Grade 2 `8d15ef41…` is already an immutable lock. The rotation identifier is `
 
 hybrid-4s hardcodes `ed25519Verify` and writes `schemeOf = "ed25519"` at register. Compact 0.37.0 has no `mlDsa65Verify`. A later lattice check is a new circuit.
 
-`contracts/qvitrn-hybrid-5.compact` compiles and is not deployed. `accountOf` uses the hybrid-4s domains, so the same secret is the same account id. The intent adds a scheme word. Key and register domains are the hybrid-5 strings, so a hybrid-4s commitment does not open a hybrid-5 spend. The circuit still checks Ed25519. `scripts/hybrid4s-circuit.test.mjs` checks the account match. `npm run compile:hybrid5` typechecks the contract.
+hybrid-5 `8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e` is deployed. Deploy indexer hash `a6d39eab2e9c2209dfd8b05ca7dc89adf6b05c8227b0546184effebe6e9f68e6` (block 454399). Maintenance update indexer hash `7df9801ac407c2c2b899aec3b28623aff31fac957a15ddecf22a12247c1d5da9` (block 454403). Committee length 0, threshold 1, counter 1. That is an immutable lock, so a later lattice verifier cannot be inserted on this address. `accountOf` uses the hybrid-4s domains, so the same secret is the same account id. The intent adds a scheme word. Key and register domains are the hybrid-5 strings, so a hybrid-4s commitment does not open a hybrid-5 spend. The circuit still checks Ed25519. There is no register, issue, or spend on this address yet.

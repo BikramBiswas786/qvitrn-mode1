@@ -14,10 +14,10 @@ A Contract Maintenance Authority inserts a new verifier key when the proof syste
 | Spend client | It used to refuse every one-key contract. That blocks the only authority Midnight installs. | A one-key committee now warns and continues. A 2-of-2, any other shape, and an unreadable authority still exit 2. |
 | hybrid-4 | `serialize` cannot bind a curve point to the account. | Deploy gate still exits 2. Not deployed. |
 | hybrid-4s probes | Source text was the only check. | `scripts/hybrid4s-circuit.test.mjs` runs the compiled circuit: wrong secret, second register, reused next key, and an issue past `Uint<64>` are refused. |
-| hybrid-5 | The comment said the account id matched hybrid-4s. The domains were `account-seed5` and `account5`, so it did not. | Domains are now `qvitrn-account-seed4` and `qvitrn-account4`. The test asserts the account ids match and the key domains do not. Not deployed: no proof server and no deploy key here. |
+| hybrid-5 | The comment said the account id matched hybrid-4s. The domains were `account-seed5` and `account5`, so it did not. | Domains are `qvitrn-account-seed4` and `qvitrn-account4`. Deployed at `8b6b569d…` with an empty committee. No spend yet. A lattice verifier cannot be inserted on this address. |
 | Evidence | `check-evidence` still requires length, threshold, counter, and verifier-key SHA-256, and it compares them with the indexer. | Unchanged. |
 | Preprod, institutional pilot, mainnet | No Preprod transactions. Grade 2 is one proof. MIP #462 is open, not accepted. No deployment authorization. | Not marked ready. |
 
 ## Still not done, and why
 
-A new hybrid-5 deployment and a committee replacement are chain transactions. This environment has neither the proof server nor the deploy keys. Sending either without those would be a fabricated result.
+hybrid-5 is deployed and its committee is empty. Mode 1, Mode 2, and both hybrid-4s contracts are still 1-of-1. Replacing those needs the original deploy maintenance key, which is not the fee-wallet seed. A governed committee of 3 or more keys is not deployed.

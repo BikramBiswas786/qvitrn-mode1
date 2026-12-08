@@ -1,6 +1,6 @@
 # Q-VITRN: Keccak-256 preimage and Ed25519 on Midnight Preview
 
-A spend is a Keccak-256 secret preimage plus an Ed25519 signature, checked together in one Compact circuit. The preimage is what Shor's algorithm does not recover from the Ed25519 key. The proof is an elliptic-curve zk-SNARK, the signature is classical, and Mode 1's maintenance committee is one key that can replace the verifier keys. The spend is not post-quantum end to end.
+This repository is the reference implementation of the Q-VITRN hybrid token and asset standard. The rule is in [docs/STANDARD.md](./docs/STANDARD.md). A spend is a Keccak-256 secret preimage plus an Ed25519 signature, checked together in one Compact circuit. The preimage is what Shor's algorithm does not recover from the Ed25519 key. The proof is an elliptic-curve zk-SNARK, the signature is classical, and Mode 1's maintenance committee is one key that can replace the verifier keys. The spend is not post-quantum end to end.
 
 ## Public claim
 
@@ -26,10 +26,11 @@ The proposal text is MIP pull request [midnightntwrk/midnight-improvement-propos
 | Mode 1 | `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c` | `contracts/qvitrn-hybrid-3.compact` | maintenance committee **1** key (length 1, threshold 1); accounts `account-a` (18), `account-user` (7), `user` (0, retired); minter `account-a` |
 | Mode 2 (optional) | `7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2` | `contracts/qvitrn-rev-3.compact` | maintenance committee **1** key |
 | Grade 2 | `8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a` | `contracts/qvitrn-grade2.compact` | maintenance committee **0** (the authority-lock check) |
+| hybrid-5 | `8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e` | `contracts/qvitrn-hybrid-5.compact` | deployed 9 Dec 2026 UTC; committee **0**; no spend yet |
 
 Recheck these yourself with `npm run read-preview` (SETUP.md step 5). Mode 1 was deployed with Compact 0.36.1 (`pragma language_version 0.28.0`, run log of job 47347481270); the compiler used for Mode 2 is not recorded in this repo. The files here carry `0.29.0` so they compile with Compact 0.37.0; that pragma line is the only difference from the copies in MIP #462. Grade 2 was deployed with Compact 0.37.0. For Mode 1, the `register` and `spend` verifier keys from compiling `contracts/qvitrn-hybrid-3.compact` with Compact 0.37.0 byte-match the ones stored on `f125cd8d…` (`npm run check-verifier-keys -- mode1`, SETUP.md step 5b). Mode 2 and Grade 2 were not compared.
 
-The desk page from this repo is hosted at both <https://qvitrn-mode1-desk.netlify.app/> and <https://qvitrn-standard.netlify.app/>. They are the same review build. The public evidence for the Preview runs is the indexer transaction hash in [EVIDENCE.md](./EVIDENCE.md), re-checked with `npm run check-evidence` (`found 92, missing 0, other-contract 0, unlisted 0`). Links to the runner logs are labelled private and are not required to check the hashes.
+The desk page from this repo is hosted at both <https://qvitrn-mode1-desk.netlify.app/> and <https://qvitrn-standard.netlify.app/>. They are the same review build. The public evidence for the Preview runs is the indexer transaction hash in [EVIDENCE.md](./EVIDENCE.md), re-checked with `npm run check-evidence` (`found 94, missing 0, other-contract 0, unlisted 0` after the hybrid-5 rows). Links to the runner logs are labelled private and are not required to check the hashes.
 
 ## Layout
 
