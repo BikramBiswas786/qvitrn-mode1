@@ -5,6 +5,7 @@
 // authority back from the indexer and refuses to issue unless the committee length is 0.
 import * as ledger from "@midnightntwrk/ledger-v9";
 import { sleep, log, causeText, idOf } from "./midnight.mjs";
+import { assertNotFrozen } from "../committee/deploy-final.mjs";
 
 export async function authorityOf(indexer, address, fetchImpl = fetch) {
   const res = await fetchImpl(indexer, {
@@ -48,6 +49,7 @@ export const keyForStorage = (value) => asKey(value);
 // Replace the 1-of-1 committee by an empty one (threshold 1) and confirm it on the indexer.
 // `signingKey` is the deploy key ({tag, value}); `handle` is the wallet that pays the fee.
 export async function lockAuthority(handle, indexer, address, signingKey) {
+  assertNotFrozen(address);
   let seen = null;
   for (let attempt = 1; attempt <= 8; attempt += 1) {
     seen = await authorityOf(indexer, address);

@@ -11,6 +11,7 @@ import { REPO_ROOT, loadFunderSeed } from "./wallet-file.mjs";
 import { previewConfigFromEnv } from "./preview.mjs";
 import { openWallet, contractProviders, indexerLookup, log, idOf } from "./midnight.mjs";
 import { authorityOf } from "./authority.mjs";
+import { warnIfOneKey } from "../committee/deploy-final.mjs";
 import { writeEvidence } from "./common.mjs";
 
 const ZK = join(REPO_ROOT, "managed", "hybrid5");
@@ -77,4 +78,5 @@ const evidence = {
 };
 writeEvidence(join(REPO_ROOT, "evidence", "runs-hybrid5.json"), evidence);
 log(`hybrid-5 deployed ${address} tx ${tx} committee length ${seen.committee?.length}`);
+warnIfOneKey(seen, address);
 await fee.wallet.stop().catch(() => {});
