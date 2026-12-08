@@ -11,6 +11,7 @@ if (!refuses) {
 }
 
 console.error("hybrid-4 deploy: REFUSED");
+console.error("Label: key-bytes draft, superseded. This exit code 2 is permanent.");
 console.error("Compact 0.37.0 cannot check that a Curve25519Point equals a caller-supplied Bytes<32>.");
 console.error("A probe of pk.x and pk.bytes fails: expected structure type, received Curve25519Point.");
 console.error("Account id is keccak256(domain, contract, pkEncoded). The signature is checked against pk.");

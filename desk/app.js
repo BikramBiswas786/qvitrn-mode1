@@ -2,9 +2,11 @@ import { keccak_256 } from "./vendor/noble-hashes/sha3.js";
 
 const INDEXER = "https://indexer.preview.midnight.network/api/v4/graphql";
 const PROFILES = [
-  { id: "mode1", title: "Mode 1", address: "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c" },
+  { id: "mode1", title: "Mode 1 (hybrid-3)", address: "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c" },
   { id: "mode2", title: "Mode 2", address: "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2" },
   { id: "grade2", title: "Grade 2", address: "8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a" },
+  { id: "hybrid4s-a", title: "hybrid-4s", address: "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39" },
+  { id: "hybrid4s-b", title: "hybrid-4s (second)", address: "36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a" },
 ];
 // When served by scripts/serve-desk.mjs on loopback, /proof-server/* is forwarded to 127.0.0.1:6300
 // (same origin, no browser prompt). A hosted copy can only reach 127.0.0.1:6300 directly, which needs the
@@ -53,7 +55,11 @@ async function loadContracts() {
       });
       const body = await res.json();
       const n = body.data?.contract?.maintenanceAuthority?.committee?.length ?? "?";
-      const lock = n === 0 ? '<span class="ok">committee 0</span>' : `<span class="warn">committee ${n}, still changeable</span>`;
+      const lock = n === 0
+        ? '<span class="ok">immutable lock</span>'
+        : n === 1
+          ? '<span class="warn">one-key committee: not an allowed maintenance state</span>'
+          : `<span class="warn">committee ${n}: not an immutable lock</span>`;
       rows.push(`<p>${p.title} · ${lock} · <span class="mono">${p.address.slice(0,8)}…</span></p>`);
     } catch {
       rows.push(`<p>${p.title} · <span class="bad">unreachable</span></p>`);

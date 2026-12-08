@@ -1,0 +1,269 @@
+{
+  "recorded": "2026-12-08",
+  "source": "https://indexer.preview.midnight.network/api/v4/graphql",
+  "rule": "check-evidence rejects an evidence contract that has no length, threshold, counter, and verifier-key SHA-256 here. A governed lock is at least 3 keys with threshold 2 or more. An immutable lock is an empty committee. A one-key committee is neither.",
+  "contracts": {
+    "926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a": {
+      "profile": "hybrid-2",
+      "status": "legacy evidence. Older commitment formula. Not the standard.",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "committeeKeySha256": [
+        "c33eb12e743aa4fd63eb1c605acb48860e6e020d6d70ab5eae63ed99266fc6ba"
+      ],
+      "verifierKeys": [
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "a7f24d61234cd67479ea166cb821a4d234b8f4d2b191da60815718f10d3cdfb9"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "f78b4cea3665e9b5d39a36bb760d313a5a1b604f57b91305121584ca893812cb"
+        }
+      ]
+    },
+    "b458df1847f5b5f07a070f1a01a5e309a50c7c5ce6e0f68aefda01c680880cbc": {
+      "profile": "hybrid-3",
+      "status": "Mode 1 earlier deploy. Frozen example. Not redeployed.",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 1,
+      "committeeKeySha256": [
+        "07fa77b98d7d31e3cd8a24749aeba10c99e613dc018135c1da1c2cd088911972"
+      ],
+      "verifierKeys": [
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "00c276befd9c7e43bf06082f0ef0edb6e2aa9d7b6f46816cc2719a2f56cc11b4"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "a2f68e34c0a5c1771b6d458ecc7a8d0a8358dc052c9b9a0d73b45f0101d89780"
+        }
+      ]
+    },
+    "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c": {
+      "profile": "hybrid-3",
+      "status": "Mode 1 compatibility baseline. One-key committee. Free-form names. Not redeployed.",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 1,
+      "committeeKeySha256": [
+        "4838db360ab723d05e1b044226b5771a428f480831fdcdff8ab13008b083712f"
+      ],
+      "verifierKeys": [
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "00c276befd9c7e43bf06082f0ef0edb6e2aa9d7b6f46816cc2719a2f56cc11b4"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "a2f68e34c0a5c1771b6d458ecc7a8d0a8358dc052c9b9a0d73b45f0101d89780"
+        }
+      ]
+    },
+    "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2": {
+      "profile": "mode-2",
+      "status": "Optional persistentHash spend (qvitrn-rev-key3). A Mode 1 keccak commitment does not open it. One-key committee. Not redeployed.",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 1,
+      "committeeKeySha256": [
+        "d734a8881e88c0721738dda970d53d28bbfad1a755eb0d931208629a6b2b7162"
+      ],
+      "verifierKeys": [
+        {
+          "op": "register",
+          "bytes": 3369,
+          "sha256": "3edd467db68689e48ab3886b945440f4d01471b31650a94579a7c1d8c1863c35"
+        },
+        {
+          "op": "spend",
+          "bytes": 3369,
+          "sha256": "6cd24186756c28538e4ddfad4da3eb18f9057d469ead29e7672ef05e05347a39"
+        }
+      ]
+    },
+    "2cfa360b1f11af206668a7fcbde90aa86a4f5b14e5a5313aa7c5b48b99f06ab6": {
+      "profile": "grade-2",
+      "status": "Earlier Grade 2 deploy. A maintenance update is listed, but the live committee length is still 1. Not an immutable lock.",
+      "rotationTx": "005645b06ddb2944a53e4bc35ccedf246282db9a1c63f7242503467a1044422045",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 1,
+      "committeeKeySha256": [
+        "a8689727c3a73fa7a2742192e476fc791f566621a302b260457e81b9a1b7326c"
+      ],
+      "verifierKeys": [
+        {
+          "op": "allow",
+          "bytes": 3225,
+          "sha256": "e4aa691108bb12ffb52b685bb942c270de490238d8628c8dd5c1e6511805ee09"
+        },
+        {
+          "op": "mint",
+          "bytes": 3225,
+          "sha256": "fc10257add5914315c76c0e718c1561cb6fea1f34696157178e45a01dfe5420c"
+        },
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "521f3826dee1629482e3a7dc88cbf37c459be805306c02a5acb45c321567d464"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "f67204ea92d358615646e8a51a54ed3e9770ce04236803d4d99e62d3aa98e848"
+        }
+      ]
+    },
+    "17e5377d9d9f4bab239c85769cd47fb94af7e1780784447a92701f78e2bc1668": {
+      "profile": "grade-2",
+      "status": "Separated Grade 2 deploy. A maintenance update is listed, but the live committee length is still 1. Not an immutable lock.",
+      "rotationTx": "00dc0bc35180234943f60fb3e82158abbcfc9b3c8da04b403758528a3de832b96c",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 1,
+      "committeeKeySha256": [
+        "71b0f04f732cfeab14887bc437fd820f9d1434564936b8518bdd06f4494f6bd3"
+      ],
+      "verifierKeys": [
+        {
+          "op": "allow",
+          "bytes": 3225,
+          "sha256": "e4aa691108bb12ffb52b685bb942c270de490238d8628c8dd5c1e6511805ee09"
+        },
+        {
+          "op": "mint",
+          "bytes": 3225,
+          "sha256": "fc10257add5914315c76c0e718c1561cb6fea1f34696157178e45a01dfe5420c"
+        },
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "521f3826dee1629482e3a7dc88cbf37c459be805306c02a5acb45c321567d464"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "f67204ea92d358615646e8a51a54ed3e9770ce04236803d4d99e62d3aa98e848"
+        }
+      ]
+    },
+    "8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a": {
+      "profile": "grade-2",
+      "status": "Empty committee. Immutable lock. Still one proof, not dual control. Not institutional-ready.",
+      "rotationTx": "00d86bed7b4681f1015d9d92189db133525e88b91a205aeab5d4a63ad185debe9c",
+      "rotationIndexerHash": "901f143280ace79c57c9b60f05e70f533421f1b33d9813dc3c2e4f05cf493c50",
+      "lock": "immutable lock",
+      "length": 0,
+      "threshold": 1,
+      "counter": 1,
+      "committeeKeySha256": [],
+      "verifierKeys": [
+        {
+          "op": "allow",
+          "bytes": 3225,
+          "sha256": "e4aa691108bb12ffb52b685bb942c270de490238d8628c8dd5c1e6511805ee09"
+        },
+        {
+          "op": "mint",
+          "bytes": 3225,
+          "sha256": "fc10257add5914315c76c0e718c1561cb6fea1f34696157178e45a01dfe5420c"
+        },
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "521f3826dee1629482e3a7dc88cbf37c459be805306c02a5acb45c321567d464"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "f67204ea92d358615646e8a51a54ed3e9770ce04236803d4d99e62d3aa98e848"
+        }
+      ]
+    },
+    "a2f93b275e557bf7f7ccc6e74f721eeac1f1a906af1564c6b31ecdfb36aae31f": {
+      "profile": "hash-only",
+      "status": "Phone measurement circuit. Not Mode 1. Not in the current standard. One-key committee.",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "committeeKeySha256": [
+        "4ad3457fbe028f2d548e0f1c8998c005262bf6e94d053d2d16deeb7f5f89beb1"
+      ],
+      "verifierKeys": [
+        {
+          "op": "register",
+          "bytes": 2121,
+          "sha256": "45dc788ffb2f817d0ed86dd96624efd0e713716e4854cfdcf1ef408dc94e233d"
+        },
+        {
+          "op": "transfer",
+          "bytes": 2121,
+          "sha256": "046b34cea360bc51c7c5d2c298937ab2bebe97039befb889ecd5ee5b26874453"
+        }
+      ]
+    },
+    "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39": {
+      "profile": "hybrid-4s",
+      "status": "Current profile. Account id from secret0. One-key committee; authority not replaced. SFT and data actions are not in this contract's evidence.",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "committeeKeySha256": [
+        "736b7d0117da339843bc12af7492dc0f715be0add1dc62a0364d0621e08edb58"
+      ],
+      "verifierKeys": [
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "a79b6e9c253e2e30164e2ff9ab8f11b879e77fd819e7b7b459a491f8a29b1600"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "44b675869c5caedbe6db39a00955701c173ee7d921e0b8a5b1382e99fb5b932f"
+        }
+      ]
+    },
+    "36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a": {
+      "profile": "hybrid-4s",
+      "status": "Second hybrid-4s Preview contract. One-key committee; authority not replaced. No third deploy until the authority is chosen.",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "committeeKeySha256": [
+        "d9ef7bd2db16c1573836efc5cc94836b47b947faeec039f851d00183ced22ed5"
+      ],
+      "verifierKeys": [
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "a79b6e9c253e2e30164e2ff9ab8f11b879e77fd819e7b7b459a491f8a29b1600"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "44b675869c5caedbe6db39a00955701c173ee7d921e0b8a5b1382e99fb5b932f"
+        }
+      ]
+    }
+  }
+}

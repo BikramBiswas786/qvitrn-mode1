@@ -26,6 +26,12 @@ const passphrase = loadPassphrase();
 const { tester } = loadOrCreateTester();
 const address = flag("contract") ?? tester.contract;
 if (!/^[0-9a-f]{64}$/.test(address ?? "")) throw new Error("No contract. Run npm run tester:run first, or pass --contract.");
+const before = await authorityOf(config.indexer, address).catch(() => null);
+const committeeLength = before?.committee?.length;
+const governed = typeof committeeLength === "number" && committeeLength >= 3 && before?.threshold >= 2;
+if (committeeLength !== 0 && !governed) {
+  console.error(`WARN ${address.slice(0, 8)} maintenance is ${committeeLength === 1 ? "a one-key committee" : `length ${committeeLength ?? "unknown"}`}. That is not an immutable lock or a governed lock.`);
+}
 const account = tester.accounts.find((a) => a.name === flag("account"));
 if (!account) throw new Error(`No account named ${flag("account")} in the tester file.`);
 const handle = await openWallet(loadFunderSeed().seed, config, "fee wallet");

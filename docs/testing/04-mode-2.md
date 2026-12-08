@@ -4,7 +4,7 @@ Contract: 7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2 (Midn
 Source: contracts/qvitrn-rev-3.compact.
 
 ## What it is
-[fill: one line from the owner. The source name suggests it uses the earlier "REV" rule from PR #461 and not the hybrid-3 spend rule. Confirm before publishing.] The repo marks it optional.
+Optional second spend mode. The commitment is `persistentHash` of domain `qvitrn-rev-key3`, this contract, this account, and the secret. A Mode 1 keccak commitment does not open it. The repo marks it optional. Not the current standard.
 
 ## What you can test
 - Level 2: `npm run read-preview`. Expected: maintenance committee of 1 key. `npm run check-evidence`.

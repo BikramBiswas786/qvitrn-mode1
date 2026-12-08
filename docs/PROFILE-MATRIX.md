@@ -10,18 +10,23 @@ Q-VITRN is one standard with more than one profile. A new profile is how the sta
 
 | Profile | Contract | Hash / domain | Where a reviewer starts | What is actually true |
 |---------|----------|---------------|-------------------------|------------------------|
-| Mode 1 / hybrid-3 | qvitrn-hybrid-3.compact | keccak256 `qvitrn-hybrid-key3` | [SETUP.md](../SETUP.md) in this repo | Deployed on Preview at `f125cd8d…`. Evidence is in EVIDENCE.md. Source is the compatibility baseline. |
-| Mode 2 / rev-3 | qvitrn-rev-3.compact | persistentHash `qvitrn-rev-key3` | [qvitrn-mode2 SETUP](https://github.com/BikramBiswas786/qvitrn-mode2/blob/main/SETUP.md) | Deployed on Preview at `7e676d25…`. Compiles here with `npm run compile:mode2`. |
-| Grade 2 | qvitrn-grade2.compact | `qvitrn-g2-*`, two officers, supply cap | [qvitrn-grade2 SETUP](https://github.com/BikramBiswas786/qvitrn-grade2/blob/main/SETUP.md) | Deployed on Preview at `8d15ef41…`. Compiles here with `npm run compile:grade2`. |
-| Grade 1 | none yet | none | [qvitrn-grade1 SETUP](https://github.com/BikramBiswas786/qvitrn-grade1/blob/main/SETUP.md) | Not a token standard yet. No contract, no deployment, no evidence. |
-| hybrid-4 | qvitrn-hybrid-4.compact | keccak `qvitrn-hybrid-key4` (proposed) | [qvitrn-hybrid SETUP](https://github.com/BikramBiswas786/qvitrn-hybrid/blob/main/SETUP.md) and `npm run compile:hybrid4` | Compiles. Not deployed. The file's own header says it is not a deployed profile. |
-| hybrid-4s | qvitrn-hybrid-4s.compact | account seed from secret0 | [qvitrn-hybrid SETUP](https://github.com/BikramBiswas786/qvitrn-hybrid/blob/main/SETUP.md) and `npm run compile:hybrid4s` | Compiles. Original `ca9d320d…`: register, issue, then continue (register-holder, transfer 1, nft-mint). Second contract `36b1f29b…`: deploy, register, issue 25, transfer 1, nft-mint. Authority not replaced. hybrid-4 is still not this profile. |
+| hybrid-1 | archived Preview test `7ee02b4c…` | early hash lock | [docs/testing/01-hybrid-1.md](testing/01-hybrid-1.md) | Archived and locked. Not in the evidence index. Not a profile to build on. |
+| hybrid-2 | `926856bd…` | older keccak of domain and secret | [docs/testing/02-hybrid-2.md](testing/02-hybrid-2.md) | Legacy evidence. Account `a` reused hybrid-1's commitment. Not the standard. |
+| Mode 1 / hybrid-3 | qvitrn-hybrid-3.compact | keccak256 `qvitrn-hybrid-key3` | [SETUP.md](../SETUP.md) and [docs/testing/03-hybrid-3-mode-1.md](testing/03-hybrid-3-mode-1.md) | Compatibility baseline at `f125cd8d…`. One-key committee. Free-form names. Source is not edited and the contract is not redeployed. |
+| Mode 2 / rev-3 | qvitrn-rev-3.compact | persistentHash `qvitrn-rev-key3` | [docs/testing/04-mode-2.md](testing/04-mode-2.md) | Optional second spend mode at `7e676d25…`. Same shape as Mode 1, but a Mode 1 keccak commitment does not open it. One-key committee. Not redeployed. |
+| Grade 2 | qvitrn-grade2.compact | `qvitrn-g2-*`, two officers, supply cap | [docs/testing/06-grade-2.md](testing/06-grade-2.md) | `8d15ef41…` is an immutable lock (empty committee). Rotation tx `00d86bed…`. Still one proof, not dual control. Not institutional-ready. |
+| Grade 1 | none yet | none | [docs/testing/05-grade-1.md](testing/05-grade-1.md) | Not a token standard yet. No contract, no deployment, no evidence. |
+| hybrid-4 | qvitrn-hybrid-4.compact | keccak of caller-supplied key bytes | [docs/testing/07-hybrid-4.md](testing/07-hybrid-4.md) | Key-bytes draft, superseded. `npm run hybrid4:deploy-gate` exits 2 permanently. Never deployed. |
+| hybrid-4s | qvitrn-hybrid-4s.compact | account id from secret0 | [docs/testing/08-hybrid-4s.md](testing/08-hybrid-4s.md) | Current profile. `ca9d320d…` and `36b1f29b…`. Both still have a one-key committee. No third deploy until that authority is replaced. |
+| hybrid-5 | not started | profile id + signature-scheme tag on the intent | — | Not started. A signature-scheme tag changes hybrid-4s, so it is a new profile. Finish the hybrid-4s probes first. |
 | token-1 | qvitrn-token-1.compact | versioned, namespaced | `npm run compile:token1` and `npm test` | Compiles. Vectors refuse a missing, unknown, or downgraded profile. Not deployed. |
 | Local asset models | qvitrn-fungible-1, nft, nft-auth, sft-et, governance | local simulations | `npm test` | Local vectors only. Not chain evidence for every profile. |
 
 Rules:
 
 - Do not rewrite the Mode 1 compatibility baseline to "add features". Add a profile.
+- Maintenance settings are an immutable lock (empty committee) or a governed lock (at least 3 keys, threshold 2 or more). A 2-of-2 committee is not a governed lock. A one-key committee is neither. See [docs/MAINTENANCE.md](MAINTENANCE.md).
+- `npm run check-evidence` rejects an evidence contract with no committee length, threshold, counter, and verifier-key SHA-256 in [evidence/maintenance.json](../evidence/maintenance.json).
 - Do not relabel Preview evidence as Preprod, and do not relabel one profile's transactions as another's.
 - Preprod, production operations, institutional pilot, and mainnet are not READY. See [docs/release/READINESS.md](release/READINESS.md).
 - No mainnet without accepted-protocol status and explicit deployment authorization.

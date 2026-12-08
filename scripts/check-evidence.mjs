@@ -9,7 +9,10 @@
 // ("deploy": "tester, non-canonical", "conforming", "feeWallets": 1, "token": "fungible") are checked too.
 // Usage: node scripts/check-evidence.mjs [runId]
 import { readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { ContractState } from "@midnightntwrk/ledger-v9";
 import { indexerAuthorityLookup, verifyRunsFile } from "./evidence-verify.mjs";
+import { recordProblems } from "./maintenance-record.mjs";
 
 const INDEXER = process.env.INDEXER_URL || "https://indexer.preview.midnight.network/api/v4/graphql";
 const ACTION_LIMIT = 200;
@@ -126,6 +129,46 @@ for (const address of contracts) {
   }
 }
 
+let maintenanceProblems = 0;
+const maintenance = JSON.parse(readFileSync(new URL("../evidence/maintenance.json", import.meta.url), "utf8"));
+console.log("maintenance readback vs evidence/maintenance.json");
+for (const address of contracts) {
+  const record = maintenance.contracts?.[address];
+  const problems = recordProblems(record);
+  for (const problem of problems) {
+    maintenanceProblems += 1;
+    console.log(`  FAIL ${address.slice(0, 8)} ${problem}`);
+  }
+  if (problems.length) continue;
+  const data = await graphql(
+    `query($a: HexEncoded!) { contract(address: $a) { state maintenanceAuthority { threshold counter committee { kind } } } }`,
+    { a: address },
+  );
+  const live = data?.contract;
+  const auth = live?.maintenanceAuthority ?? {};
+  const length = auth.committee?.length ?? null;
+  if (length !== record.length || auth.threshold !== record.threshold || auth.counter !== record.counter) {
+    maintenanceProblems += 1;
+    console.log(`  FAIL ${address.slice(0, 8)} live length ${length} threshold ${auth.threshold} counter ${auth.counter} != recorded ${record.length}/${record.threshold}/${record.counter}`);
+  }
+  const state = ContractState.deserialize(Uint8Array.from(Buffer.from(live.state, "hex")));
+  const liveKeys = new Map();
+  for (const op of state.operations()) {
+    liveKeys.set(op, createHash("sha256").update(Buffer.from(state.operation(op).verifierKey)).digest("hex"));
+  }
+  for (const key of record.verifierKeys) {
+    if (liveKeys.get(key.op) !== key.sha256) {
+      maintenanceProblems += 1;
+      console.log(`  FAIL ${address.slice(0, 8)} verifier ${key.op} sha256 changed`);
+    }
+  }
+  if (liveKeys.size !== record.verifierKeys.length) {
+    maintenanceProblems += 1;
+    console.log(`  FAIL ${address.slice(0, 8)} verifier op count ${liveKeys.size} != recorded ${record.verifierKeys.length}`);
+  }
+  console.log(`  ${record.lock} ${address.slice(0, 8)} length ${record.length} threshold ${record.threshold} counter ${record.counter} verifier keys ${record.verifierKeys.length}`);
+}
+
 console.log(`found ${found}, missing ${missing}, other-contract ${other}, unlisted ${unlisted}`);
 
 let testerProblems = 0;
@@ -137,4 +180,4 @@ for (const name of readdirSync(dir).filter((f) => /^runs-\d{4}-\d{2}-\d{2}\.json
   for (const problem of result.problems) console.log(`  FAIL ${problem}`);
   testerProblems += result.problems.length;
 }
-process.exit(missing || other || unlisted || testerProblems ? 1 : 0);
+process.exit(missing || other || unlisted || testerProblems || maintenanceProblems ? 1 : 0);
