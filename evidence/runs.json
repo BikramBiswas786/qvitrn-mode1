@@ -606,23 +606,27 @@
       "calls": [
         {
           "step": "register",
-          "tx": "009f723ab86bb785f4b92c69f59beb4c226bd517af9b43cb63a124554fd08f94c1"
+          "tx": "009f723ab86bb785f4b92c69f59beb4c226bd517af9b43cb63a124554fd08f94c1",
+          "indexerHash": "243dcd970d8192f5564d6724a31c065f191b86ea4be38a5668cad61023487850"
         },
         {
           "step": "issue",
           "op": "issue",
           "amount": "25",
-          "tx": "0018b3a685c778a80cdbe03e133f3d1a8b793d73dcacfc23f8f3c5462574817d3e"
+          "tx": "0018b3a685c778a80cdbe03e133f3d1a8b793d73dcacfc23f8f3c5462574817d3e",
+          "indexerHash": "af666d5f7cc94b2104802f79494558988f6c8ffc89f18a6c56b86c5962287a0b"
         },
         {
           "step": "register-holder",
-          "tx": "001f298fee051ea9c46652467f7fcb8e83648ff5a9470c46347bf231b4fc9b7d52"
+          "tx": "001f298fee051ea9c46652467f7fcb8e83648ff5a9470c46347bf231b4fc9b7d52",
+          "indexerHash": "322e60b5fb8482c35dd2ad50005e7402ff01555846a68eee5fd2d48a8e7fca8a"
         },
         {
           "step": "transfer",
           "op": "transfer",
           "amount": "1",
-          "tx": "0042e280492a81edc2042e944cff22df584ebe83dac9a5b2c8d2df038a7e6ab055"
+          "tx": "0042e280492a81edc2042e944cff22df584ebe83dac9a5b2c8d2df038a7e6ab055",
+          "indexerHash": "b689840892b95dd9e831935755df6bc93f8494501616603de297a22941548ded"
         }
       ]
     }
