@@ -1,0 +1,103 @@
+{
+  "profile": "qvitrn-hybrid-5",
+  "network": "preview",
+  "compiler": "0.37.0",
+  "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+  "observedAt": "2026-12-08T22:12:34Z",
+  "deployment": "existing immutable deployment; not redeployed",
+  "priorSpendRun": "48142905520",
+  "checker": "scripts/probes/check-negative.mjs",
+  "checkEvidence": "scripts/check-evidence.mjs does not read this file. Unknown evidence names are ignored, so the existing checker is not weakened. Agent 31 owns that checker and would need a one-line allow to validate this schema.",
+  "supportingLocalRun": "node --test scripts/hybrid4s-circuit.test.mjs passed 4 (wrong secret, second register, reused next key, issue past Uint64) and node --test scripts/probes/hybrid5-negative.test.mjs passed 5",
+  "cases": [
+    {
+      "id": "wrong-secret-register",
+      "attempts": [
+        {
+          "layer": "L3",
+          "where": "contract asserted",
+          "proofProduced": false,
+          "chainResult": false,
+          "assert": "failed assert: pq rejected",
+          "source": "scripts/probes/hybrid5-negative.test.mjs",
+          "note": "Witness does not open the key presented at register. compact-runtime refused before a proof was requested."
+        }
+      ]
+    },
+    {
+      "id": "different-secret-registered-account",
+      "attempts": [
+        {
+          "layer": "L3",
+          "where": "contract asserted",
+          "proofProduced": false,
+          "chainResult": false,
+          "assert": "failed assert: account id",
+          "source": "scripts/probes/hybrid5-negative.test.mjs",
+          "note": "A different secret cannot claim the account id that is already registered. The account-id check fails before a proof is requested."
+        }
+      ]
+    },
+    {
+      "id": "reused-next-key",
+      "attempts": [
+        {
+          "layer": "L3",
+          "where": "contract asserted",
+          "proofProduced": false,
+          "chainResult": false,
+          "assert": "failed assert: reused key",
+          "source": "scripts/probes/hybrid5-negative.test.mjs",
+          "note": "next key equal to the current key is refused before a proof is requested."
+        }
+      ]
+    },
+    {
+      "id": "replayed-intent-stale-previous",
+      "attempts": [
+        {
+          "layer": "L4",
+          "where": "node rejected",
+          "proofProduced": false,
+          "chainResult": false,
+          "resubmitted": true,
+          "tx": "0042e280492a81edc2042e944cff22df584ebe83dac9a5b2c8d2df038a7e6ab055",
+          "indexerHash": "b689840892b95dd9e831935755df6bc93f8494501616603de297a22941548ded",
+          "block": 456645,
+          "entryPoint": "spend",
+          "includedStatus": "SUCCESS",
+          "extrinsicHash": "0x30382f3a09d15b93e0b936e7e60bc44b356f675f8089d188489a39502cee218b",
+          "nodeCode": 1010,
+          "nodeData": "Custom error: 228",
+          "nodeName": "TransactionApplication::IntentTtlExpired",
+          "source": "scripts/probes/replay-submit.mjs",
+          "note": "Resubmitted the raw transfer from run 48142905520 to wss://rpc.preview.midnight.network. The node rejected it with 1010 Custom error 228 (intent TTL expired). No new transaction was included. The identifier above is the already-included transfer, not a new id."
+        },
+        {
+          "layer": "L3",
+          "where": "contract asserted",
+          "proofProduced": false,
+          "chainResult": false,
+          "assert": "failed assert: Ed25519 rejected",
+          "source": "scripts/probes/hybrid5-negative.test.mjs",
+          "note": "A signature over the previous cursor does not match the intent the circuit builds from the current cursor. Refused before a proof was requested."
+        }
+      ]
+    },
+    {
+      "id": "overflow-uint64",
+      "attempts": [
+        {
+          "layer": "L3",
+          "where": "contract asserted",
+          "proofProduced": false,
+          "chainResult": false,
+          "assert": "greater than",
+          "observed": "qvitrn-hybrid-5.compact line 192 char 45: cast from Field or Uint value to smaller Uint value failed: 18446744073709551616 is greater than 18446744073709551615",
+          "source": "scripts/probes/hybrid5-negative.test.mjs",
+          "note": "After a balance of 1, issuing 2^64-1 does not fit in Uint<64>. The cast fails before a proof is requested. 18446744073709551616 is 2^64."
+        }
+      ]
+    }
+  ]
+}
