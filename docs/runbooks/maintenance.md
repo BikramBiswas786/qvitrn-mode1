@@ -57,3 +57,18 @@ Any signing key that has to outlive the process is split 2-of-3 (Shamir, one byt
 - Do not point a maintenance update at Mode 1, Mode 2, either hybrid-4s, Grade 2, or hybrid-5.
 - Do not print a seed, a signing key, a share, or a passphrase to make a failure easier to debug.
 - Do not record a committee the indexer did not return.
+
+## Recorded Preview result (run 48178714263)
+
+Throwaway contract `26a3cf6de6e100292175429c9a80ec05312bd2b5260258cf93874c91d36dbff2`.
+
+| Step | Identifier | Block | Indexer hash | Result |
+|---|---|---|---|---|
+| Deploy | `00633974aacfee0e3e8e2bc4c987f2ccf5a81793e2d43371358e851b7f008beb2b` | 458319 | `98e32a11c83b5fc7832a59a612a46ecc1196443defa9ca8db0eeced4f8e44940` | ContractDeploy |
+| Handoff (3 keys, threshold 2) | `00536f983af43fabfead81f9c8bde5681cf5b1a221a40ad2a02db278486e0d674e` | 458323 | `9cbf374f6f6f42f665ea8a3daac1a3b1e85f978c4689fc9b7500d4fe5aa879a7` | ContractUpdate. Readback length 3, threshold 2, counter 1. The three committee-key SHA-256 values matched. |
+| One key | none | | | Refused. Error text: `Transaction submission error`. Readback stayed length 3, threshold 2, counter 1. |
+| Two keys | `007340ec0bfbbb7381f6079da5a90b95d56e26e348239eb8e1a2b530f1fcbd480b` | 458330 | `218308a8618095fca7fb2dc2050aa0509848a786c34a52fd56aa5213eb455aa7` | Landed. Readback length 0, threshold 1, counter 2. That is an empty committee, not a second 2-of-3. |
+
+Shamir restore from two shares passed. One share failed. A wrong share failed. No key material is in this file. The public JSON is `evidence/handoff-preview.json`. An earlier attempt, run 48174532621, failed before deploy because the private-state password had only two character classes.
+
+Preview accepted a 3-key threshold-2 committee on this throwaway, and accepted a later update signed by two of those keys. The one-key update was refused. This does not change Mode 1, Mode 2, either hybrid-4s, Grade 2, or hybrid-5.
