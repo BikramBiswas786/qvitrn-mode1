@@ -7,6 +7,7 @@ import { keccak_256 } from "@noble/hashes/sha3.js";
 const textEncoder = new TextEncoder();
 
 export function pad32(text) {
+  if (typeof text !== "string") throw new Error("pad32 expects a string");
   const raw = textEncoder.encode(text);
   if (raw.length > 32) throw new Error("domain does not fit in 32 bytes");
   const out = new Uint8Array(32);

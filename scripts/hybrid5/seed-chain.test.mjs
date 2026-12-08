@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accountOf, keyOf, publicRecord, scanForward, secretN } from "./seed-chain.mjs";
+import { accountOf, keyOf, pad32, publicRecord, scanForward, secretN } from "./seed-chain.mjs";
 
 const seed = new Uint8Array(32).fill(0x11);
 const contractId = new Uint8Array(32).fill(0x22);
@@ -11,6 +11,7 @@ test("secret_1 matches the Compact runtime vector for a fake seed", () => {
   assert.equal(hex(secretN(seed, contractId, account, 1)), "4e6262b0a2f45671dc12c43075f152c78696f8dba8cf8a6e0e465592868593ea");
   assert.notDeepEqual(secretN(seed, contractId, account, 1), secretN(seed, contractId, account, 2));
   assert.throws(() => secretN(seed, contractId, account, 0), /n >= 1/);
+  assert.throws(() => pad32(undefined), /string/);
 });
 
 test("scan forward finds the current commitment and does not return a preimage", () => {
