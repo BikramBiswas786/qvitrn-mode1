@@ -8,7 +8,7 @@ How to test: [docs/testing/README.md](docs/testing/README.md) and [TESTING.md](T
 
 | Gate | Status |
 |---|---|
-| Preview reviewer release | This tag. After the hybrid-5 rows, `check-evidence` must print found 94, missing 0, other-contract 0, unlisted 0. |
+| Preview reviewer release | This tag. After the hybrid-5 register, issue, and transfer rows, `check-evidence` must print found 98, missing 0, other-contract 0, unlisted 0. |
 | Maintenance locks | Readback is required. A one-key committee warns and the spend continues. A 2-of-2 or an unreadable authority is refused. Mode 1, Mode 2, and both hybrid-4s contracts are still 1-of-1. Grade 2 `8d15ef41…` and hybrid-5 `8b6b569d…` are immutable locks. An empty committee cannot take a later verifier key. |
 | Negative probes | `scripts/hybrid4s-circuit.test.mjs` runs the compiled circuit. A wrong secret is refused, a second register is refused, a reused next key is refused, and an issue past `Uint<64>` is refused. |
 | hybrid-4 | Refused. `npm run hybrid4:deploy-gate` exits 2. |

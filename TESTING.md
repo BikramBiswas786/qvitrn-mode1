@@ -25,7 +25,7 @@ Checked on 8 December 2026, clean clone, on a machine with no Compact compiler:
 - `npm test`: 74 pass, 0 fail (22, then 52). The seven circuit files are not in this command.
 - `npm run test:circuits`: needs Compact 0.37.0. It type-checks the local profiles and runs those vectors. It is not part of the clean-clone command.
 - `npm run keyof` and `python3 checker/check-keyof.py` (after `pip install -r checker/requirements.txt`): `c734ab74…`.
-- `npm run check-evidence`: `found 92, missing 0, other-contract 0, unlisted 0`.
+- `npm run check-evidence`: `found 98, missing 0, other-contract 0, unlisted 0` (rechecked 9 December 2026 on commit `1efe0e4`; the 8 December line, before hybrid-5 register, issue, and transfer, was found 92).
 - `npm run hybrid4:deploy-gate`: exit 2. That is correct.
 - `npm run secret-scan`: `secret scan ok`.
 
@@ -35,4 +35,4 @@ There is no `independent/keyof_check.py` and no `scripts/hybrid4-guards.test.mjs
 
 ## Not in this release
 
-The spend on hybrid-5, a governed committee of 3 or more keys, SFT and data actions on hybrid-4s, an independent audit, and Preprod. See [STATUS.md](STATUS.md). hybrid-5 itself is deployed and locked.
+A governed committee of 3 or more keys, SFT and data actions on hybrid-4s, an independent audit, and Preprod. See [STATUS.md](STATUS.md). hybrid-5 is deployed and locked. Register, issue, and transfer are recorded in evidence/runs.json run 48142905520.
