@@ -1,21 +1,21 @@
-# Q-VITRN: post-quantum hybrid token and asset standard on Midnight (review repo)
+# Q-VITRN: Keccak-256 preimage and Ed25519 on Midnight Preview
 
-Q-VITRN protects token and asset ownership against quantum attacks. A large quantum computer running Shor's algorithm can recover an elliptic-curve private key from its public key, which would let an attacker sign as the owner. Q-VITRN adds a one-time hash lock that Shor's algorithm does not break, so a stolen signing key alone cannot move an asset.
+A spend is a Keccak-256 secret preimage plus an Ed25519 signature, checked together in one Compact circuit. The preimage is what Shor's algorithm does not recover from the Ed25519 key. The proof is an elliptic-curve zk-SNARK, the signature is classical, and Mode 1's maintenance committee is one key that can replace the verifier keys. The spend is not post-quantum end to end.
 
 ## Public claim
 
-Q-VITRN is a post-quantum-resistant Keccak-256 hash-locked hybrid token and asset authorization standard for Midnight, with Preview evidence and a versioned migration path for future Midnight-supported lattice verification.
+On Mode 1 (`f125cd8d…`), every spend must pass a Keccak-256 secret preimage and an Ed25519 signature inside the Compact circuit. That is the claim. It is not a claim that the proof, the signature, or the maintenance key is post-quantum.
 
-The current Compact proof system, the Ed25519 gate, the maintenance governance, and the Preview deployment are not fully post-quantum and are not mainnet-ready. The specification is [docs/qvitrn-token-1.md](./docs/qvitrn-token-1.md).
+What the circuit enforces, and what it only assumes, is one page: [docs/ENFORCES.md](./docs/ENFORCES.md). The specification is [docs/qvitrn-token-1.md](./docs/qvitrn-token-1.md).
 
 This is a token and asset contract for **Midnight Preview** where every spend has to pass two checks:
 
 1. **A hash lock.** Each account stores `keyOf = Keccak-256(domain, contract, account, secret)`. To spend, the holder proves they know `secret` (a private input to the proof) and commits to the next one, `nextKey = keyOf(..., nextSecret)`. The commitment rotates on every spend, so a secret opens the account once.
 2. **An Ed25519 signature** over the same 13-field intent (chain, contract, account, asset, token, previous state, recipient, data, op, amount, nonce, next key).
 
-Both are asserted inside the Compact circuit (`contracts/qvitrn-hybrid-3.compact`, `register` at line 83, `spend` at line 101). The hash half is the part meant to survive a quantum attacker who recovers the Ed25519 key. The proof system itself is not post-quantum (see Limits).
+Both are asserted inside the Compact circuit (`contracts/qvitrn-hybrid-3.compact`, `register` at line 83, `spend` at line 101). The hash half still holds if someone recovers the Ed25519 key. The proof system does not. Mode 1's one-key maintenance committee sits outside the circuit and can replace the verifier keys. That is the trust anchor of the contract this repo shows. Grade 2 `8d15ef41…` has an empty committee, which closes that replacement. The Grade 2 mint still puts both officers' secrets in the one proof, so the second officer is not a separate control. Both points are on [docs/ENFORCES.md](./docs/ENFORCES.md).
 
-This repo is for review. It has the contracts, an independent `keyOf` checker, the desktop custody library with its tests, a read-only check of the live Preview contracts, and a local build of the desk page. **Setup and test steps are in [SETUP.md](./SETUP.md).** Per-model testing guides for every hybrid, Mode and Grade are in [docs/testing/README.md](./docs/testing/README.md). Status: [STATUS.md](./STATUS.md). Preview reviewer release. Maintenance locks pending. Negative probes pending. Not audited. Custody rules and known issues are in [SECURITY.md](./SECURITY.md).
+This repo is for review. It has the contracts, an independent `keyOf` checker, the desktop custody library with its tests, a read-only check of the live Preview contracts, and a local build of the desk page. **Setup and test steps are in [SETUP.md](./SETUP.md).** Per-model testing guides for every hybrid, Mode and Grade are in [docs/testing/README.md](./docs/testing/README.md). Status: [STATUS.md](./STATUS.md). The enforce-versus-assume page is [docs/ENFORCES.md](./docs/ENFORCES.md). Custody rules and known issues are in [SECURITY.md](./SECURITY.md).
 
 The proposal text is MIP pull request [midnightntwrk/midnight-improvement-proposals#462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462) (open, not accepted).
 

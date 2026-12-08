@@ -121,7 +121,7 @@ input { width: 100%; background: #0a0a0a; border: 1px solid #333; color: #eee; p
   <div class="card">
     <div class="label">The lock</div>
     <p>A spend opens a Keccak-256 preimage and verifies Ed25519 over the same intent. The secret is a private input to the proof and is not written to the ledger. The commitment rotates on every spend.</p>
-    <p class="sub">A quantum attacker who recovers the Ed25519 key still needs the hash preimage. The Compact proof itself is elliptic-curve, so the whole spend is not post-quantum.</p>
+    <p class="sub">That is the claim. The proof is an elliptic-curve zk-SNARK and the signature is classical Ed25519, so the spend is not post-quantum end to end. Mode 1's maintenance committee is one key, outside the circuit, and that key can replace the verifier keys. Grade 2's committee is empty, which closes replacement on that contract only. Grade 2's mint still takes both officers' secrets in the one proof, so the second officer is not a separate control.</p>
   </div>
   <div class="card">
     <div class="label">Addresses (Midnight Preview)</div>

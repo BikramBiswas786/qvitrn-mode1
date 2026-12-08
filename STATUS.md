@@ -18,7 +18,9 @@ How to test: [docs/testing/README.md](docs/testing/README.md) and [TESTING.md](T
 | Institutional pilot | Not ready. Grade 2 is one proof, not dual control. |
 | Mainnet | Not authorized and not performed. |
 
-Check-in: Friday 12 December 2026. Read replies and log each point in [run-log.md](run-log.md). Fix only what a reviewer confirms.
+The proof server and the fee-wallet seed are the GitHub Actions secrets on [tester-run.yml](.github/workflows/tester-run.yml): `QVITRN_WALLET_SEED`, `QVITRN_TESTER_JSON`, `QVITRN_PASSPHRASE`. They are not files in this checkout. The Mode 1 maintenance key is not that wallet seed. Midnight samples it at deploy. Replacing `f125cd8d…` needs that saved key.
+
+What the circuit enforces and what it assumes: [docs/ENFORCES.md](docs/ENFORCES.md).
 
 Repo: https://github.com/BikramBiswas786/qvitrn-mode1
 MIP: https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462 (open, not accepted)

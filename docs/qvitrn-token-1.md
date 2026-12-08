@@ -32,9 +32,7 @@ Future lattice support is a new profile, not an unstated upgrade. A transition m
 
 ## Public claim
 
-Q-VITRN is a post-quantum-resistant Keccak-256 hash-locked hybrid token and asset authorization standard for Midnight, with Preview evidence and a versioned migration path for future Midnight-supported lattice verification.
-
-Do not claim that the current Compact proof system, Ed25519 gate, maintenance governance, or Preview deployment are fully post-quantum or mainnet-ready.
+On the published Mode 1 contract, a spend is a Keccak-256 secret preimage plus an Ed25519 signature in one Compact circuit. The preimage is the part Shor's algorithm does not recover from the Ed25519 key. The proof is an elliptic-curve zk-SNARK, the signature is classical, and Mode 1's maintenance committee is one key outside the circuit. The spend is not post-quantum end to end. Preview only. Not mainnet.
 
 ## Custody
 
