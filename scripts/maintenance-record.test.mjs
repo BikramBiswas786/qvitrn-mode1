@@ -11,13 +11,14 @@ test("lock names do not reuse Mode 1 or Mode 2", () => {
   assert.equal(lockName(4, 3), "governed lock");
   assert.equal(lockName(2, 2), "not an allowed maintenance state");
   assert.equal(lockName(1, 1), "one-key committee");
+  assert.equal(lockName(1, 2), "not an allowed maintenance state");
   assert.equal(allowedMaintenance(0, 1), true);
   assert.equal(allowedMaintenance(3, 2), true);
   assert.equal(allowedMaintenance(1, 1), false);
   assert.equal(allowedMaintenance(2, 2), false);
   assert.equal(spendBlock(0, 1), null);
   assert.equal(spendBlock(3, 2), null);
-  assert.equal(spendBlock(1, 1), "one-key committee");
+  assert.equal(spendBlock(1, 1), null);
   assert.equal(spendBlock(2, 2), "not an allowed maintenance state");
   assert.equal(spendBlock(undefined, undefined), "unknown");
 });

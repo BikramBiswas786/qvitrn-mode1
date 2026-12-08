@@ -18,14 +18,14 @@ Q-VITRN is one standard with more than one profile. A new profile is how the sta
 | Grade 1 | none yet | none | [docs/testing/05-grade-1.md](testing/05-grade-1.md) | Not a token standard yet. No contract, no deployment, no evidence. |
 | hybrid-4 | qvitrn-hybrid-4.compact | keccak of caller-supplied key bytes | [docs/testing/07-hybrid-4.md](testing/07-hybrid-4.md) | Key-bytes draft, superseded. `npm run hybrid4:deploy-gate` exits 2 permanently. Never deployed. |
 | hybrid-4s | qvitrn-hybrid-4s.compact | account id from secret0 | [docs/testing/08-hybrid-4s.md](testing/08-hybrid-4s.md) | Current profile. `ca9d320d…` and `36b1f29b…`. Both still have a one-key committee. No third deploy until that authority is replaced. |
-| hybrid-5 | not started | profile id + signature-scheme tag on the intent | — | Not started. A signature-scheme tag changes hybrid-4s, so it is a new profile. Finish the hybrid-4s probes first. |
+| hybrid-5 | qvitrn-hybrid-5.compact | same account id as hybrid-4s, scheme word on the intent | [docs/testing/09-hybrid-5.md](testing/09-hybrid-5.md) | Compiles. Not deployed. `npm run test:circuits` checks the account id matches hybrid-4s. |
 | token-1 | qvitrn-token-1.compact | versioned, namespaced | `npm run compile:token1` and `npm test` | Compiles. Vectors refuse a missing, unknown, or downgraded profile. Not deployed. |
 | Local asset models | qvitrn-fungible-1, nft, nft-auth, sft-et, governance | local simulations | `npm test` | Local vectors only. Not chain evidence for every profile. |
 
 Rules:
 
 - Do not rewrite the Mode 1 compatibility baseline to "add features". Add a profile.
-- Maintenance settings are an immutable lock (empty committee) or a governed lock (at least 3 keys, threshold 2 or more). A 2-of-2 committee is not a governed lock. A one-key committee is neither. See [docs/MAINTENANCE.md](MAINTENANCE.md).
+- Maintenance settings are an immutable lock (empty committee) or a governed lock (at least 3 keys, threshold 2 or more). A 2-of-2 committee is neither. A one-key committee is the only authority Midnight installs today: a spend warns and continues. See [docs/MAINTENANCE.md](MAINTENANCE.md).
 - `npm run check-evidence` rejects an evidence contract with no committee length, threshold, counter, and verifier-key SHA-256 in [evidence/maintenance.json](../evidence/maintenance.json).
 - Do not relabel Preview evidence as Preprod, and do not relabel one profile's transactions as another's.
 - Preprod, production operations, institutional pilot, and mainnet are not READY. See [docs/release/READINESS.md](release/READINESS.md).

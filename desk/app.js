@@ -62,7 +62,7 @@ async function loadContracts() {
         : typeof n === "number" && n >= 3 && threshold >= 2
           ? '<span class="ok">governed lock</span>'
           : n === 1
-            ? '<span class="warn">one-key committee: not an allowed maintenance state</span>'
+            ? '<span class="warn">one-key committee: Midnight\'s current authority. It can insert a verifier key, and it can replace one.</span>'
             : `<span class="warn">profile ${p.id}: committee ${n ?? "?"} is not an immutable lock or a governed lock</span>`;
       rows.push(`<p>profile ${p.id} · ${p.title} · ${lock} · <span class="mono">${p.address.slice(0,8)}…</span></p>`);
     } catch {

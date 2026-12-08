@@ -4,7 +4,7 @@
 import { preflight, loadPassphrase, loadOrCreateTester, evidencePath, writeEvidence } from "./common.mjs";
 import { loadFunderSeed } from "./wallet-file.mjs";
 import { authorityOf } from "./authority.mjs";
-import { spendBlock } from "../maintenance-record.mjs";
+import { lockName, spendBlock } from "../maintenance-record.mjs";
 import { labelRun } from "../evidence-labels.mjs";
 import { openWallet, contractProviders, indexerLookup, log } from "./midnight.mjs";
 import { assertProvingKeys, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
@@ -18,7 +18,7 @@ const flag = (name) => {
   return at >= 0 ? rest[at + 1] : undefined;
 };
 if (!["register", "issue", "transfer"].includes(command)) {
-  console.error("usage: npm run spend -- <register|issue|transfer> --account <name> [--to <name>] [--amount <n>] [--contract <hex>] [--accept-one-key]");
+  console.error("usage: npm run spend -- <register|issue|transfer> --account <name> [--to <name>] [--amount <n>] [--contract <hex>]");
   process.exit(2);
 }
 assertProvingKeys();
@@ -28,14 +28,15 @@ const { tester } = loadOrCreateTester();
 const address = flag("contract") ?? tester.contract;
 if (!/^[0-9a-f]{64}$/.test(address ?? "")) throw new Error("No contract. Run npm run tester:run first, or pass --contract.");
 const before = await authorityOf(config.indexer, address).catch(() => null);
-const blocked = spendBlock(before?.committee?.length, before?.threshold);
+const length = before?.committee?.length;
+const threshold = before?.threshold;
+if (lockName(length, threshold) === "one-key committee") {
+  console.error(`WARN ${address.slice(0, 8)} is a one-key committee. That is the only maintenance authority Midnight currently installs. It can insert a new verifier key, and it can replace one.`);
+}
+const blocked = spendBlock(length, threshold);
 if (blocked) {
-  const line = `REFUSED ${address.slice(0, 8)} maintenance is ${blocked}. Not an immutable lock or a governed lock.`;
-  if (!rest.includes("--accept-one-key")) {
-    console.error(`${line} Pass --accept-one-key only to continue on a one-key committee.`);
-    process.exit(2);
-  }
-  console.error(`WARN ${line} Continuing because --accept-one-key was set.`);
+  console.error(`REFUSED ${address.slice(0, 8)} maintenance is ${blocked}. Not an immutable lock, a governed lock, or Midnight's one-key authority.`);
+  process.exit(2);
 }
 const account = tester.accounts.find((a) => a.name === flag("account"));
 if (!account) throw new Error(`No account named ${flag("account")} in the tester file.`);

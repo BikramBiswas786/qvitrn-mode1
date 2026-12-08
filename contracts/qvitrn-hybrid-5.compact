@@ -11,8 +11,10 @@ import CompactStandardLibrary;
 // circuit that branches on the scheme. That is the upgrade path Midnight's
 // Contract Maintenance Authority is for.
 //
-// Domain strings are qvitrn-hybrid-key5 / qvitrn-hybrid-reg5 / qvitrn-hybrid-5.
-// A hybrid-4s commitment does not open a hybrid-5 account.
+// Account id uses the hybrid-4s domains, qvitrn-account-seed4 and qvitrn-account4,
+// so the same secret0 is the same account id. Key, register, and intent domains
+// stay qvitrn-hybrid-key5, qvitrn-hybrid-reg5, and qvitrn-hybrid-5, so a hybrid-4s
+// commitment does not open a hybrid-5 spend.
 
 witness pqSecret(): Bytes<32>;
 witness nextSecret(): Bytes<32>;
@@ -40,11 +42,11 @@ export pure circuit keyOf(contractId: Bytes<32>, account: Bytes<32>, secret: Byt
 }
 
 export pure circuit accountSeed(secret0: Bytes<32>): Bytes<32> {
-  return keccak256<Vector<2, Bytes<32>>>([pad(32, "qvitrn-account-seed5"), secret0]);
+  return keccak256<Vector<2, Bytes<32>>>([pad(32, "qvitrn-account-seed4"), secret0]);
 }
 
 export pure circuit accountOf(secret0: Bytes<32>): Bytes<32> {
-  return keccak256<Vector<2, Bytes<32>>>([pad(32, "qvitrn-account5"), accountSeed(secret0)]);
+  return keccak256<Vector<2, Bytes<32>>>([pad(32, "qvitrn-account4"), accountSeed(secret0)]);
 }
 
 export pure circuit registerMessage(contractId: Bytes<32>, account: Bytes<32>, keyHashIn: Bytes<32>): Bytes<32> {

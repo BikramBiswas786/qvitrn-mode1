@@ -3,14 +3,17 @@
 // Lock names are maintenance settings, not Mode 1 / Mode 2:
 //   immutable lock = empty committee
 //   governed lock  = at least 3 keys and threshold 2 or more
-// A 2-of-2 committee is not a governed lock. A one-key committee is neither.
+// A 2-of-2 committee is not a governed lock.
+// A one-key committee is the only Contract Maintenance Authority Midnight
+// currently installs. It is not an immutable lock. A spend on it warns.
+// Emptying it removes the verifier-key upgrade path Midnight documents.
 
 export function lockName(length, threshold) {
   if (length === 0) return "immutable lock";
   if (typeof length === "number" && length >= 3 && typeof threshold === "number" && threshold >= 2) {
     return "governed lock";
   }
-  if (length === 1) return "one-key committee";
+  if (length === 1 && threshold === 1) return "one-key committee";
   return "not an allowed maintenance state";
 }
 
@@ -18,10 +21,11 @@ export function allowedMaintenance(length, threshold) {
   return lockName(length, threshold) === "immutable lock" || lockName(length, threshold) === "governed lock";
 }
 
-/** Null when a spend is allowed. Otherwise the lock name the client must refuse. */
+/** Null when a spend may proceed. A one-key committee proceeds with a warning. */
 export function spendBlock(length, threshold) {
-  if (allowedMaintenance(length, threshold)) return null;
-  return typeof length === "number" ? lockName(length, threshold) : "unknown";
+  const name = typeof length === "number" ? lockName(length, threshold) : "unknown";
+  if (name === "immutable lock" || name === "governed lock" || name === "one-key committee") return null;
+  return name;
 }
 
 function badKey(key) {
