@@ -49,6 +49,7 @@ jobs:
           npm run proof-server:check
       - name: install and test
         run: |
+          python3 -m pip install --user -r checker/requirements.txt
           npm ci
           npm test
       - name: compile Mode 1 with keys (Compact 0.37.0)
