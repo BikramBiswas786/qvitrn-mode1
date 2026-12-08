@@ -1,0 +1,50 @@
+name: hybrid-5 deploy (Midnight Preview, manual)
+# Deploys contracts/qvitrn-hybrid-5.compact on Preview and writes the public tx id.
+# Manual only. Uses the same fee-wallet secret as tester-run. Does not echo it.
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: Type "preview" to confirm.
+        required: true
+        default: ""
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: ${{ inputs.network == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: swap
+        run: |
+          sudo fallocate -l 10G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+      - name: proof server 9.0.2
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          npm run proof-server:check
+      - name: install
+        run: npm ci
+      - name: compile hybrid-5 with keys
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact compile contracts/qvitrn-hybrid-5.compact managed/hybrid5
+      - name: deploy
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: node --experimental-strip-types scripts/tester/hybrid5-deploy.mjs
+      - name: upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hybrid5-evidence
+          path: evidence/runs-hybrid5.json
+          if-no-files-found: ignore
