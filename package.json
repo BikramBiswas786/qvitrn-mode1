@@ -38,6 +38,7 @@
     "tester:lock": "node --experimental-strip-types scripts/tester/lock.mjs",
     "compile:hybrid4": "compact compile --skip-zk contracts/qvitrn-hybrid-4.compact managed/hybrid4",
     "compile:hybrid4s": "compact compile --skip-zk contracts/qvitrn-hybrid-4s.compact managed/hybrid4s",
+    "compile:hybrid5": "compact compile --skip-zk contracts/qvitrn-hybrid-5.compact managed/hybrid5",
     "hybrid4:deploy-gate": "node scripts/hybrid4-deploy-gate.mjs"
   },
   "dependencies": {
