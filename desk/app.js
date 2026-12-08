@@ -49,18 +49,22 @@ async function loadContracts() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          query: `query($a: HexEncoded!) { contract(address: $a) { maintenanceAuthority { committee { kind } } } }`,
+          query: `query($a: HexEncoded!) { contract(address: $a) { maintenanceAuthority { threshold committee { kind } } } }`,
           variables: { a: p.address },
         }),
       });
       const body = await res.json();
-      const n = body.data?.contract?.maintenanceAuthority?.committee?.length ?? "?";
+      const auth = body.data?.contract?.maintenanceAuthority;
+      const n = auth?.committee?.length;
+      const threshold = auth?.threshold;
       const lock = n === 0
         ? '<span class="ok">immutable lock</span>'
-        : n === 1
-          ? '<span class="warn">one-key committee: not an allowed maintenance state</span>'
-          : `<span class="warn">committee ${n}: not an immutable lock</span>`;
-      rows.push(`<p>${p.title} · ${lock} · <span class="mono">${p.address.slice(0,8)}…</span></p>`);
+        : typeof n === "number" && n >= 3 && threshold >= 2
+          ? '<span class="ok">governed lock</span>'
+          : n === 1
+            ? '<span class="warn">one-key committee: not an allowed maintenance state</span>'
+            : `<span class="warn">profile ${p.id}: committee ${n ?? "?"} is not an immutable lock or a governed lock</span>`;
+      rows.push(`<p>profile ${p.id} · ${p.title} · ${lock} · <span class="mono">${p.address.slice(0,8)}…</span></p>`);
     } catch {
       rows.push(`<p>${p.title} · <span class="bad">unreachable</span></p>`);
     }

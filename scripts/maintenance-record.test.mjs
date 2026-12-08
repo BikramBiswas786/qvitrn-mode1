@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { allowedMaintenance, lockName, recordProblems } from "./maintenance-record.mjs";
+import { allowedMaintenance, lockName, recordProblems, spendBlock } from "./maintenance-record.mjs";
 
 const key = { op: "spend", sha256: "ab".repeat(32) };
 
@@ -15,6 +15,11 @@ test("lock names do not reuse Mode 1 or Mode 2", () => {
   assert.equal(allowedMaintenance(3, 2), true);
   assert.equal(allowedMaintenance(1, 1), false);
   assert.equal(allowedMaintenance(2, 2), false);
+  assert.equal(spendBlock(0, 1), null);
+  assert.equal(spendBlock(3, 2), null);
+  assert.equal(spendBlock(1, 1), "one-key committee");
+  assert.equal(spendBlock(2, 2), "not an allowed maintenance state");
+  assert.equal(spendBlock(undefined, undefined), "unknown");
 });
 
 test("a record without length, threshold, counter, or verifier hashes is rejected", () => {

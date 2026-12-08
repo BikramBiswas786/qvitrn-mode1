@@ -14,4 +14,8 @@ Grade 2 `8d15ef41…` is already an immutable lock. The rotation identifier is `
 
 `evidence/maintenance.json` records, for every contract in `evidence/runs.json`, the committee length, threshold, counter, and the SHA-256 of every verifier key. `npm run check-evidence` rejects a contract that is missing those fields, and it rejects a record whose live indexer values no longer match.
 
-The desk warns when a shown contract is a one-key committee. A spend on that contract is not in an allowed maintenance state.
+`npm run spend` refuses a contract that is not an immutable lock or a governed lock. `--accept-one-key` is the only way past that refusal, and it prints a warning. The desk names the profile and the lock on every row. A 2-of-2 committee is refused the same way as a one-key committee.
+
+The on-chain replacement has not been sent. The deploy keys for Mode 1, Mode 2, and the two hybrid-4s contracts are not in this environment, and the replacement is one-way. `scripts/tester/authority.mjs` only replaces a fresh 1-of-1 deploy with an empty committee. It does not build a 2-of-2 committee.
+
+hybrid-5, a profile id and a signature-scheme tag on every intent, is not in this release. That change would alter the hybrid-4s commitment, so it is a new contract, new keys, and new spends. hybrid-4s has no clean signature upgrade.

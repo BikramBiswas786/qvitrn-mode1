@@ -9,7 +9,7 @@ How to test: [docs/testing/README.md](docs/testing/README.md) and [TESTING.md](T
 | Gate | Status |
 |---|---|
 | Preview reviewer release | This tag. `check-evidence` found 92, missing 0, other-contract 0, unlisted 0. |
-| Maintenance locks | Pending. Mode 1, Mode 2, and both hybrid-4s contracts are still a one-key committee. Grade 2 `8d15ef41…` is an immutable lock. The choice (empty committee, or at least 3 keys with threshold 2 or more) has not been sent. |
+| Maintenance locks | Readback is required. The client refuses a spend that is not an immutable lock or a governed lock unless `--accept-one-key` is set. The on-chain replacement has not been sent: the deploy keys are not in this environment, and the replacement is one-way. Mode 1, Mode 2, and both hybrid-4s contracts are still a one-key committee. Grade 2 `8d15ef41…` is an immutable lock. |
 | Negative probes | Pending. hybrid-4s has no compiled-circuit refusal tests for a wrong `secret0`, a reused next key, or overflow. |
 | hybrid-4 | Refused. `npm run hybrid4:deploy-gate` exits 2. |
 | hybrid-5 | Not started. |

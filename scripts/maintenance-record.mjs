@@ -18,6 +18,12 @@ export function allowedMaintenance(length, threshold) {
   return lockName(length, threshold) === "immutable lock" || lockName(length, threshold) === "governed lock";
 }
 
+/** Null when a spend is allowed. Otherwise the lock name the client must refuse. */
+export function spendBlock(length, threshold) {
+  if (allowedMaintenance(length, threshold)) return null;
+  return typeof length === "number" ? lockName(length, threshold) : "unknown";
+}
+
 function badKey(key) {
   return !key || typeof key.op !== "string" || !/^[0-9a-f]{64}$/.test(key.sha256 ?? "");
 }

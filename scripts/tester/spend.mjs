@@ -4,6 +4,7 @@
 import { preflight, loadPassphrase, loadOrCreateTester, evidencePath, writeEvidence } from "./common.mjs";
 import { loadFunderSeed } from "./wallet-file.mjs";
 import { authorityOf } from "./authority.mjs";
+import { spendBlock } from "../maintenance-record.mjs";
 import { labelRun } from "../evidence-labels.mjs";
 import { openWallet, contractProviders, indexerLookup, log } from "./midnight.mjs";
 import { assertProvingKeys, registerAccount, spendAccount, ZK_PATH } from "./mode1.mjs";
@@ -17,7 +18,7 @@ const flag = (name) => {
   return at >= 0 ? rest[at + 1] : undefined;
 };
 if (!["register", "issue", "transfer"].includes(command)) {
-  console.error("usage: npm run spend -- <register|issue|transfer> --account <name> [--to <name>] [--amount <n>] [--contract <hex>]");
+  console.error("usage: npm run spend -- <register|issue|transfer> --account <name> [--to <name>] [--amount <n>] [--contract <hex>] [--accept-one-key]");
   process.exit(2);
 }
 assertProvingKeys();
@@ -27,10 +28,14 @@ const { tester } = loadOrCreateTester();
 const address = flag("contract") ?? tester.contract;
 if (!/^[0-9a-f]{64}$/.test(address ?? "")) throw new Error("No contract. Run npm run tester:run first, or pass --contract.");
 const before = await authorityOf(config.indexer, address).catch(() => null);
-const committeeLength = before?.committee?.length;
-const governed = typeof committeeLength === "number" && committeeLength >= 3 && before?.threshold >= 2;
-if (committeeLength !== 0 && !governed) {
-  console.error(`WARN ${address.slice(0, 8)} maintenance is ${committeeLength === 1 ? "a one-key committee" : `length ${committeeLength ?? "unknown"}`}. That is not an immutable lock or a governed lock.`);
+const blocked = spendBlock(before?.committee?.length, before?.threshold);
+if (blocked) {
+  const line = `REFUSED ${address.slice(0, 8)} maintenance is ${blocked}. Not an immutable lock or a governed lock.`;
+  if (!rest.includes("--accept-one-key")) {
+    console.error(`${line} Pass --accept-one-key only to continue on a one-key committee.`);
+    process.exit(2);
+  }
+  console.error(`WARN ${line} Continuing because --accept-one-key was set.`);
 }
 const account = tester.accounts.find((a) => a.name === flag("account"));
 if (!account) throw new Error(`No account named ${flag("account")} in the tester file.`);
