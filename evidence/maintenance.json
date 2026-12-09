@@ -267,7 +267,7 @@
     },
     "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e": {
       "profile": "hybrid-5",
-      "status": "Reference profile with a scheme word on the intent. Immutable lock. Register, issue, register-holder, transfer done (run 48142905520). Ed25519 is still the circuit check. Indexer hashes for those four calls are recorded here.",
+      "status": "Reference profile with a scheme word on the intent. Immutable lock. Register, issue, register-holder, and transfer are recorded here (run 48142905520). Later nft, sft, data, and recovery spends are in evidence/runs.json (runs 48179492391 and 48184308524) and are not copied into this object. Ed25519 is still the circuit check.",
       "deployIndexerHash": "a6d39eab2e9c2209dfd8b05ca7dc89adf6b05c8227b0546184effebe6e9f68e6",
       "lockIndexerHash": "7df9801ac407c2c2b899aec3b28623aff31fac957a15ddecf22a12247c1d5da9",
       "registerIndexerHash": "243dcd970d8192f5564d6724a31c065f191b86ea4be38a5668cad61023487850",
@@ -294,7 +294,7 @@
     },
     "949d4b7abd0008f71413d4d95c240e061faa168c69a052a4419fd7d29b42e5b6": {
       "profile": "grade2s",
-      "status": "Two-officer mint profile. Deployed. Maintenance is still one Schnorr key (length 1, threshold 1, counter 0), not an immutable lock and not a 2-of-3 committee. registerA, registerB, propose, and confirm have not been sent. Each of those circuits is one proof. A mint is two transactions, not one dual-control proof.",
+      "status": "Two-officer mint profile. Deployed. Maintenance is still one Schnorr key (length 1, threshold 1, counter 0), not an immutable lock and not a 2-of-3 committee. The deploy maintenance key was not written to the public artifact, so this committee cannot be replaced. registerA, registerB, propose, and confirm have not been sent. Each of those circuits is one proof. A mint is two transactions, not one dual-control proof.",
       "deployIndexerHash": "7f56c9455135eb4dc6962e4a453fe94e0ce9b4b6ae63dcce910ce6679091fb1d",
       "lock": "one-key committee",
       "length": 1,

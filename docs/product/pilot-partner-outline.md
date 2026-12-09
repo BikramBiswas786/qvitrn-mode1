@@ -2,7 +2,7 @@
 
 **Outline only. Not an offer, not terms, and not an agreement.** Preview only. No mainnet. No Preprod. No customer is named. No revenue is stated. No partner is described as a customer, a design partner, or an endorser. This outline does not say the work is first, only, or better than any other work.
 
-The committee handoff result is not in this branch. Task C has not recorded a throwaway contract here. A pilot session must not be told that Midnight Preview accepts a 3-key, threshold-2 committee.
+The recorded handoff is throwaway `26a3cf6d…` only (run 48178714263). A pilot session may say that Preview accepted length 3 and threshold 2 on that address, that one key was refused, and that two keys left an empty committee. It must not say that Mode 1, Mode 2, hybrid-4s, Grade 2, hybrid-5, or Grade 2s `949d4b7a…` have that committee. Grade 2s is still one key, and its deploy key was not saved.
 
 ## Who
 

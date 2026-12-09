@@ -1,5 +1,5 @@
 {
-  "note": "Fragment for the live hybrid-5 profile. Not evidence/runs.json. Agent 31 is editing that file on agent/31-runs (open PR 21, including commit eefe56d). Copy these tx values into runs.json when that file is free. tx is the last segment identifier, the same choice as run 48142905520 and the identifier check-evidence looks up. indexerHash is transaction.hash. For calls this run submitted, result.json stored the hash in its tx field, because that was the 64-hex string submitCallTx returned. The hash does not resolve through transactions(offset: { identifier }). The segment id does.",
+  "note": "These calls are also in evidence/runs.json. For nft-mint, this file stores the last segment identifier 0044a672…. runs.json run 48179492391 stores the other identifier 0079a2af…, which check-evidence looks up. Both belong to hash b15f0df8…. For spends this run submitted, the job stored the indexer hash in its tx field. That hash does not resolve through transactions(offset: { identifier }). The segment id does. The recover transcript still stores the hash in its tx field; the lookup id is runs.json 00ac2e51….",
   "claimLevel": "Proved on Midnight Preview. Not preprod. Not mainnet. Not a second machine.",
   "sourceRead": "contracts/qvitrn-hybrid-5.compact",
   "sourceCircuits": ["register", "spend"],

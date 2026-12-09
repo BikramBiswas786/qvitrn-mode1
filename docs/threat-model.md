@@ -19,7 +19,7 @@ Addition only. The circuit assumptions stay in [docs/ENFORCES.md](ENFORCES.md). 
 
 ## History anchor
 
-A release tag should carry a hash of the evidence files so a later reader can see which history that tag claimed. This change does not cut a tag. That is a later step. Old evidence is not rewritten.
+A release tag should carry a hash of the evidence files so a later reader can see which history that tag claimed. The `1efe0e4` rows below did not cut a tag. The 9 December section is the tag for this tree. Old evidence rows are not rewritten.
 
 Method: SHA-256 of the raw file bytes on `origin/main`.
 
@@ -31,3 +31,16 @@ As of commit `1efe0e4da84d07ef34e2abaeb2437259159e1f5c`:
 | evidence/maintenance.json | `87c415204257de5d103fc3b4848e3da0a495558ec9dc747191c05b016c26a480` |
 
 Recompute both hashes at the commit the tag points at. Do not reuse this row after either file changes.
+
+## History anchor, 9 December 2026
+
+The table above is commit `1efe0e4` only. These are the raw SHA-256 bytes of the evidence files in the tree that contains this paragraph. Tag `preview-phase-2026-12-09` is that tree. It does not move `preview-reviewer-2026-12-08`.
+
+| File | SHA-256 |
+|---|---|
+| evidence/runs.json | `2b6e19478d70374ca8371552166f37aafb0b6b2a99db41db58e7f35b82a69bce` |
+| evidence/maintenance.json | `912e23a278d1fda1bfa0df48773d2f285a2d6e60169d579db5b0d00dfe207b93` |
+| evidence/negative.json | `4d77f9de289e9c9d1aa7c3f14533071162997f9dbc9dcf017a57a70a7ea58a6c` |
+| evidence/handoff-preview.json | `40dd9cb434cba733dce015ee0367eafc3d25195f198907c18c53a23fdce8db6b` |
+| evidence/hybrid5-complete.json | `4cc65687982b1222cf2c91da0f119c1b86922f9bc510bf66c6602bdc16e0570f` |
+| evidence/hybrid5-recover-transcript.json | `8792534fda612a013d28e82fb47013ef07ac1ce3d10699ba6abc1b10cdeeccc5` |

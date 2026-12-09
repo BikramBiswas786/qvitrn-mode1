@@ -7,7 +7,7 @@ Midnight's docs say the authority exists so a contract can survive a proof-syste
 | Name | Committee | What it means |
 |---|---|---|
 | immutable lock | length 0 | Nobody can replace the verifier keys. No future proof-system upgrade on this address. One-way. |
-| governed lock | length 3 or more, threshold 2 or more | A later verifier replacement needs the threshold. A 2-of-2 is not this. The ledger can hold more than one verifying key. This repo has not deployed that shape. |
+| governed lock | length 3 or more, threshold 2 or more | A later verifier replacement needs the threshold. A 2-of-2 is not this. The ledger can hold more than one verifying key. Throwaway `26a3cf6d…` read back length 3 and threshold 2, then a two-key update left an empty committee. Mode 1, Mode 2, hybrid-4s, Grade 2, hybrid-5, and Grade 2s do not have this shape. |
 | one-key committee | length 1, threshold 1 | The only Contract Maintenance Authority Midnight currently installs. That key can insert new verifier keys when the proof system upgrades. It can also replace the verifier keys. A spend warns and continues. |
 
 Deployed contracts keep their code and their addresses. Replacing the authority does not change the circuit. It has not been done on Mode 1 (`f125cd8d…`), Mode 2 (`7e676d25…`), or either hybrid-4s contract (`ca9d320d…`, `36b1f29b…`). The deploy keys are not in this environment, and the replacement is one-way. Do not deploy a third hybrid-4s contract until that choice is on chain.

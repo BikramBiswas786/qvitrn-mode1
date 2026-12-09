@@ -7,7 +7,7 @@
   "deployment": "existing immutable deployment; not redeployed",
   "priorSpendRun": "48142905520",
   "checker": "scripts/probes/check-negative.mjs",
-  "checkEvidence": "scripts/check-evidence.mjs does not read this file. Unknown evidence names are ignored, so the existing checker is not weakened. Agent 31 owns that checker and would need a one-line allow to validate this schema.",
+  "checkEvidence": "scripts/check-evidence.mjs reads this file and fails if negativeProblems reports anything. A failed proof is not a chain result. L3 is a local circuit assert. The L4 row is the node rejection of an already-included transfer whose TTL had expired, not a new inclusion.",
   "supportingLocalRun": "node --test scripts/hybrid4s-circuit.test.mjs passed 4 (wrong secret, second register, reused next key, issue past Uint64) and node --test scripts/probes/hybrid5-negative.test.mjs passed 5",
   "cases": [
     {

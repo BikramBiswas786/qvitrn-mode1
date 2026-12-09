@@ -20,4 +20,4 @@ A Contract Maintenance Authority inserts a new verifier key when the proof syste
 
 ## Still not done, and why
 
-hybrid-5 is deployed and its committee is empty. Mode 1, Mode 2, and both hybrid-4s contracts are still 1-of-1. Replacing those needs the original deploy maintenance key, which is not the fee-wallet seed. A governed committee of 3 or more keys is not deployed.
+hybrid-5 is deployed and its committee is empty. Mode 1, Mode 2, and both hybrid-4s contracts are still 1-of-1. Replacing those needs the original deploy maintenance key, which was not saved and is not the fee-wallet seed. Grade 2s `949d4b7a…` is also one key, and that deploy key was not saved. A 3-key threshold-2 committee was read back only on throwaway `26a3cf6d…`, and a later two-key update emptied it. That is not a governed lock on any reference contract.

@@ -22,7 +22,7 @@ Each profile is **active**, **legacy**, or **refused**.
 
 hybrid-1 through hybrid-3, Mode 1, Mode 2, and both Grade 2 generations above are the old profiles. They stay readable and verifiable. They are never edited and never redeployed in place. Grade 1 is a reserved name with no contract. token-1 compiles and is not deployed; it has no lifecycle status until it has an address.
 
-Active means a holder may register and sign on that profile. hybrid-4s is the current account-from-secret profile ([docs/testing/08-hybrid-4s.md](testing/08-hybrid-4s.md)). hybrid-5 keeps that account id and adds a scheme tag. Its register, issue of 25, register-holder, and transfer of 1 are run `48142905520` in [evidence/runs.json](../evidence/runs.json). Some older pages still say hybrid-5 has no spend. This page does not rewrite those pages or the evidence.
+Active means a holder may register and sign on that profile. hybrid-4s is the current account-from-secret profile ([docs/testing/08-hybrid-4s.md](testing/08-hybrid-4s.md)). hybrid-5 keeps that account id and adds a scheme tag. Register, issue of 25, register-holder, and transfer of 1 are run `48142905520`. nft-mint, nft-move, sft-mint, sft-move, data-set, data-move, and a seed-only recovery transfer are runs `48179492391` and `48184308524`. All of those are in [evidence/runs.json](../evidence/runs.json). Each spend is one circuit.
 
 Legacy means the history still verifies under the rules that created it. The client warns. It does not refuse a holder who still signs on that profile, and it does not retarget the signature onto another profile.
 
