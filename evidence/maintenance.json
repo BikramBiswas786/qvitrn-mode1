@@ -324,6 +324,29 @@
         }
       ],
       "note": "Indexer returned committee kind SCHNORR and did not return key bytes on this query, so no committee-key SHA-256 is claimed."
+    },
+    "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df": {
+      "profile": "hybrid-6",
+      "status": "Normative profile. Immutable lock before any issue. Same-account checks on nft-move, sft-move, and data-move. Cursor stores the intent. data-set is minter-only. No register and no spend on this address. Minter account 6434c5e521262eab79a6d456fa09cbee9a706b13734e3c64dcf5d464cbeb6c31. Ed25519 is still the circuit check. Verifier hashes are the indexed keys. The source file matches the file compiled by prove-run 5e81baac. This record is not a local recompile.",
+      "deployIndexerHash": "4cb4b47cd2455a25ab7aba68c01fc3070e3d6a0e06b68eaad0d36e59aa3f0774",
+      "lockIndexerHash": "7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61",
+      "lock": "immutable lock",
+      "length": 0,
+      "threshold": 1,
+      "counter": 1,
+      "committeeKeySha256": [],
+      "verifierKeys": [
+        {
+          "op": "register",
+          "bytes": 3225,
+          "sha256": "eae0594466c774c60ea5cddb2864143f24c14849b62b4a6a1dfaa95dde94f6dc"
+        },
+        {
+          "op": "spend",
+          "bytes": 3225,
+          "sha256": "431bc38c49862f460d457f6dcd2de9e5c8b023c8eabecad2979d7c5ce21b7d5e"
+        }
+      ]
     }
   }
 }

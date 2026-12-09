@@ -19,7 +19,7 @@ export const PROFILES = [
   { id: "hybrid-4", status: "refused" },
   { id: "hybrid-4s", status: "legacy" },
   { id: "hybrid-5", status: "legacy" },
-  { id: "hybrid-6", status: "specified" },
+  { id: "hybrid-6", status: "active" },
 ];
 
 const hex = (bytes) => Buffer.from(bytes).toString("hex");

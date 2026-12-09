@@ -7,6 +7,8 @@ const PROFILES = [
   { id: "grade2", title: "Grade 2", address: "8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a" },
   { id: "hybrid4s-a", title: "hybrid-4s", address: "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39" },
   { id: "hybrid4s-b", title: "hybrid-4s (second)", address: "36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a" },
+  { id: "hybrid5", title: "hybrid-5 (legacy)", address: "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e" },
+  { id: "hybrid6", title: "hybrid-6", address: "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df" },
 ];
 // When served by scripts/serve-desk.mjs on loopback, /proof-server/* is forwarded to 127.0.0.1:6300
 // (same origin, no browser prompt). A hosted copy can only reach 127.0.0.1:6300 directly, which needs the

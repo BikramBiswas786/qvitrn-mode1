@@ -6,7 +6,7 @@ Old profiles stay readable and verifiable. Their source and their published evid
 
 ## Status
 
-Each profile is **specified**, **active**, **legacy**, or **refused**. Specified means the source is the rule and no address exists yet. Active means a holder may register on a deployed address that matches that source. None of the deployed addresses is active under that definition.
+Each profile is **specified**, **active**, **legacy**, or **refused**. Specified means the source is the rule and no address exists yet. Active means a holder may register on a deployed address that matches that source. hybrid-6 is the one active address.
 
 | Profile | Where it lives | Status |
 |---|---|---|
@@ -19,11 +19,11 @@ Each profile is **specified**, **active**, **legacy**, or **refused**. Specified
 | hybrid-4 | `contracts/qvitrn-hybrid-4.compact`. Never deployed. `npm run hybrid4:deploy-gate` exits 2. | refused |
 | hybrid-4s | `contracts/qvitrn-hybrid-4s.compact`, Preview `ca9d320d…` and `36b1f29b…`. | legacy |
 | hybrid-5 | `contracts/qvitrn-hybrid-5.compact`, Preview `8b6b569d…`. | legacy |
-| hybrid-6 | `contracts/qvitrn-hybrid-6.compact`. Not deployed. | specified |
+| hybrid-6 | `contracts/qvitrn-hybrid-6.compact`, Preview `58cd0ce8…`. Run 48310650017. Empty committee. No spend yet. | active |
 
 hybrid-1 through hybrid-3, Mode 1, Mode 2, and both Grade 2 generations above are the old profiles. They stay readable and verifiable. They are never edited and never redeployed in place. Grade 1 is a reserved name with no contract. token-1 compiles and is not deployed; it has no lifecycle status until it has an address.
 
-Active means a holder may register and sign on that profile. No deployed profile is the normative one. hybrid-6 is specified and not deployed ([contracts/qvitrn-hybrid-6.compact](../contracts/qvitrn-hybrid-6.compact)). hybrid-5 at `8b6b569d…` is legacy: same account id, scheme tag, and a self-move defect the empty committee cannot patch ([docs/testing/09-hybrid-5.md](testing/09-hybrid-5.md)). hybrid-4s is legacy. Register, issue of 25, register-holder, and transfer of 1 on hybrid-5 are run `48142905520`. nft-mint, nft-move, sft-mint, sft-move, data-set, data-move, and a seed-only recovery transfer are runs `48179492391` and `48184308524`. All of those are in [evidence/runs.json](../evidence/runs.json). Each spend is one circuit.
+Active means a holder may register and sign on that profile. hybrid-6 at `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df` is that address. The indexed committee is empty (threshold 1, counter 1). The source in this repo matches the file compiled by prove-run `5e81baac`. No register and no spend have been sent. hybrid-5 at `8b6b569d…` is legacy: same account id, scheme tag, and a self-move defect the empty committee cannot patch ([docs/testing/09-hybrid-5.md](testing/09-hybrid-5.md)). hybrid-4s is legacy. Register, issue of 25, register-holder, and transfer of 1 on hybrid-5 are run `48142905520`. nft-mint, nft-move, sft-mint, sft-move, data-set, data-move, and a seed-only recovery transfer are runs `48179492391` and `48184308524`. All of those are in [evidence/runs.json](../evidence/runs.json). Each spend is one circuit.
 
 Legacy means the history still verifies under the rules that created it. The client warns. It does not refuse a holder who still signs on that profile, and it does not retarget the signature onto another profile.
 
