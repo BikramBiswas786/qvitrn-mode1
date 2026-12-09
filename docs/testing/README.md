@@ -17,7 +17,7 @@ Audit page: https://app.notion.com/p/42fa7a14f4738100a0b5f1db24b3011c
 | 06-grade-2.md | Grade 2 | 8d15ef41... | Officer rule plus empty-committee lock | In the evidence index |
 | 07-hybrid-4.md | hybrid-4 | none | Key-bytes draft. Refused on purpose. | Never deployed |
 | 08-hybrid-4s.md | hybrid-4s (Option S) | ca9d320d..., 36b1f29b... | Legacy. Account id comes from the secret. Not the current profile. | In the evidence index, with proved spends |
-| 09-hybrid-5.md | hybrid-5 | 8b6b569d... | Current profile. Same account id as hybrid-4s, plus a scheme word. Immutable lock. | Deploy, lock, register, issue, transfer, nft, sft, data, and a seed-only recovery transfer are in evidence/runs.json. |
+| 09-hybrid-5.md | hybrid-5 | 8b6b569d... | Deployed. Same account id as hybrid-4s, plus a scheme word. Immutable lock. Not normative. | Deploy, lock, register, issue, transfer, nft, sft, data, and a seed-only recovery transfer are in evidence/runs.json. Self-move on nft, sft, and data is a known defect. hybrid-6 is the specified fix and is not deployed. |
 
 Names answer different questions. A "hybrid" is the contract code. A "Mode" is how a spend is proven. A "Grade" is who can act. The immutable lock and the governed lock are maintenance settings, not models.
 

@@ -13,6 +13,6 @@ The reviewer's `check-evidence` line was `found 92`. This tree prints `found 107
 | SC-5 | Grade 2 mint is still one proof with both officers' witnesses. Not dual control. Grade 2s is two circuits and was not registered. |
 | SC-6 | Grade 2 and hybrid-5 are empty committees. Mode 1, Mode 2, both hybrid-4s addresses, and Grade 2s are one-key, and those deploy keys were not saved. No transaction can lock them now. |
 | C-1, C-2 | `prepareSpendCustody` does not call the host keychain when `dir` is set, unless `QVITRN_KEYCHAIN` is set. |
-| SC-7 | Confirmed on `contracts/qvitrn-hybrid-5.compact`. `nft-move`, `sft-move`, and `data-move` have no same-account assert. A self `sft-move` can increase the lot. The cursor stores `nextKeyPublic`, and the next signature binds that value as `previous`. `8b6b569d…` is an immutable lock, so this file is not given a new circuit body. `hybrid5SelfMoveRefused` is the client refusal. |
+| SC-7 | Closed for new work by `contracts/qvitrn-hybrid-6.compact`: same-account asserts on `nft-move`, `sft-move`, and `data-move`, and `cursor` stores `disclose(intent)`. Not deployed. `8b6b569d…` is unchanged and still has the defect. Clients refuse the call. |
 
 MIP-0001 cleanup (withdrawn #461 text, logs, and scripts inside the MIP directory) is not done from this repository. The integration gets a 403 on midnightntwrk#462. No comment was posted there.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { assertAuthorityLocked, authorityOf, isLocked, issueGate } from "./authority.mjs";
+import { assertAuthorityLocked, authorityAllowsMint, authorityOf, isLocked, issueGate } from "./authority.mjs";
 
 const ADDR = "ab12".repeat(16);
 const reply = (authority) => async () => ({ json: async () => ({ data: { contract: authority === undefined ? null : { maintenanceAuthority: authority } } }) });
@@ -22,12 +22,21 @@ test("authorityOf reads the committee from the indexer response", async () => {
   assert.equal(await authorityOf("https://x", ADDR, reply(undefined)), null);
 });
 
-test("issue is refused while the committee is not empty; other ops are not gated", async () => {
-  await assert.rejects(issueGate("issue", "https://x", ADDR, reply(oneKey)), /still has a maintenance committee of length 1.*Not issuing/);
+test("a mint is refused on a one-key or a 2-of-2 committee, and allowed on an empty or a governed committee", async () => {
+  const governed = { threshold: 2, counter: 1, committee: [{}, {}, {}] };
+  const twoOfTwo = { threshold: 2, counter: 1, committee: [{}, {}] };
+  assert.equal(authorityAllowsMint(locked), true);
+  assert.equal(authorityAllowsMint(governed), true);
+  assert.equal(authorityAllowsMint(oneKey), false);
+  assert.equal(authorityAllowsMint(twoOfTwo), false);
+  for (const op of ["issue", "nft-mint", "sft-mint", "data-set"]) {
+    await assert.rejects(issueGate(op, "https://x", ADDR, reply(oneKey)), /length 1.*Not issuing/);
+    assert.equal(await issueGate(op, "https://x", ADDR, reply(locked)), true);
+    assert.equal(await issueGate(op, "https://x", ADDR, reply(governed)), true);
+  }
   await assert.rejects(issueGate("issue", "https://x", ADDR, reply(null)), /Not issuing/);
-  await assert.rejects(issueGate("issue", "https://x", ADDR, reply(undefined)), /Not issuing/);
-  assert.equal(await issueGate("issue", "https://x", ADDR, reply(locked)), true);
   assert.equal(await issueGate("transfer", "https://x", ADDR, reply(oneKey)), true);
+  assert.equal(await issueGate("nft-move", "https://x", ADDR, reply(oneKey)), true);
 });
 
 test("the wiring: mode1 gates issue before any secret is stored or proved; the tester run locks before issue", () => {

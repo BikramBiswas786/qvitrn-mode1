@@ -4,7 +4,7 @@ Source: contracts/qvitrn-hybrid-4s.compact.
 Contracts (Midnight Preview): ca9d320d... and 36b1f29b... (full ids are in the evidence index).
 
 ## What it is
-Legacy. hybrid-5 is the current profile ([09-hybrid-5.md](09-hybrid-5.md)). This profile derived the account id from the first secret, so ids cannot be squatted and do not depend on the signature scheme:
+Legacy. hybrid-6 is the specified profile and is not deployed. hybrid-5 is the deployed Preview address and is legacy because `nft-move`, `sft-move`, and `data-move` do not reject the same account. This profile derived the account id from the first secret, so ids cannot be squatted and do not depend on the signature scheme:
 
 ```text
 accountSeed = keccak256([pad(32, "qvitrn-account-seed4"), secret0])
