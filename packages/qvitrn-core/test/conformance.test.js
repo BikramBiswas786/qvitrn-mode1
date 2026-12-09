@@ -8,6 +8,7 @@ import {
   WORKED,
   activeProfiles,
   keyOf,
+  hybrid5SelfMoveRefused,
   lockName,
   maintenanceRecord,
   mode1IssueIntent,
@@ -41,6 +42,15 @@ test("hybrid-5 is the only active profile", () => {
   assert.deepEqual(activeProfiles().map((row) => row.id), ["hybrid-5"]);
   assert.equal(PROFILES.find((row) => row.id === "hybrid-4s").status, "legacy");
   assert.equal(PROFILES.find((row) => row.id === "hybrid-4").status, "refused");
+});
+
+test("hybrid-5 self-move is refused by the client, not by the deployed circuit", () => {
+  const account = pad("alice");
+  assert.equal(hybrid5SelfMoveRefused("sft-move", account, account), true);
+  assert.equal(hybrid5SelfMoveRefused("nft-move", account, account), true);
+  assert.equal(hybrid5SelfMoveRefused("data-move", account, account), true);
+  assert.equal(hybrid5SelfMoveRefused("transfer", account, account), false);
+  assert.equal(hybrid5SelfMoveRefused("sft-move", account, pad("bob")), false);
 });
 
 test("lock names match the maintenance record", () => {

@@ -12,6 +12,7 @@
 - Preprod read-only results are in docs/runbooks/preprod.md. No Preprod transaction.
 - Audit scope is frozen at `preview-phase-2026-12-09`. No review has been done.
 - prove-run #2 and #4 are triaged in docs/review/prove-prs.md. Not merged.
+- Island-Ghost's 8 December review is answered in docs/review/island-ghost-2026-12-08.md. The client refuses a hybrid-5 move to the same account. The deployed circuit at `8b6b569d…` was not edited. Custody tests no longer touch the host keychain when `dir` is set.
 
 ## Waiting on the owner
 

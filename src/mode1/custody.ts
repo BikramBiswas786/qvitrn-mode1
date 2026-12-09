@@ -126,6 +126,14 @@ function runCommand(
 
 const SERVICE = "qvitrn-mode1";
 
+/** Host keychain only for the default store, or when a test sets QVITRN_KEYCHAIN. */
+export function usesHostKeychain(
+  input: { dir?: string },
+  hook: string | undefined = process.env.QVITRN_KEYCHAIN,
+): boolean {
+  return input.dir === undefined || hook !== undefined;
+}
+
 export function keychainInvocation(
   op: "store" | "lookup",
   account: string,
@@ -240,8 +248,12 @@ export async function prepareSpendCustody(input: {
   const dir = input.dir ?? custodyDir();
   const secretHex = hex(next);
   let where: CustodyWhere = "file";
+  // A custom dir is a test or a chosen file store. Do not touch the host
+  // keychain unless QVITRN_KEYCHAIN is set. On macOS, `security` would
+  // otherwise write the test secret into the login keychain and delete the file.
+  const useHostKeychain = usesHostKeychain(input);
   try {
-    if (await keychainWrite(input.account, secretHex)) {
+    if (useHostKeychain && await keychainWrite(input.account, secretHex)) {
       const opened = await keychainRead(input.account);
       if (opened === secretHex) {
         where = "keychain";

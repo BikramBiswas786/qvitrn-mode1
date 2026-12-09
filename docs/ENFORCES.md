@@ -20,7 +20,7 @@ Grade 2 `mint` in `contracts/qvitrn-grade2.compact`:
 - The one proof must open officer A's secret and officer B's secret, and both Ed25519 signatures must verify over the same mint intent.
 - The maintenance committee length is 0. No key can replace the verifier keys on `8d15ef41…`.
 
-`npm run check-evidence` prints 92 found, 0 missing. `npm run check-verifier-keys -- mode1` byte-matches the Mode 1 verifier keys to `f125cd8d…`. Mode 1's source is not edited, so those keys still match the indexed transactions.
+`npm run check-evidence` on this tree prints found 107, missing 0. Tag `preview-reviewer-2026-12-08` printed found 92. `npm run check-verifier-keys -- mode1` byte-matches the Mode 1 verifier keys to `f125cd8d…`. Mode 1's source is not edited, so those keys still match the indexed transactions.
 
 ## What the circuit assumes
 

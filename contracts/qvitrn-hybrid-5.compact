@@ -211,6 +211,8 @@ export circuit spend(
     nfts.insert(tokenPublic, accountPublic);
   }
   if (opPublic == nftMove) {
+    // Deployed 8b6b569d… has no "same account" check on this branch.
+    // A later profile may add it. This file stays the deployed source.
     assert(tokenPublic != pad(32, ""), "token");
     assert(nfts.member(tokenPublic), "no nft");
     assert(nfts.lookup(tokenPublic) == accountPublic, "not owner");
@@ -229,6 +231,9 @@ export circuit spend(
     lots.insert(lot, disclose((held + amountPublic) as Uint<64>));
   }
   if (opPublic == sftMove) {
+    // Same account is not refused. Credit uses the balance read before the
+    // debit, then writes the same lot, so a self-move increases that lot.
+    // The empty committee cannot take a patched verifier key.
     assert(tokenPublic != pad(32, ""), "token");
     assert(amountPublic > 0, "amount");
     assert(recipientPublic != pad(32, ""), "recipient");
@@ -251,6 +256,8 @@ export circuit spend(
     recordOwners.insert(tokenPublic, accountPublic);
   }
   if (opPublic == dataMove) {
+    // No "same account" check on the deployed circuit. Ownership does not
+    // change when recipient equals the sender. The key still rotates.
     assert(tokenPublic != pad(32, ""), "token");
     assert(records.member(tokenPublic), "no data");
     assert(recordOwners.lookup(tokenPublic) == accountPublic, "not owner");
@@ -258,6 +265,9 @@ export circuit spend(
     assert(keyHash.member(recipientPublic), "recipient key");
     recordOwners.insert(tokenPublic, recipientPublic);
   }
+  // Cursor stores the next key commitment, not the intent hash (hybrid-4s
+  // stores the intent). The next spend signs that value as `previous`.
+  // keyHash rotates to the same commitment. This is the deployed binding.
   cursor.insert(accountPublic, disclose(nextKeyPublic));
   keyHash.insert(accountPublic, disclose(nextKeyPublic));
 }
