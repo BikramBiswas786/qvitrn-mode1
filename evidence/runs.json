@@ -697,6 +697,16 @@
           "indexerHash": "b90a07a14027d20b82dad87f4f2ec690a369e01472d64e5f8fdb3db5fb44580c"
         }
       ]
+    },
+    {
+      "run": "48184541626",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48184541626",
+      "label": "Grade 2s deploy. The job was cancelled after the address printed because the process did not exit. The contract is on the indexer.",
+      "profile": "grade2s",
+      "compiler": "0.37.0",
+      "contract": "949d4b7abd0008f71413d4d95c240e061faa168c69a052a4419fd7d29b42e5b6",
+      "deployTx": "00578145483459c65daf50b73f0a8843b3e2d92e300bc39bc5f7d19178941ba1d1",
+      "calls": []
     }
   ]
 }

@@ -291,6 +291,18 @@
           "sha256": "442706937581f6110720f63f533d3999a0193acc0671667ec0cb1bb30e5eb9b0"
         }
       ]
+    },
+    "949d4b7abd0008f71413d4d95c240e061faa168c69a052a4419fd7d29b42e5b6": {
+      "profile": "grade2s",
+      "status": "Two-officer mint profile. Deployed. Maintenance is still one Schnorr key (length 1, threshold 1, counter 0), not an immutable lock and not a 2-of-3 committee. registerA, registerB, propose, and confirm have not been sent. Each of those circuits is one proof. A mint is two transactions, not one dual-control proof.",
+      "deployIndexerHash": "7f56c9455135eb4dc6962e4a453fe94e0ce9b4b6ae63dcce910ce6679091fb1d",
+      "lock": "one-key committee",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "committeeKeySha256": [],
+      "verifierKeys": [],
+      "note": "Indexer returned committee kind SCHNORR and did not return key bytes on this query, so no committee-key SHA-256 is claimed."
     }
   }
 }
