@@ -27,6 +27,7 @@
     "desk-cli": "node scripts/qvitrn-desk.mjs",
     "build:desk": "node scripts/build-desk.mjs",
     "check-evidence": "node scripts/check-evidence.mjs",
+    "conformance": "npm test --prefix packages/qvitrn-core",
     "secret-scan": "node scripts/secret-scan.mjs",
     "pins": "node scripts/dependency-pins.mjs",
     "preprod:qualify": "node scripts/preprod/qualify.mjs",

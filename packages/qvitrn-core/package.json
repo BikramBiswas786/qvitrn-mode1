@@ -1,0 +1,17 @@
+{
+  "name": "qvitrn-core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Q-VITRN derivation, profile ids, and maintenance readback. Not a chain client. Not post-quantum end to end.",
+  "exports": "./index.js",
+  "files": ["index.js", "README.md", "test"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.0.1"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}
