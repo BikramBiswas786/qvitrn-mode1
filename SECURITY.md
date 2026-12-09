@@ -44,4 +44,4 @@ Any failure returns `{ ok: false }` and `mayBroadcast()` returns false. The CLI 
 
 ## Reporting
 
-This is a review repo. Open an issue in this repository, or say so in the review thread. Do not post secrets, preimages or passphrases in an issue.
+This is a review repo. No review has been done. Open a public issue for a documentation or test defect. For a vulnerability, use a private GitHub security advisory on this repository. There is no disclosure email in this repo. Do not post secrets, preimages, or passphrases. Scope and exclusions: [docs/audit-scope.md](docs/audit-scope.md) and [docs/bounty-scope.md](docs/bounty-scope.md). No bounty is open and no amounts are set.
