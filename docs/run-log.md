@@ -1,23 +1,29 @@
 # Run log
 
-9 December 2026. Phase tasks A–H are on `agent/39-phase`. This file is the waiting list. It is not a new chain result.
+9 December 2026. Phase tasks A–H are on main at `383896c`, tag `preview-phase-2026-12-09`. Completion-wave notes below are docs and package work. They are not a new chain result unless a row names a transaction.
 
 ## Done in this tree
 
 - Hybrid-5 register, issue, transfer, nft, sft, data, and a seed-only recovery transfer are in evidence/runs.json. `check-evidence` target: found 106, missing 0.
-- Grade 2s `949d4b7a…` is deployed, one Schnorr key, four verifier-key SHA-256 values. No register or mint. Do not deploy another copy. The deploy maintenance key was not saved.
-- Throwaway `26a3cf6d…` read back a 3-key threshold-2 committee, refused one key, and a two-key update left an empty committee.
-- Negative cases are in evidence/negative.json. Local asserts are L3. The expired-TTL replay is a node rejection, not a new inclusion.
-- `npm test` on this integration: 26 pass, then 63 pass.
+- Grade 2s `949d4b7a…` is deployed, one key, not usable for governance. Four verifier-key SHA-256 values. No register or mint. Do not deploy another copy. The deploy maintenance key was not saved.
+- Throwaway `26a3cf6d…` read back a 3-key threshold-2 committee, refused one key, and a two-key update left an empty committee. The public JSON did not keep the node body for that one-key refusal.
+- Negative cases are in evidence/negative.json. Local asserts are L3. The expired-TTL replay is a node rejection, not a new inclusion. The four L3 cases produced no proof, so they were not submitted.
+- `npm test` on this integration: 26 pass, then 63 pass (89). `npm run test:circuits` is separate.
+- Preprod read-only results are in docs/runbooks/preprod.md. No Preprod transaction.
+- Audit scope is frozen at `preview-phase-2026-12-09`. No review has been done.
+- prove-run #2 and #4 are triaged in docs/review/prove-prs.md. Not merged.
 
 ## Waiting on the owner
 
 1. Set `QVITRN_WALLET_SEED`, `QVITRN_TESTER_JSON`, and `QVITRN_PASSPHRASE` on qvitrn-mode1 Actions. Use a fresh disposable Preview wallet. Do not paste a seed into chat or an issue.
 2. Paste the MIP #462 comment. The integration gets a 403 there.
-3. Post in the GitHub channel, then the Midnight forum, then the Cardano forum.
-4. Read reviewer replies on Friday, 12 December 2026, and say which points are confirmed.
+3. Post in the GitHub channel, the Midnight forum, and the Cardano forum, then the social posts. Agents do not post those.
+4. Read reviewer replies on Friday, 12 December 2026, and say which points are confirmed. The checklist is docs/review/friday-2026-12-12.md. Friday has not happened.
 5. Load a signing key if new commits should be signed.
+6. A Blockfrost Midnight Preprod project token, and explicit authorization, before any Preprod transaction.
+7. Brand, entity, license, pricing, hosted proving, counsel, and auditor. Scaffolds, if created before those choices, use the name `qvitrn` and a license placeholder.
+8. A non-GitHub machine if the second measurement should be the owner's own. The Ubuntu 22.04 Actions job is not that machine.
 
 ## Still not done
 
-Independent audit. Preprod. Institutional pilot. Mainnet. Replacing the committees on Mode 1, Mode 2, either hybrid-4s contract, or Grade 2s. A Grade 2s register, propose, or confirm. A second measurement machine.
+Independent audit. Preprod end-to-end. Institutional pilot. Mainnet. Replacing the committees on Mode 1, Mode 2, either hybrid-4s contract, or Grade 2s. A Grade 2s register, propose, or confirm. Hosted proving.
