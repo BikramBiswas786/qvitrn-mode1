@@ -1,0 +1,134 @@
+// Committee verifying keys for a maintenance handoff.
+// Signing keys are never logged here. Validation runs before any deploy.
+import { createHash } from "node:crypto";
+import { secp256k1 } from "@noble/curves/secp256k1.js";
+import * as ledger from "@midnightntwrk/ledger-v9";
+
+const HEX32 = /^[0-9a-f]{64}$/;
+// Indexer tag, checked against Mode 1's public committee key hash.
+export const VERIFYING_KEY_TAG = Buffer.from("midnight:signature-verifying-key[v1]:");
+
+export function sha256Hex(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+/** SHA-256 of the tagged indexer encoding. Matches evidence/maintenance.json committeeKeySha256. */
+export function committeeKeySha256FromVerifyingKey(verifyingKey) {
+  const raw = Buffer.from(verifyingKey.value, "hex");
+  return sha256Hex(Buffer.concat([VERIFYING_KEY_TAG, raw]));
+}
+
+export function committeeKeySha256FromIndexerHex(indexerKeyHex) {
+  return sha256Hex(Buffer.from(indexerKeyHex, "hex"));
+}
+
+export function onSecp256k1(hex32) {
+  if (!HEX32.test(hex32)) return false;
+  try {
+    secp256k1.Point.fromHex(`02${hex32}`);
+    return true;
+  } catch {
+    try {
+      secp256k1.Point.fromHex(`03${hex32}`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+function signingShape(key) {
+  return !!key && key.tag === "schnorr" && typeof key.value === "string" && HEX32.test(key.value);
+}
+
+/**
+ * Throws when a verifying key is the wrong length or not a secp256k1 x-coordinate.
+ * Also asks the ledger, which rejects a malformed Schnorr key.
+ */
+export function assertVerifyingKey(verifyingKey) {
+  if (!verifyingKey || verifyingKey.tag !== "schnorr" || typeof verifyingKey.value !== "string") {
+    throw new Error("REFUSED: committee verifying key is missing");
+  }
+  if (!HEX32.test(verifyingKey.value)) {
+    throw new Error("REFUSED: committee verifying key length is not 32 bytes");
+  }
+  if (!onSecp256k1(verifyingKey.value)) {
+    throw new Error("REFUSED: committee verifying key is not a point on the curve");
+  }
+  try {
+    const authority = new ledger.ContractMaintenanceAuthority([verifyingKey], 1, 0n);
+    if (authority.committee.length !== 1) throw new Error("length");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.startsWith("REFUSED:")) throw error;
+    throw new Error("REFUSED: committee verifying key was rejected by the ledger");
+  }
+}
+
+export function assertSigningKey(signingKey, verifyingKey) {
+  if (!signingShape(signingKey)) throw new Error("REFUSED: committee signing key length is not 32 bytes");
+  let derived;
+  try {
+    derived = ledger.signatureVerifyingKey(signingKey);
+  } catch {
+    throw new Error("REFUSED: committee signing key was rejected by the ledger");
+  }
+  if (!derived || derived.value !== verifyingKey.value) {
+    throw new Error("REFUSED: committee signing key does not match its verifying key");
+  }
+}
+
+/**
+ * Three distinct verifying keys, each 32 bytes and on the curve, threshold two.
+ * Throws before the caller is allowed to deploy.
+ */
+export function assertCommittee(members) {
+  if (!Array.isArray(members) || members.length !== 3) {
+    throw new Error("REFUSED: a handoff committee must be three keys");
+  }
+  const seen = new Set();
+  for (const member of members) {
+    assertVerifyingKey(member?.verifyingKey);
+    assertSigningKey(member?.signingKey, member.verifyingKey);
+    if (seen.has(member.verifyingKey.value)) throw new Error("REFUSED: duplicate committee verifying key");
+    seen.add(member.verifyingKey.value);
+  }
+  try {
+    const authority = new ledger.ContractMaintenanceAuthority(members.map((member) => member.verifyingKey), 2, 0n);
+    if (authority.threshold !== 2 || authority.committee.length !== 3) {
+      throw new Error("REFUSED: ledger did not keep a 2-of-3 committee");
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("REFUSED:")) throw error;
+    throw new Error("REFUSED: ledger rejected the 2-of-3 committee");
+  }
+  return true;
+}
+
+/** Generate three keys and validate them. No network. */
+export function generateCommittee() {
+  const members = [0, 1, 2].map(() => {
+    const signingKey = ledger.sampleSigningKey();
+    const verifyingKey = ledger.signatureVerifyingKey(signingKey);
+    return { signingKey, verifyingKey };
+  });
+  assertCommittee(members);
+  return members;
+}
+
+/**
+ * Validate first. `deploy` is not called when the list is bad.
+ * Returns whatever `deploy` returns.
+ */
+export function refuseBadCommitteeBeforeDeploy(members, deploy) {
+  assertCommittee(members);
+  return deploy();
+}
+
+export function maskKeyMaterial(members) {
+  if (process.env.GITHUB_ACTIONS !== "true") return;
+  for (const member of members) {
+    const value = member?.signingKey?.value;
+    if (typeof value === "string" && value.length >= 8) process.stdout.write(`::add-mask::${value}\n`);
+  }
+}

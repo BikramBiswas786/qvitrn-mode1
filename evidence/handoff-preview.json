@@ -1,0 +1,82 @@
+{
+  "profile": "qvitrn-handoff-throwaway",
+  "network": "preview",
+  "shamir": {
+    "restoreTwo": "pass",
+    "refuseOne": "pass",
+    "refuseWrong": "pass"
+  },
+  "committeeKeyCheck": "pass",
+  "address": "26a3cf6de6e100292175429c9a80ec05312bd2b5260258cf93874c91d36dbff2",
+  "deployTx": "00633974aacfee0e3e8e2bc4c987f2ccf5a81793e2d43371358e851b7f008beb2b",
+  "handoff": {
+    "tx": null,
+    "txLookup": null,
+    "error": null,
+    "expected": {
+      "length": 3,
+      "threshold": 2,
+      "counter": 1,
+      "committeeKeySha256": [
+        "23da426a79c0a3fa215c6231263119b3fbc16ff5c9209375f6ebce6b12e2e68d",
+        "6d57ed0e3901c2ded0b8f86874f87154aefc7d7a23631f35a576506097562fa6",
+        "c2026d09c380bc03e327fca557c970af9ca5f3e3515a9d20790d96459440452f"
+      ],
+      "verifierKeys": []
+    },
+    "readback": {
+      "length": 3,
+      "threshold": 2,
+      "counter": 1,
+      "committeeKeySha256": [
+        "23da426a79c0a3fa215c6231263119b3fbc16ff5c9209375f6ebce6b12e2e68d",
+        "6d57ed0e3901c2ded0b8f86874f87154aefc7d7a23631f35a576506097562fa6",
+        "c2026d09c380bc03e327fca557c970af9ca5f3e3515a9d20790d96459440452f"
+      ],
+      "verifierKeys": []
+    },
+    "match": true,
+    "problems": []
+  },
+  "thresholdProbe": {
+    "oneKey": {
+      "refused": true,
+      "tx": null,
+      "txLookup": null,
+      "error": "Transaction submission error",
+      "readback": {
+        "length": 3,
+        "threshold": 2,
+        "counter": 1,
+        "committeeKeySha256": [
+          "23da426a79c0a3fa215c6231263119b3fbc16ff5c9209375f6ebce6b12e2e68d",
+          "6d57ed0e3901c2ded0b8f86874f87154aefc7d7a23631f35a576506097562fa6",
+          "c2026d09c380bc03e327fca557c970af9ca5f3e3515a9d20790d96459440452f"
+        ],
+        "verifierKeys": []
+      }
+    },
+    "twoKeys": {
+      "landed": true,
+      "tx": null,
+      "txLookup": null,
+      "error": null,
+      "readback": {
+        "length": 0,
+        "threshold": 1,
+        "counter": 2,
+        "committeeKeySha256": [],
+        "verifierKeys": []
+      }
+    }
+  },
+  "cleanup": null,
+  "final": {
+    "length": 0,
+    "threshold": 1,
+    "counter": 2,
+    "committeeKeySha256": [],
+    "verifierKeys": []
+  },
+  "oneKeyWarning": false
+}
