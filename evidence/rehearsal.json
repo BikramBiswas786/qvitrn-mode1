@@ -1,8 +1,8 @@
 {
   "profile": "qvitrn-hybrid-7",
   "status": "blocked",
-  "level": "L0",
-  "reason": "Preview rehearsal was not run. It needs three committee keys held off the repository, a Preview wallet with DUST, and authorization to publish the result.",
+  "level": "L2",
+  "reason": "Preview rehearsal was not run. Register proving keys compiled. Exit and spend key generation needs more than 4 GB. The fee wallet is installed outside the repository. A funded Preview wallet and the remaining keys are still required before the chain steps.",
   "address": null,
   "steps": [
     { "id": 1, "name": "baseline", "status": "not-run" },
@@ -15,5 +15,10 @@
     { "id": 8, "name": "empty-committee-contrast", "status": "not-run" },
     { "id": 9, "name": "client-follow", "status": "not-run" }
   ],
-  "secrets": "none"
+  "secrets": "none",
+  "keys": {
+    "register": "compiled",
+    "exit": "not-compiled",
+    "spend": "not-compiled"
+  }
 }
