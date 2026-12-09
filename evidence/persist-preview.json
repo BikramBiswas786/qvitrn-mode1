@@ -1,0 +1,46 @@
+{
+  "profile": "qvitrn-persist-throwaway",
+  "network": "preview",
+  "note": "Not in evidence/runs.json. check-evidence looks up identifiers; this file stores indexer hashes and node responses. Do not treat a hash as a lookup identifier. Two runs: first exited 2 on verifier insert, second completed with the same v7 header limit recorded.",
+  "runs": [
+    {
+      "run": "48252357403",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48252357403",
+      "conclusion": "failure",
+      "exit": 2,
+      "whyExit": "verifierInsert.kept was false. Handoff, bump, one-key refusal, and two-key empty were recorded. The job treated a missing counter change as failure.",
+      "address": "101e4f671c69d2c75601857fc534b3bee2fafdf068cc3275f3569ea39621c73a",
+      "proofServer": "9.0.2",
+      "level": "L4 for the landed steps; L3 for the v7 constructor reject",
+      "indexer": [
+        {"step": "deploy", "hash": "fe0b7d802aa184ec6410bdf1c0281eef53bcd278ebf0cdfb66cb75d81e5128d8", "block": 463637, "level": "L4"},
+        {"step": "handoff", "hash": "29f0739ded3b0e96c4666fb7ac8cf6f2d0f9d103a302919965b2c237bc1ac0e3", "block": 463641, "level": "L4", "readback": {"length": 3, "threshold": 2, "counter": 1}},
+        {"step": "bump", "hash": "72df1ad4eff90c51fc2de4fd53757518cd46ac2bd923d1a56d70069a4e32f13f", "block": 463671, "level": "L4"},
+        {"step": "two-keys-empty", "hash": "3e6fc162340562211418864480314688a70b9c38177f9174a056424f00bf67c9", "block": 463679, "level": "L4", "readback": {"length": 0, "threshold": 1, "counter": 2}}
+      ],
+      "verifierInsert": {"kept": false, "note": "v3 constructor rejected v7 header. ledger-v9 1.0.2 only constructs v3 or v4. v4 submit produced no indexer action."},
+      "replay": {"level": "L4", "submitted": false, "nodeLog": ["1012: Transaction is temporarily banned", "1010: Invalid Transaction: Custom error: 136"]},
+      "oneKey": {"level": "L4", "refused": true, "nodeLog": ["1012: Transaction is temporarily banned", "1010: Invalid Transaction: Custom error: 136"]}
+    },
+    {
+      "run": "48274475064",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48274475064",
+      "conclusion": "success",
+      "address": "dd9823e072624fce45dfb0ccd84cbb7f50e4b3fbe8f75dc7630f7a3af2de892f",
+      "deployTx": "b4a4017f41ee0b289c8b8dbbb33e76713466d64fabb00a9ac147dbc1d9a0d98f",
+      "proofServer": "9.0.2",
+      "level": "L4 for landed and node-rejected steps; L3 for the local v7 header rejects",
+      "handoff": {"length": 3, "threshold": 2, "counter": 1, "committeeKeySha256": ["0f268796fc2d6f014c7317e505fe0ff8c5c05571cf16010da110ed62934ffd5b", "7e5d597b2c3f7690e72112cf411f4b295aa87f67e4080d0c0294cf0fc8aa491d", "ff2c97a7c1b338110805c60896b93f0bf8a9bda887b22312bcd46ed5dec717ca"]},
+      "verifierInsert": {
+        "kept": false,
+        "note": "v4-tagged submitted but counter stayed 1 and no new ContractUpdate was indexed. v3 and stripped attempts rejected locally on header tag (expected v7, got v7 or garbage). ledger-v9 1.0.2 does not construct a v7 wrapper.",
+        "attempts": ["v4-tagged submitted, sameCommittee true, counter 1", "v4-stripped-v7 local reject", "v3-tagged local reject"]
+      },
+      "bump": {"tx": "6b6d769a3f98c7f50c702bfde74ca403289e474cb618d1579689caaa1707cedd", "stateChanged": true, "committeeAfter": {"length": 3, "threshold": 2, "counter": 1}, "level": "L4"},
+      "replay": {"level": "L4", "submitted": false, "nodeMessage": "1010: Invalid Transaction: Custom error: 244"},
+      "oneKey": {"level": "L4", "refused": true, "nodeMessage": "1010: Invalid Transaction: Custom error: 244 then 136", "readbackUnchanged": {"length": 3, "threshold": 2, "counter": 1}},
+      "twoKeys": {"level": "L4", "landed": true, "readback": {"length": 0, "threshold": 1, "counter": 2}},
+      "final": {"length": 0, "threshold": 1, "counter": 2}
+    }
+  ]
+}

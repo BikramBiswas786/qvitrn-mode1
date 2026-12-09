@@ -24,6 +24,7 @@
 7. Brand, entity, license, pricing, hosted proving, counsel, and auditor. Scaffolds, if created before those choices, use the name `qvitrn` and a license placeholder.
 8. A non-GitHub machine if the second measurement should be the owner's own. The Ubuntu 22.04 Actions job is not that machine.
 
+- Persist probe (Agent 53): two throwaway runs recorded in evidence/persist-preview.json. First run 48252357403 exited 2 on verifier insert. Second run 48274475064 completed: handoff to 2-of-3, bump ran and kept the committee, one-key refused (node custom 244/136), two keys emptied the committee. Verifier-key insert did not land (ledger-v9 1.0.2 v3/v4 only; live keys are v7). L4 for the landed and node-rejected steps.
 ## Still not done
 
 Independent audit. Preprod end-to-end. Institutional pilot. Mainnet. Replacing the committees on Mode 1, Mode 2, either hybrid-4s contract, or Grade 2s. A Grade 2s register, propose, or confirm. Hosted proving.

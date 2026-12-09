@@ -27,3 +27,5 @@ What the circuit enforces and what it assumes: [docs/ENFORCES.md](docs/ENFORCES.
 
 Repo: https://github.com/BikramBiswas786/qvitrn-mode1
 MIP: https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462 (open, not accepted)
+
+Persist probe (2026-12-09): evidence/persist-preview.json records two throwaway runs. Run 48274475064 deployed dd9823e0…, handed off to length 3 threshold 2, ran bump (tx 6b6d769a…), refused one key with node custom errors 244 and 136, and let two keys empty the committee. Verifier-key insert did not keep the counter (v7 header vs ledger-v9 1.0.2). Not in evidence/runs.json.
