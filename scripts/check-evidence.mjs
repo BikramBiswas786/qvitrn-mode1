@@ -14,6 +14,7 @@ import { ContractState } from "@midnightntwrk/ledger-v9";
 import { indexerAuthorityLookup, verifyRunsFile } from "./evidence-verify.mjs";
 import { recordProblems } from "./maintenance-record.mjs";
 import { negativeProblems } from "./probes/check-negative.mjs";
+import { governedProblems } from "./probes/check-governed.mjs";
 
 const INDEXER = process.env.INDEXER_URL || "https://indexer.preview.midnight.network/api/v4/graphql";
 const ACTION_LIMIT = 200;
@@ -192,4 +193,15 @@ if (existsSync(negativePath)) {
     console.log("negative.json ok");
   }
 }
-process.exit(missing || other || unlisted || testerProblems || maintenanceProblems || negativeCount ? 1 : 0);
+let governedCount = 0;
+const governedPath = new URL("../evidence/governed-lock.json", import.meta.url);
+if (existsSync(governedPath)) {
+  const problems = governedProblems(JSON.parse(readFileSync(governedPath, "utf8")));
+  if (problems.length) {
+    governedCount = problems.length;
+    for (const problem of problems) console.log(`  FAIL governed ${problem}`);
+  } else {
+    console.log("governed-lock.json ok");
+  }
+}
+process.exit(missing || other || unlisted || testerProblems || maintenanceProblems || negativeCount || governedCount ? 1 : 0);
