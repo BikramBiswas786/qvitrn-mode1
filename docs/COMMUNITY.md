@@ -39,7 +39,7 @@ Re-run 7 December 2026 (IST), commit `5d062bb`:
   - Mode 1 `f125cd8d…` committee length 1, `account-a` 18, `account-user` 7, `user` 0
   - Mode 2 `7e676d25…` committee length 1, `account-a` 17, `account-user` 8, `user` 0
   - Grade 2 `8d15ef41…` committee length 0
-- `npm run check-evidence` on 7 December: `found 83, missing 0, other-contract 0, unlisted 0`. Commit `1efe0e4` printed `found 98`. Tag `preview-phase-2026-12-09` printed `found 106`. Before the hybrid-6 deploy and lock the line was `found 107`. This tree prints `found 109, missing 0, other-contract 0, unlisted 0`.
+- `npm run check-evidence` on 7 December: `found 83, missing 0, other-contract 0, unlisted 0`. Commit `1efe0e4` printed `found 98`. Tag `preview-phase-2026-12-09` printed `found 106`. Before the hybrid-6 deploy and lock the line was `found 107`. This tree prints `found 111, missing 0, other-contract 0, unlisted 0`. Before register and issue the line was `found 109`.
 
 Balances can change if someone spends later. The committee lengths and the evidence counts are the checks.
 

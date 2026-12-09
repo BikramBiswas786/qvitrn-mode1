@@ -327,7 +327,7 @@
     },
     "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df": {
       "profile": "hybrid-6",
-      "status": "Normative profile. Immutable lock before any issue. Same-account checks on nft-move, sft-move, and data-move. Cursor stores the intent. data-set is minter-only. No register and no spend on this address. Minter account 6434c5e521262eab79a6d456fa09cbee9a706b13734e3c64dcf5d464cbeb6c31. Ed25519 is still the circuit check. Verifier hashes are the indexed keys. The source file matches the file compiled by prove-run 5e81baac. This record is not a local recompile.",
+      "status": "Normative profile. Immutable lock before issue. Register and issue 25 are run 48319799409. Same-account checks are in the circuit (L3 self sft-move refusal). Cursor stores the intent. data-set is minter-only. No self-move was submitted. Minter account 6434c5e521262eab79a6d456fa09cbee9a706b13734e3c64dcf5d464cbeb6c31. Ed25519 is still the circuit check.",
       "deployIndexerHash": "4cb4b47cd2455a25ab7aba68c01fc3070e3d6a0e06b68eaad0d36e59aa3f0774",
       "lockIndexerHash": "7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61",
       "lock": "immutable lock",
@@ -346,7 +346,9 @@
           "bytes": 3225,
           "sha256": "431bc38c49862f460d457f6dcd2de9e5c8b023c8eabecad2979d7c5ce21b7d5e"
         }
-      ]
+      ],
+      "registerIndexerHash": "019d7dcf1bc17a03030b5272a54d8fa977da31b996ce0a8f66e3a5d51319c9e2",
+      "issueIndexerHash": "4f96e43ebd7db73f2307e428871b8259e6ee7e9f2ea19a6e3a2cbf5da0ba68f4"
     }
   }
 }
