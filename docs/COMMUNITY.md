@@ -32,14 +32,14 @@ npm run check-evidence
 
 Re-run 7 December 2026 (IST), commit `5d062bb`:
 
-- `npm test` on that date: 25 pass, then 67 pass, fail 0. Commit `1efe0e4` (9 December 2026, Node v22.23.3) was 22 pass, then 52 pass (74). This integration is 26 pass, then 63 pass (89). `npm run test:circuits` is separate and was not run.
+- `npm test` on that date: 25 pass, then 67 pass, fail 0. Commit `1efe0e4` (9 December 2026, Node v22.23.3) was 22 pass, then 52 pass (74). An earlier line on this integration was 26 pass, then 63 pass (89). This run is 29 pass, then 63 pass (92). `npm run test:circuits` is separate and was not run.
 - `npm run keyof`: `ok c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1` and five `refused` lines
 - Python checker: `python3 checker/check-keyof.py` after `pip install -r checker/requirements.txt`. That is the path `npm test` runs. There is no `independent/keyof_check.py`.
 - `npm run read-preview`:
   - Mode 1 `f125cd8d…` committee length 1, `account-a` 18, `account-user` 7, `user` 0
   - Mode 2 `7e676d25…` committee length 1, `account-a` 17, `account-user` 8, `user` 0
   - Grade 2 `8d15ef41…` committee length 0
-- `npm run check-evidence` on 7 December: `found 83, missing 0, other-contract 0, unlisted 0`. Commit `1efe0e4` printed `found 98`. Tag `preview-phase-2026-12-09` printed `found 106`. This tree prints `found 107, missing 0, other-contract 0, unlisted 0`.
+- `npm run check-evidence` on 7 December: `found 83, missing 0, other-contract 0, unlisted 0`. Commit `1efe0e4` printed `found 98`. Tag `preview-phase-2026-12-09` printed `found 106`. Before the hybrid-6 deploy and lock the line was `found 107`. This tree prints `found 109, missing 0, other-contract 0, unlisted 0`.
 
 Balances can change if someone spends later. The committee lengths and the evidence counts are the checks.
 

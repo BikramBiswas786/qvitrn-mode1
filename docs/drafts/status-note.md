@@ -1,6 +1,6 @@
 # Status note (draft, not posted)
 
-`npm test` is 89 pass (26, then 63). `npm run test:circuits` is separate and needs Compact 0.37.0. `npm run check-evidence` prints found 107, missing 0, other-contract 0, unlisted 0, then `negative.json ok`. Tag `preview-phase-2026-12-09` printed found 106.
+`npm test` is 92 pass (29, then 63). `npm run test:circuits` is separate and needs Compact 0.37.0. `npm run check-evidence` prints found 109, missing 0, other-contract 0, unlisted 0, then `negative.json ok`. Before the hybrid-6 deploy and lock the line was found 107. Tag `preview-phase-2026-12-09` printed found 106.
 
 hybrid-5 `8b6b569d…` is the current profile. hybrid-4s is legacy. Grade 2s `949d4b7a…` is deployed, one key, not usable for governance. Grade 2 `8d15ef41…` is one proof, not dual control.
 

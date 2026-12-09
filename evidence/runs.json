@@ -724,6 +724,22 @@
           "indexerHash": "29ec12457b5189efe0b09276a8b3e3149710438d3daafe3db1a6893c2f92ec67"
         }
       ]
+    },
+    {
+      "run": "48310650017",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48310650017",
+      "label": "hybrid-6 Preview deploy and immutable maintenance lock. idOf left authorityTx null. The indexer ContractUpdate identifier is recorded. No issue and no spend.",
+      "profile": "hybrid6",
+      "compiler": "0.37.0",
+      "contract": "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df",
+      "deployTx": "00a30fe28deb9fb93c0bcdceae3c865a2670262f11f15c011afb95f0f50d854319",
+      "calls": [
+        {
+          "step": "maintenance-update",
+          "tx": "00a19d8032669f15fc7d168849aef4c3c1659d078d27f42ec501d2fbbb039e5513",
+          "indexerHash": "7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61"
+        }
+      ]
     }
   ]
 }
