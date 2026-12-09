@@ -16,8 +16,8 @@ Audit page: https://app.notion.com/p/42fa7a14f4738100a0b5f1db24b3011c
 | 05-grade-1.md | Grade 1 | none | Reserved name. Not specified. | Not in the evidence index |
 | 06-grade-2.md | Grade 2 | 8d15ef41... | Officer rule plus empty-committee lock | In the evidence index |
 | 07-hybrid-4.md | hybrid-4 | none | Key-bytes draft. Refused on purpose. | Never deployed |
-| 08-hybrid-4s.md | hybrid-4s (Option S) | ca9d320d..., 36b1f29b... | Current profile. Account id comes from the secret. | In the evidence index, with proved spends |
-| 09-hybrid-5.md | hybrid-5 | 8b6b569d... | Same account id as hybrid-4s, plus a scheme word. Immutable lock. | Deploy, lock, register, issue, transfer, nft, sft, data, and a seed-only recovery transfer are in evidence/runs.json. |
+| 08-hybrid-4s.md | hybrid-4s (Option S) | ca9d320d..., 36b1f29b... | Legacy. Account id comes from the secret. Not the current profile. | In the evidence index, with proved spends |
+| 09-hybrid-5.md | hybrid-5 | 8b6b569d... | Current profile. Same account id as hybrid-4s, plus a scheme word. Immutable lock. | Deploy, lock, register, issue, transfer, nft, sft, data, and a seed-only recovery transfer are in evidence/runs.json. |
 
 Names answer different questions. A "hybrid" is the contract code. A "Mode" is how a spend is proven. A "Grade" is who can act. The immutable lock and the governed lock are maintenance settings, not models.
 
@@ -25,7 +25,7 @@ Names answer different questions. A "hybrid" is the contract code. A "Mode" is h
 
 - Node 22.6 or newer, npm, git, Python 3.
 - To compile: Compact compiler 0.37.0 (language 0.29.0).
-- To prove a spend: 16 GB of RAM or more, the Midnight proof server, and a disposable Preview wallet with tokens and DUST for fees. See SETUP.md.
+- To prove a spend: the Midnight proof server and a disposable Preview wallet with tokens and DUST for fees. One measured hybrid-5 seed-only recovery, on a GitHub-hosted `ubuntu-latest` runner, took wall 19m53s, peak RSS 3,541,096 kB, and process swaps 0, while that runner's own swap files were already in use. That is one machine, not a minimum. Key generation on a 16 GB Linux box (SETUP.md, 2026-12-06) is a different measurement. See [docs/benchmarks.md](../benchmarks.md).
 - Never use a wallet that holds real value.
 
 ## The five levels (each model guide says which apply)

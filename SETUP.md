@@ -20,7 +20,7 @@ Primary evidence is the indexer transaction hash of each run, re-checked by `npm
 
 ## Full guide
 
-Steps 1 to 7 are read-only or local: they send nothing. Only step 8 sends transactions (Midnight Preview only). Run every command from the repo root. Times below were measured on Linux x86_64 with 16 GB RAM (see "What was verified"); yours will differ.
+Steps 1 to 7 are read-only or local: they send nothing. Only step 8 sends transactions (Midnight Preview only). Run every command from the repo root. The 16 GB figure below is the machine used for key generation on 2026-12-06. It is not a minimum RAM requirement for a spend. One measured hybrid-5 recovery (`node chain-hybrid5-recover.mjs` on GitHub-hosted ubuntu-latest) took wall 19m53s, peak RSS 3,541,096 kB, process swaps 0, with the runner's swap files already in use. No minimum is invented from that single run. See [docs/benchmarks.md](docs/benchmarks.md).
 
 | Step | What | Sends a transaction? | Time here |
 |---|---|---|---|
