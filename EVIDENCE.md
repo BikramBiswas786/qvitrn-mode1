@@ -2,7 +2,7 @@
 
 The public evidence is the **indexer transaction hash** in each row, re-checked with `npm run check-evidence`. That command looks up the 33-byte identifier from `evidence/runs.json` on the public Preview indexer (`https://indexer.preview.midnight.network/api/v4/graphql`, `transactions(offset: { identifier })`) and prints the hash, block, time, contract, action type and, for a `ContractCall`, the circuit name in `entryPoint` (`register`, `spend`, `allow`, `mint`, and so on). A `ContractUpdate` has no `entryPoint`; it is a maintenance-authority change. After the listed lookups, the script also reads `contract.actions` for every contract in the file and reports any indexed action whose identifiers are not in `runs.json` as `UNLISTED`.
 
-Expected last line: `found 109, missing 0, other-contract 0, unlisted 0`, then `negative.json ok`. Run 48310650017 added the hybrid-6 deploy and lock. Before that run the line was found 107. Tag `preview-phase-2026-12-09` printed found 106, before run 48249070197. Commit `1efe0e4` printed found 98 (hybrid-5 register, issue, and transfer, before the later spends and Grade 2s). After the hybrid-5 deploy and maintenance update the count was found 94. The 8 December count before those two identifiers was `found 92`. The 7 December count was `found 83`. The throwaway handoff is not in `evidence/runs.json`.
+Expected last line: `found 111, missing 0, other-contract 0, unlisted 0`, then `negative.json ok`. Run 48319799409 added hybrid-6 register and issue. Before that run the line was found 109. Run 48310650017 added the hybrid-6 deploy and lock. Before that deploy the line was found 107. Tag `preview-phase-2026-12-09` printed found 106, before run 48249070197. Commit `1efe0e4` printed found 98 (hybrid-5 register, issue, and transfer, before the later spends and Grade 2s). After the hybrid-5 deploy and maintenance update the count was found 94. The 8 December count before those two identifiers was `found 92`. The 7 December count was `found 83`. The throwaway handoff is not in `evidence/runs.json`.
 
 The 12 run links below are labelled **private runner log (not public)**. They point at `BikramBiswas786/qvitrn-prove-run`, which stays private, and return 404 without access. Step names and account names still come from those logs, because the indexer does not name the account. `entryPoint` can be checked on the indexer without the private log.
 
@@ -327,4 +327,11 @@ Contract `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df`.
 | deploy | ContractDeploy | 467171 | 2026-12-09T13:38:00Z | `00a30fe28deb9fb93c0bcdceae3c865a2670262f11f15c011afb95f0f50d854319` | `4cb4b47cd2455a25ab7aba68c01fc3070e3d6a0e06b68eaad0d36e59aa3f0774` |
 | maintenance update | ContractUpdate | 467175 | 2026-12-09T13:38:24Z | `00a19d8032669f15fc7d168849aef4c3c1659d078d27f42ec501d2fbbb039e5513` | `7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61` |
 
-Committee length 0, threshold 1, counter 1. Locked before any issue. No register and no spend. The runner artifact left `authorityTx` null; the identifier above is the one the indexer returns for that `ContractUpdate`. Do not deploy another copy.
+Committee length 0, threshold 1, counter 1. Locked before any issue. Register and issue 25 are below. The deploy artifact left `authorityTx` null; the lock identifier is the one the indexer returns. Do not deploy another copy.
+
+| Step | Indexer action | Block | Identifier | Indexer hash |
+|---|---|---|---|---|
+| register | ContractCall `register` | 467679 | `00a7fe90eb321037e0cedd4099f48038d1ee48c14e4ade7fc6b6d961142dbaa5b1` | `019d7dcf1bc17a03030b5272a54d8fa977da31b996ce0a8f66e3a5d51319c9e2` |
+| issue 25 | ContractCall `spend` | 467734 | `002b6f1b350c12de05158d1e2c0a53649bdf1d93ac706c3806b41796d53d498fa2` | `4f96e43ebd7db73f2307e428871b8259e6ee7e9f2ea19a6e3a2cbf5da0ba68f4` |
+
+Run [48319799409](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48319799409). The script stored the indexer hash; the identifier is the last segment. A self `sft-move` is refused by the circuit (L3). It was not submitted.

@@ -35,7 +35,7 @@ npm run check-evidence
 npm run hybrid4:deploy-gate
 ```
 
-`hybrid4:deploy-gate` exits 2. That is correct. `check-evidence` must print `found 109, missing 0, other-contract 0, unlisted 0`. Before the hybrid-6 deploy and lock the line was found 107. Tag `preview-phase-2026-12-09` printed found 106. `npm test` is 92 pass, 0 fail (29, then 63). The Python checker is `checker/check-keyof.py`. There is no `independent/keyof_check.py`. `npm run test:circuits` is separate and needs Compact 0.37.0.
+`hybrid4:deploy-gate` exits 2. That is correct. `check-evidence` must print `found 111, missing 0, other-contract 0, unlisted 0`. Before register and issue the line was found 109. Before the hybrid-6 deploy and lock the line was found 107. Tag `preview-phase-2026-12-09` printed found 106. `npm test` is 92 pass, 0 fail (29, then 63). The Python checker is `checker/check-keyof.py`. There is no `independent/keyof_check.py`. `npm run test:circuits` is separate and needs Compact 0.37.0.
 
 ## What this standard is not
 

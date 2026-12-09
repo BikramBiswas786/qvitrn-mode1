@@ -4,7 +4,7 @@
 
 ## Done in this tree
 
-- Hybrid-5 register, issue, transfer, nft, sft, data, and two seed-only recovery transfers are in evidence/runs.json. `check-evidence` target: found 109, missing 0. That is found 107 plus the hybrid-6 deploy and lock. The phase tag printed found 106.
+- Hybrid-5 register, issue, transfer, nft, sft, data, and two seed-only recovery transfers are in evidence/runs.json. `check-evidence` target: found 111, missing 0. That is found 109 plus hybrid-6 register and issue. The phase tag printed found 106.
 - Grade 2s `949d4b7a…` is deployed, one key, not usable for governance. Four verifier-key SHA-256 values. No register or mint. Do not deploy another copy. The deploy maintenance key was not saved.
 - Throwaway `26a3cf6d…` read back a 3-key threshold-2 committee, refused one key, and a two-key update left an empty committee. The public JSON did not keep the node body for that one-key refusal.
 - Negative cases are in evidence/negative.json. Local asserts are L3. The expired-TTL replay is a node rejection, not a new inclusion. The four L3 cases produced no proof, so they were not submitted.
@@ -12,7 +12,7 @@
 - Preprod read-only results are in docs/runbooks/preprod.md. No Preprod transaction.
 - Audit scope is frozen at `preview-phase-2026-12-09`. No review has been done.
 - prove-run #2 and #4 are triaged in docs/review/prove-prs.md. Not merged.
-- Island-Ghost's 8 December review is answered in docs/review/island-ghost-2026-12-08.md. hybrid-6 is deployed at `58cd0ce8…` and locked empty (run 48310650017). No spend. hybrid-5 at `8b6b569d…` was not edited. Creating operations are refused unless the committee is empty or a governed lock. Custody tests do not touch the host keychain when `dir` is set.
+- Island-Ghost's 8 December review is answered in docs/review/island-ghost-2026-12-08.md. hybrid-6 is deployed at `58cd0ce8…`, locked empty, then register and issue 25 (runs 48310650017 and 48319799409). A self `sft-move` is an L3 circuit refusal. hybrid-5 at `8b6b569d…` was not edited. Creating operations are refused unless the committee is empty or a governed lock. Custody tests do not touch the host keychain when `dir` is set.
 
 ## Waiting on the owner
 

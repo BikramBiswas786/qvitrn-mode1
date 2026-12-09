@@ -740,6 +740,28 @@
           "indexerHash": "7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61"
         }
       ]
+    },
+    {
+      "run": "48319799409",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48319799409",
+      "label": "hybrid-6 register and issue 25. The script stored the indexer hash; the lookup identifier is the last segment. No self-move.",
+      "profile": "hybrid6",
+      "compiler": "0.37.0",
+      "contract": "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df",
+      "calls": [
+        {
+          "step": "register",
+          "tx": "00a7fe90eb321037e0cedd4099f48038d1ee48c14e4ade7fc6b6d961142dbaa5b1",
+          "indexerHash": "019d7dcf1bc17a03030b5272a54d8fa977da31b996ce0a8f66e3a5d51319c9e2"
+        },
+        {
+          "step": "issue",
+          "op": "issue",
+          "amount": "25",
+          "tx": "002b6f1b350c12de05158d1e2c0a53649bdf1d93ac706c3806b41796d53d498fa2",
+          "indexerHash": "4f96e43ebd7db73f2307e428871b8259e6ee7e9f2ea19a6e3a2cbf5da0ba68f4"
+        }
+      ]
     }
   ]
 }
