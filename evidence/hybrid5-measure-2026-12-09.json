@@ -1,0 +1,64 @@
+{
+  "run": "48249070197",
+  "network": "preview",
+  "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+  "lookupId": "00c85abd34919c2ec95627861b69606ec49d407cd5bd6c296aca6905f363c07eda",
+  "otherIdentifier": "00e437a774e2a7eebff04ba4dcbd5ff0955acf169c95bdbb73018fe59fcdca76d0",
+  "indexerHash": "29ec12457b5189efe0b09276a8b3e3149710438d3daafe3db1a6893c2f92ec67",
+  "block": 463456,
+  "level": "L4",
+  "note": "The transcript tx field is the indexer hash. check-evidence uses lookupId. The other identifier also resolves. Replay submitted with no id and no second indexed action. The second proof is a local assert, pq rejected, labeled L4 in the transcript only because the stack path contains node_modules.",
+  "transcript": {
+    "profile": "qvitrn-hybrid-5",
+    "network": "preview",
+    "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+    "account": "6434c5e521262eab79a6d456fa09cbee9a706b13734e3c64dcf5d464cbeb6c31",
+    "machine": "GitHub-hosted ubuntu-22.04 Linux X64 runs-on ubuntu-22.04",
+    "deletedLocal": [
+      "prior/secrets-live.json",
+      "secrets-live.json"
+    ],
+    "procedure": [
+      "Deleted local continuation files before this process started. This process refuses to run if either file is present.",
+      "Restored the account preimage chain from the Actions secret QVITRN_KEYS_JSON. The value is not in this transcript.",
+      "Derived the account with accountOf over qvitrn-account-seed4 and qvitrn-account4 and found that account in the ledger keyHash map.",
+      "Scanned secret_n for n = 1..32: keccak256 of qvitrn-secret-n, the seed, the contract id, the account, and n as 32-byte little endian. Compared keyOf (domain qvitrn-hybrid-key5) to the ledger commitment.",
+      "Spent transfer 1 with the matching preimage. The Ed25519 signing key is the one already registered for this account, read from the same Actions secret, and is not in this transcript."
+    ],
+    "found": true,
+    "checked": 7,
+    "calls": [
+      {
+        "step": "recover-transfer",
+        "op": "transfer",
+        "entryPoint": "spend",
+        "amount": "1",
+        "index": 7,
+        "tx": "29ec12457b5189efe0b09276a8b3e3149710438d3daafe3db1a6893c2f92ec67",
+        "submitWallMs": 251915
+      }
+    ],
+    "index": 7,
+    "spent": true,
+    "replaySameBytes": {
+      "submitted": true,
+      "layer": "L4",
+      "proofProduced": true,
+      "chainResult": true,
+      "where": "the same finalized bytes were submitted again inside the original TTL",
+      "tx": null
+    },
+    "secondProof": {
+      "attempted": true,
+      "proofProduced": true,
+      "submitted": false,
+      "layer": "L4",
+      "chainResult": false,
+      "message": "spend refused: ContractExecutionError: failed assert: pq rejected\n    at runLedger9Call (file:///home/runner/work/qvitrn-prove-run/qvitrn-prove-run/node_modules/@midnightntwrk/midnight-js-contracts/dist/index.js:4539:15)\n    at async callTxFn (file:///hom",
+      "note": "the node or the wallet rejected the second proof"
+    },
+    "balance": "22",
+    "holderBalance": "3",
+    "confirmed": true
+  }
+}

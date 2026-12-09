@@ -31,7 +31,7 @@ Names answer different questions. A "hybrid" is the contract code. A "Mode" is h
 ## The five levels (each model guide says which apply)
 
 1. **Offline (about 10 minutes, no wallet, no compiler):** `npm ci`, `npm test`, `npm run keyof`, `pip install -r checker/requirements.txt`, `python3 checker/check-keyof.py`. Expected: 89 tests pass (26, then 63), fail 0; keyof matches `c734ab74…`; the Python checker prints the same digest. That Python path is the one `npm test` runs. There is no `independent/keyof_check.py`.
-2. **Read-only Preview (network, no wallet):** `npm run read-preview`, `npm run check-evidence`. Expected: found 106, missing 0, other-contract 0, unlisted 0, then `negative.json ok`. Commit `1efe0e4` printed found 98. The maintenance lines must match [evidence/maintenance.json](../../evidence/maintenance.json).
+2. **Read-only Preview (network, no wallet):** `npm run read-preview`, `npm run check-evidence`. Expected: found 107, missing 0, other-contract 0, unlisted 0, then `negative.json ok`. Tag `preview-phase-2026-12-09` printed found 106, before run 48249070197. Commit `1efe0e4` printed found 98. The maintenance lines must match [evidence/maintenance.json](../../evidence/maintenance.json).
 3. **Compile:** needs Compact compiler 0.37.0. `npm run test:circuits` type-checks the local profiles and runs those vectors. A compile with `--skip-zk` only type-checks. It is not a proof. See [TESTING.md](../../TESTING.md).
 4. **hybrid-4 refusal:** `npm run hybrid4:deploy-gate` must exit 2. That is the correct result. There is no `scripts/hybrid4-guards.test.mjs`.
 5. **Prove and submit on Preview:** needs proving hardware and a funded disposable wallet. Record the public transaction id. The desk page does not prove or submit.

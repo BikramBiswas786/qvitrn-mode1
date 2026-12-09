@@ -707,6 +707,23 @@
       "contract": "949d4b7abd0008f71413d4d95c240e061faa168c69a052a4419fd7d29b42e5b6",
       "deployTx": "00578145483459c65daf50b73f0a8843b3e2d92e300bc39bc5f7d19178941ba1d1",
       "calls": []
+    },
+    {
+      "run": "48249070197",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48249070197",
+      "label": "hybrid-5 seed-only recovery on GitHub-hosted Ubuntu 22.04. Second measurement. Not a rewrite of run 48184308524.",
+      "profile": "hybrid5",
+      "compiler": "0.37.0",
+      "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      "calls": [
+        {
+          "step": "spend",
+          "op": "recover-transfer",
+          "amount": "1",
+          "tx": "00c85abd34919c2ec95627861b69606ec49d407cd5bd6c296aca6905f363c07eda",
+          "indexerHash": "29ec12457b5189efe0b09276a8b3e3149710438d3daafe3db1a6893c2f92ec67"
+        }
+      ]
     }
   ]
 }
