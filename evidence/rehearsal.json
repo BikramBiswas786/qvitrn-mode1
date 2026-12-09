@@ -1,0 +1,19 @@
+{
+  "profile": "qvitrn-hybrid-7",
+  "status": "blocked",
+  "level": "L0",
+  "reason": "Preview rehearsal was not run. It needs three committee keys held off the repository, a Preview wallet with DUST, and authorization to publish the result.",
+  "address": null,
+  "steps": [
+    { "id": 1, "name": "baseline", "status": "not-run" },
+    { "id": 2, "name": "variant-build", "status": "not-run" },
+    { "id": 3, "name": "one-key-refused", "status": "not-run" },
+    { "id": 4, "name": "replace", "status": "not-run" },
+    { "id": 5, "name": "verify-after", "status": "not-run" },
+    { "id": 6, "name": "rollback", "status": "not-run" },
+    { "id": 7, "name": "authority-rotation", "status": "not-run" },
+    { "id": 8, "name": "empty-committee-contrast", "status": "not-run" },
+    { "id": 9, "name": "client-follow", "status": "not-run" }
+  ],
+  "secrets": "none"
+}
