@@ -1,0 +1,181 @@
+{
+  "note": "Fragment for the live hybrid-5 profile. Not evidence/runs.json. Agent 31 is editing that file on agent/31-runs (open PR 21, including commit eefe56d). Copy these tx values into runs.json when that file is free. tx is the last segment identifier, the same choice as run 48142905520 and the identifier check-evidence looks up. indexerHash is transaction.hash. For calls this run submitted, result.json stored the hash in its tx field, because that was the 64-hex string submitCallTx returned. The hash does not resolve through transactions(offset: { identifier }). The segment id does.",
+  "claimLevel": "Proved on Midnight Preview. Not preprod. Not mainnet. Not a second machine.",
+  "sourceRead": "contracts/qvitrn-hybrid-5.compact",
+  "sourceCircuits": ["register", "spend"],
+  "ops": {
+    "issue": "branch of export circuit spend, not its own circuit",
+    "transfer": "branch of export circuit spend, not its own circuit",
+    "nft-mint": "branch of export circuit spend, not its own circuit",
+    "nft-move": "branch of export circuit spend, not its own circuit",
+    "sft-mint": "branch of export circuit spend, not its own circuit",
+    "sft-move": "branch of export circuit spend, not its own circuit",
+    "data-set": "branch of export circuit spend, not its own circuit",
+    "data-move": "branch of export circuit spend, not its own circuit"
+  },
+  "redeployed": false,
+  "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+  "network": "preview",
+  "profile": "qvitrn-hybrid-5",
+  "compiler": "0.37.0",
+  "maintenanceCommittee": 0,
+  "prior": {
+    "run": "48142905520",
+    "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48142905520",
+    "calls": [
+      {
+        "step": "register",
+        "tx": "009f723ab86bb785f4b92c69f59beb4c226bd517af9b43cb63a124554fd08f94c1"
+      },
+      {
+        "step": "issue",
+        "op": "issue",
+        "amount": "25",
+        "tx": "0018b3a685c778a80cdbe03e133f3d1a8b793d73dcacfc23f8f3c5462574817d3e"
+      },
+      {
+        "step": "register-holder",
+        "tx": "001f298fee051ea9c46652467f7fcb8e83648ff5a9470c46347bf231b4fc9b7d52"
+      },
+      {
+        "step": "transfer",
+        "op": "transfer",
+        "amount": "1",
+        "tx": "0042e280492a81edc2042e944cff22df584ebe83dac9a5b2c8d2df038a7e6ab055"
+      }
+    ]
+  },
+  "run": "48184308524",
+  "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48184308524",
+  "artifact": "hybrid5-complete-public",
+  "calls": [
+    {
+      "step": "nft-mint",
+      "op": "nft-mint",
+      "entryPoint": "spend",
+      "amount": "0",
+      "token": "h5-nft-1",
+      "tx": "0044a672c6e30f1a0ad430755980f36670f264d8bc7eb59b6f50b8b25a5089d5de",
+      "indexerHash": "b15f0df8daadcc3488e920501d1c86862bbadedce7872745bc5de8efad97cab4",
+      "block": 458439,
+      "status": "SUCCESS",
+      "submittedByRun": "48179492391",
+      "observedByRun": "48184308524",
+      "note": "The chain accepted this spend. That run's script exited because the return was not a 64-hex string, so it did not record the id. Run 48184308524 found the call already on the ledger and did not mint again. Agent 31's open runs.json row for 48179492391 stores the first segment identifier 0079a2af1983f4f6b967b350f35c22b71d7f68228c96bd6841466440df9bba2467 of this same hash. This file uses the last segment identifier, matching run 48142905520."
+    },
+    {
+      "step": "nft-move",
+      "op": "nft-move",
+      "entryPoint": "spend",
+      "amount": "0",
+      "token": "h5-nft-1",
+      "tx": "00498a2c9a682e37ca0995be395c7e633969d49dd46c8e12f96843a95a9f6e7e71",
+      "indexerHash": "d2e3adaadaab263b5d23691fc0a8f475975ceb909cb2af8fe368c3ac1d7ddf61",
+      "scriptTx": "d2e3adaadaab263b5d23691fc0a8f475975ceb909cb2af8fe368c3ac1d7ddf61",
+      "block": 458762,
+      "status": "SUCCESS",
+      "wallMs": 300229
+    },
+    {
+      "step": "sft-mint",
+      "op": "sft-mint",
+      "entryPoint": "spend",
+      "amount": "7",
+      "token": "h5-sft-1",
+      "tx": "00a12e012984db5e6dbba5be93a7e0bfcdfc33962ba01ab0b417932899b66b42a3",
+      "indexerHash": "99d15026eee8640d242de7c4d2e586f2729bb55f07480241a37b1bc7a90d9b8c",
+      "scriptTx": "99d15026eee8640d242de7c4d2e586f2729bb55f07480241a37b1bc7a90d9b8c",
+      "block": 458814,
+      "status": "SUCCESS",
+      "wallMs": 311164
+    },
+    {
+      "step": "sft-move",
+      "op": "sft-move",
+      "entryPoint": "spend",
+      "amount": "3",
+      "token": "h5-sft-1",
+      "tx": "00b7530c6ffd49f7e79f42e6e7bc68256f376832b352ede8142b4e2780b6a004af",
+      "indexerHash": "c4fd676fe89c758f803e271f94b10ac2ba3fdcaa1d5734ae49ace87fdc4be687",
+      "scriptTx": "c4fd676fe89c758f803e271f94b10ac2ba3fdcaa1d5734ae49ace87fdc4be687",
+      "block": 458860,
+      "status": "SUCCESS",
+      "wallMs": 276650
+    },
+    {
+      "step": "data-set",
+      "op": "data-set",
+      "entryPoint": "spend",
+      "amount": "0",
+      "token": "h5-rec-1",
+      "tx": "006979c10d82e84ba4fc174add1fa82224cae23f4f3e10a6180120b961e568a238",
+      "indexerHash": "8c4c2bc0193ced2c69297e17507c63844579c2822b98aa23e951e167fa61c208",
+      "scriptTx": "8c4c2bc0193ced2c69297e17507c63844579c2822b98aa23e951e167fa61c208",
+      "block": 458908,
+      "status": "SUCCESS",
+      "wallMs": 288111
+    },
+    {
+      "step": "data-move",
+      "op": "data-move",
+      "entryPoint": "spend",
+      "amount": "0",
+      "token": "h5-rec-1",
+      "tx": "00337b93b7ad09dcf9d097f7d4bb6fcec8487ad35bad5ce952d2628d370f6fb213",
+      "indexerHash": "5508937c320f31608c195ec797d55676259194e2910435a892cd7d75f23081e8",
+      "scriptTx": "5508937c320f31608c195ec797d55676259194e2910435a892cd7d75f23081e8",
+      "block": 458954,
+      "status": "SUCCESS",
+      "wallMs": 275174
+    }
+  ],
+  "ledgerAfterCalls": {
+    "minterBalance": "24",
+    "holderBalance": "1",
+    "nftOwner": "holder",
+    "sftMinter": "4",
+    "sftHolder": "3",
+    "recordOwner": "holder"
+  },
+  "recovery": {
+    "transcript": "evidence/hybrid5-recover-transcript.json",
+    "step": "recover-transfer",
+    "op": "transfer",
+    "entryPoint": "spend",
+    "amount": "1",
+    "tx": "00ac2e5103834c5b89e0d3ff61b08f4b178513b362e3ee5037c05f6abaaf4fddeb",
+    "indexerHash": "b90a07a14027d20b82dad87f4f2ec690a369e01472d64e5f8fdb3db5fb44580c",
+    "scriptTx": "b90a07a14027d20b82dad87f4f2ec690a369e01472d64e5f8fdb3db5fb44580c",
+    "block": 459153,
+    "status": "SUCCESS",
+    "submitWallMs": 297351,
+    "scanChecked": 6,
+    "scanMatched": true,
+    "confirmed": true,
+    "balanceAfter": "23",
+    "holderBalanceAfter": "2",
+    "localCopiesDeletedFirst": true
+  },
+  "machine": {
+    "name": "GitHub-hosted ubuntu-latest",
+    "secondMachine": false,
+    "swapFileEnabledByWorkflow": "10G /swap2",
+    "swapUsed": true,
+    "swapAtEnd": {
+      "/swapfile": "3G size, 1.2G used",
+      "/swap2": "10G size, 1.2G used"
+    },
+    "swapFreeMinKb": 7397652,
+    "swapTotalKb": 13631480,
+    "timeV": {
+      "command": "node chain-hybrid5-recover.mjs",
+      "elapsed": "19:52.87",
+      "maxRssKb": 3541096,
+      "userSeconds": 891.95,
+      "systemSeconds": 7.88,
+      "swaps": 0,
+      "exit": 0
+    },
+    "swapNote": "System swap was in use on the runner. /usr/bin/time -v reported Swaps 0 for the recovery node process. That field is the process counter, not the system swap total. The minimum sampled SwapFree during the job was 7397652 kB of 13631480 kB, so about 6.0 GB of swap was occupied at the tightest sample. That sample covers the whole job, including the earlier proofs, not only the recovery spend."
+  }
+}

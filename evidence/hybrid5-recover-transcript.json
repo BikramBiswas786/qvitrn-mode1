@@ -1,0 +1,36 @@
+{
+  "profile": "qvitrn-hybrid-5",
+  "network": "preview",
+  "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+  "account": "6434c5e521262eab79a6d456fa09cbee9a706b13734e3c64dcf5d464cbeb6c31",
+  "machine": "GitHub-hosted ubuntu-latest",
+  "deletedLocal": [
+    "prior/secrets-live.json",
+    "secrets-live.json"
+  ],
+  "procedure": [
+    "Deleted local continuation files before this process started. This process refuses to run if either file is present.",
+    "Restored the account preimage chain from the Actions secret QVITRN_KEYS_JSON. The value is not in this transcript.",
+    "Derived the account with accountOf over qvitrn-account-seed4 and qvitrn-account4 and found that account in the ledger keyHash map.",
+    "Scanned secret_n for n = 1..32: keccak256 of qvitrn-secret-n, the seed, the contract id, the account, and n as 32-byte little endian. Compared keyOf (domain qvitrn-hybrid-key5) to the ledger commitment.",
+    "Spent transfer 1 with the matching preimage. The Ed25519 signing key is the one already registered for this account, read from the same Actions secret, and is not in this transcript."
+  ],
+  "found": true,
+  "checked": 6,
+  "calls": [
+    {
+      "step": "recover-transfer",
+      "op": "transfer",
+      "entryPoint": "spend",
+      "amount": "1",
+      "index": 6,
+      "tx": "b90a07a14027d20b82dad87f4f2ec690a369e01472d64e5f8fdb3db5fb44580c",
+      "submitWallMs": 297351
+    }
+  ],
+  "index": 6,
+  "spent": true,
+  "balance": "23",
+  "holderBalance": "2",
+  "confirmed": true
+}
