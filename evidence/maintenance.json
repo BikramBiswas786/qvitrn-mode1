@@ -301,7 +301,28 @@
       "threshold": 1,
       "counter": 0,
       "committeeKeySha256": [],
-      "verifierKeys": [],
+      "verifierKeys": [
+        {
+          "op": "confirm",
+          "bytes": 3225,
+          "sha256": "2e40973a36b46f83989e8cc82cc01c0120b862c9eaabbf3302235a4165a2ccf2"
+        },
+        {
+          "op": "propose",
+          "bytes": 3225,
+          "sha256": "ff86f28721efd604cb4d99d5705c09083344d6b7352bbb9ac8daf8ce69a0df33"
+        },
+        {
+          "op": "registerA",
+          "bytes": 2073,
+          "sha256": "63fe1995382c9f0fd29ce56e7c82c848693644bdb0c169ac937c985b5ef4eb0e"
+        },
+        {
+          "op": "registerB",
+          "bytes": 2073,
+          "sha256": "172e08039c41d5782a685a0c6571baa170b25070b98fab11c3625b19728884a8"
+        }
+      ],
       "note": "Indexer returned committee kind SCHNORR and did not return key bytes on this query, so no committee-key SHA-256 is claimed."
     }
   }
