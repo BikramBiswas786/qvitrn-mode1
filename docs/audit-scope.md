@@ -10,7 +10,7 @@ Anything committed after that tag is outside this freeze until the owner points 
 2. `keyOf` for the published vector is `c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`. A different contract, account, or domain does not produce it.
 3. Maintenance labels match the committee: empty is an immutable lock, length at least 3 and threshold at least 2 is a governed lock, length 1 and threshold 1 is a one-key committee, and anything else is not an allowed maintenance state. A 2-of-2 is not a governed lock. Tests: `scripts/maintenance-record.test.mjs`.
 4. Evidence rows resolve on the Preview indexer. `npm run check-evidence` at this tag: found 106, missing 0, other-contract 0, unlisted 0, then `negative.json ok`.
-5. hybrid-5 is the current profile. Its deployed address `8b6b569d…` is an immutable lock. The circuit checks Ed25519, not ML-DSA.
+5. hybrid-6 is the specified profile and is not deployed. hybrid-5 `8b6b569d…` is an immutable lock and still checks Ed25519, not ML-DSA. Its `nft-move`, `sft-move`, and `data-move` branches do not reject the same account.
 6. Grade 2 `8d15ef41…` is one mint proof, not dual control. Grade 2s `949d4b7a…` is one maintenance key. Neither is an institutional control.
 7. A local circuit assert is L3. A node response or a landed transaction is L4. `evidence/negative.json` keeps that split.
 

@@ -38,8 +38,10 @@ test("a Mode 1 commitment does not open the Mode 2 domain string", () => {
   assert.equal(MODE2_DOMAIN, "qvitrn-rev-key3");
 });
 
-test("hybrid-5 is the only active profile", () => {
-  assert.deepEqual(activeProfiles().map((row) => row.id), ["hybrid-5"]);
+test("hybrid-6 is specified and not deployed; hybrid-5 is legacy", () => {
+  assert.deepEqual(activeProfiles().map((row) => row.id), []);
+  assert.equal(PROFILES.find((row) => row.id === "hybrid-6").status, "specified");
+  assert.equal(PROFILES.find((row) => row.id === "hybrid-5").status, "legacy");
   assert.equal(PROFILES.find((row) => row.id === "hybrid-4s").status, "legacy");
   assert.equal(PROFILES.find((row) => row.id === "hybrid-4").status, "refused");
 });

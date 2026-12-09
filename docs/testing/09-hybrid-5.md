@@ -1,6 +1,6 @@
 # hybrid-5
 
-Current profile: `qvitrn-hybrid-5`. Contract: [contracts/qvitrn-hybrid-5.compact](../../contracts/qvitrn-hybrid-5.compact). Deployed on Midnight Preview at `8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e`. Immutable lock. hybrid-4s is legacy.
+Deployed profile: `qvitrn-hybrid-5`. Contract: [contracts/qvitrn-hybrid-5.compact](../../contracts/qvitrn-hybrid-5.compact). Midnight Preview `8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e`. Immutable lock. Not the normative circuit. [contracts/qvitrn-hybrid-6.compact](../../contracts/qvitrn-hybrid-6.compact) is specified and not deployed. It adds the same-account checks and stores the intent in `cursor`. hybrid-4s is legacy.
 
 L4 actions, all in evidence/runs.json:
 

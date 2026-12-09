@@ -33,10 +33,29 @@ export function assertAuthorityLocked(authority, address = "the contract") {
   return true;
 }
 
-/** Gate used by every spend: `issue` needs a locked authority; other ops do not. */
+const MINT_OPS = new Set(["issue", "nft-mint", "sft-mint", "data-set"]);
+
+/** Empty committee, or length at least 3 and threshold at least 2. A 1-of-1 and a 2-of-2 are refused. */
+export function authorityAllowsMint(authority) {
+  if (!authority || !Array.isArray(authority.committee)) return false;
+  const length = authority.committee.length;
+  const threshold = Number(authority.threshold);
+  if (length === 0) return true;
+  return length >= 3 && threshold >= 2;
+}
+
+/** Gate used before a creating op. issue, nft-mint, sft-mint, and data-set need a conforming committee. */
 export async function issueGate(op, indexer, address, fetchImpl = fetch) {
-  if (op !== "issue") return true;
-  return assertAuthorityLocked(await authorityOf(indexer, address, fetchImpl), address.slice(0, 8) + "…");
+  if (!MINT_OPS.has(op)) return true;
+  const authority = await authorityOf(indexer, address, fetchImpl);
+  if (!authorityAllowsMint(authority)) {
+    const length = authority?.committee?.length;
+    const why = authority
+      ? `still has a maintenance committee of length ${length} (a deploy key can replace its verifier keys). Lock it first.`
+      : "the indexer shows no maintenance authority";
+    throw new Error(`REFUSED: ${address.slice(0, 8)}… ${why} Not issuing.`);
+  }
+  return true;
 }
 
 const asKey = (value) => {
