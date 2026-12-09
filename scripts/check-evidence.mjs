@@ -8,11 +8,12 @@
 // hash and block, and contract calls must touch the recorded contract. Labels
 // ("deploy": "tester, non-canonical", "conforming", "feeWallets": 1, "token": "fungible") are checked too.
 // Usage: node scripts/check-evidence.mjs [runId]
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { ContractState } from "@midnightntwrk/ledger-v9";
 import { indexerAuthorityLookup, verifyRunsFile } from "./evidence-verify.mjs";
 import { recordProblems } from "./maintenance-record.mjs";
+import { negativeProblems } from "./probes/check-negative.mjs";
 
 const INDEXER = process.env.INDEXER_URL || "https://indexer.preview.midnight.network/api/v4/graphql";
 const ACTION_LIMIT = 200;
@@ -180,4 +181,15 @@ for (const name of readdirSync(dir).filter((f) => /^runs-\d{4}-\d{2}-\d{2}\.json
   for (const problem of result.problems) console.log(`  FAIL ${problem}`);
   testerProblems += result.problems.length;
 }
-process.exit(missing || other || unlisted || testerProblems || maintenanceProblems ? 1 : 0);
+let negativeCount = 0;
+const negativePath = new URL("../evidence/negative.json", import.meta.url);
+if (existsSync(negativePath)) {
+  const problems = negativeProblems(JSON.parse(readFileSync(negativePath, "utf8")));
+  if (problems.length) {
+    negativeCount = problems.length;
+    for (const problem of problems) console.log(`  FAIL negative ${problem}`);
+  } else {
+    console.log("negative.json ok");
+  }
+}
+process.exit(missing || other || unlisted || testerProblems || maintenanceProblems || negativeCount ? 1 : 0);

@@ -2,7 +2,7 @@
 
 The public evidence is the **indexer transaction hash** in each row, re-checked with `npm run check-evidence`. That command looks up the 33-byte identifier from `evidence/runs.json` on the public Preview indexer (`https://indexer.preview.midnight.network/api/v4/graphql`, `transactions(offset: { identifier })`) and prints the hash, block, time, contract, action type and, for a `ContractCall`, the circuit name in `entryPoint` (`register`, `spend`, `allow`, `mint`, and so on). A `ContractUpdate` has no `entryPoint`; it is a maintenance-authority change. After the listed lookups, the script also reads `contract.actions` for every contract in the file and reports any indexed action whose identifiers are not in `runs.json` as `UNLISTED`.
 
-Expected last line after the hybrid-5 deploy and maintenance update: `found 94, missing 0, other-contract 0, unlisted 0`. The 8 December count before those two identifiers was `found 92`. The 7 December count was `found 83`.
+Expected last line: `found 106, missing 0, other-contract 0, unlisted 0`, then `negative.json ok`. Commit `1efe0e4` printed found 98 (hybrid-5 register, issue, and transfer, before the later spends and Grade 2s). After the hybrid-5 deploy and maintenance update the count was found 94. The 8 December count before those two identifiers was `found 92`. The 7 December count was `found 83`. The throwaway handoff is not in `evidence/runs.json`.
 
 The 12 run links below are labelled **private runner log (not public)**. They point at `BikramBiswas786/qvitrn-prove-run`, which stays private, and return 404 without access. Step names and account names still come from those logs, because the indexer does not name the account. `entryPoint` can be checked on the indexer without the private log.
 
@@ -284,4 +284,34 @@ Contract `8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e`.
 | deploy | ContractDeploy | 454399 | `0034c9ba3c49eaaf4c9dbb499cca7e0b407c852471c35fb287ca0f4f8d5731ed99` | `a6d39eab2e9c2209dfd8b05ca7dc89adf6b05c8227b0546184effebe6e9f68e6` |
 | maintenance update | ContractUpdate | 454403 | `009a3742cda1b33fe0aa924644410a28e9de7f88910eb66436dd89b2fbe89e6010` | `7df9801ac407c2c2b899aec3b28623aff31fac957a15ddecf22a12247c1d5da9` |
 
-Committee length 0, threshold 1, counter 1. No `ContractCall`. No register, issue, or spend. The circuit still checks Ed25519. An empty committee cannot take a later verifier key, so a lattice check is a new profile.
+Committee length 0, threshold 1, counter 1. An empty committee cannot take a later verifier key, so a lattice check is a new profile. The circuit still checks Ed25519.
+
+Later calls on the same contract. Lookup identifiers are the ones `npm run check-evidence` resolves. nft, sft, and data are branches of `spend`, not separate circuits.
+
+| Step | Run | Indexer action | Block | Identifier | Indexer hash |
+|---|---|---|---|---|---|
+| register | 48142905520 | ContractCall `register` | 456495 | `009f723ab86bb785f4b92c69f59beb4c226bd517af9b43cb63a124554fd08f94c1` | `243dcd970d8192f5564d6724a31c065f191b86ea4be38a5668cad61023487850` |
+| issue 25 | 48142905520 | ContractCall `spend` | 456551 | `0018b3a685c778a80cdbe03e133f3d1a8b793d73dcacfc23f8f3c5462574817d3e` | `af666d5f7cc94b2104802f79494558988f6c8ffc89f18a6c56b86c5962287a0b` |
+| register-holder | 48142905520 | ContractCall `register` | 456586 | `001f298fee051ea9c46652467f7fcb8e83648ff5a9470c46347bf231b4fc9b7d52` | `322e60b5fb8482c35dd2ad50005e7402ff01555846a68eee5fd2d48a8e7fca8a` |
+| transfer 1 | 48142905520 | ContractCall `spend` | 456645 | `0042e280492a81edc2042e944cff22df584ebe83dac9a5b2c8d2df038a7e6ab055` | `b689840892b95dd9e831935755df6bc93f8494501616603de297a22941548ded` |
+| nft-mint | 48179492391 | ContractCall `spend` | 458439 | `0079a2af1983f4f6b967b350f35c22b71d7f68228c96bd6841466440df9bba2467` | `b15f0df8daadcc3488e920501d1c86862bbadedce7872745bc5de8efad97cab4` |
+| nft-move | 48184308524 | ContractCall `spend` | 458762 | `00498a2c9a682e37ca0995be395c7e633969d49dd46c8e12f96843a95a9f6e7e71` | `d2e3adaadaab263b5d23691fc0a8f475975ceb909cb2af8fe368c3ac1d7ddf61` |
+| sft-mint 7 | 48184308524 | ContractCall `spend` | 458814 | `00a12e012984db5e6dbba5be93a7e0bfcdfc33962ba01ab0b417932899b66b42a3` | `99d15026eee8640d242de7c4d2e586f2729bb55f07480241a37b1bc7a90d9b8c` |
+| sft-move 3 | 48184308524 | ContractCall `spend` | 458860 | `00b7530c6ffd49f7e79f42e6e7bc68256f376832b352ede8142b4e2780b6a004af` | `c4fd676fe89c758f803e271f94b10ac2ba3fdcaa1d5734ae49ace87fdc4be687` |
+| data-set | 48184308524 | ContractCall `spend` | 458908 | `006979c10d82e84ba4fc174add1fa82224cae23f4f3e10a6180120b961e568a238` | `8c4c2bc0193ced2c69297e17507c63844579c2822b98aa23e951e167fa61c208` |
+| data-move | 48184308524 | ContractCall `spend` | 458954 | `00337b93b7ad09dcf9d097f7d4bb6fcec8487ad35bad5ce952d2628d370f6fb213` | `5508937c320f31608c195ec797d55676259194e2910435a892cd7d75f23081e8` |
+| recover-transfer 1 | 48184308524 | ContractCall `spend` | 459153 | `00ac2e5103834c5b89e0d3ff61b08f4b178513b362e3ee5037c05f6abaaf4fddeb` | `b90a07a14027d20b82dad87f4f2ec690a369e01472d64e5f8fdb3db5fb44580c` |
+
+The recovery transcript is `evidence/hybrid5-recover-transcript.json`. It names no seed. Its `tx` field is the indexer hash above, not the lookup identifier. The machine was GitHub-hosted ubuntu-latest. One measured spend from that run: wall about 19m53s, peak RSS 3,541,096 kB, `/usr/bin/time` swaps 0. The runner's swap files were already in use. There was no second machine.
+
+### Grade 2s
+
+[prove-run 48184541626](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48184541626). The job was cancelled after the address printed because the process did not exit. The deploy is on the indexer. Do not deploy another copy.
+
+Contract `949d4b7abd0008f71413d4d95c240e061faa168c69a052a4419fd7d29b42e5b6`.
+
+| Step | Indexer action | Block | Identifier | Indexer hash |
+|---|---|---|---|---|
+| deploy | ContractDeploy | 458720 | `00578145483459c65daf50b73f0a8843b3e2d92e300bc39bc5f7d19178941ba1d1` | `7f56c9455135eb4dc6962e4a453fe94e0ce9b4b6ae63dcce910ce6679091fb1d` |
+
+One Schnorr key, length 1, threshold 1, counter 0. Not an immutable lock. registerA, registerB, propose, and confirm have not been sent. A mint would be two transactions. Each circuit is one proof. The deploy maintenance key was not saved in the public artifact, so this committee cannot be replaced. Earlier Grade 2s attempts 48143233340 and 48172203709 failed before any transaction. They are not this contract.

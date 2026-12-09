@@ -17,7 +17,7 @@ The hash preimage is the part a quantum attacker does not get from the Ed25519 p
 
 - Mode 1, `f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c`, is the compatibility baseline. Domain `qvitrn-hybrid-key3`. Do not edit that source. Its committee is one key.
 - hybrid-4s, `ca9d320d…` and `36b1f29b…`, is the account-from-secret profile with Preview spends. Both committees are still one key.
-- hybrid-5, `8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e`, is the profile that puts a scheme word on the intent and keeps the hybrid-4s account id. It is deployed. Its committee is empty, so it cannot take a later verifier key. It has no spend yet. The circuit still checks Ed25519.
+- hybrid-5, `8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e`, is the profile that puts a scheme word on the intent and keeps the hybrid-4s account id. It is deployed. Its committee is empty, so it cannot take a later verifier key. Register, issue, and transfer are recorded in evidence/runs.json run 48142905520. The circuit still checks Ed25519.
 - Grade 2, `8d15ef41…`, adds two openings in one mint and an empty committee. One prover holds both secrets. That is not institutional dual control.
 - hybrid-4 is not part of the standard. The deploy gate exits 2.
 
@@ -35,7 +35,7 @@ npm run check-evidence
 npm run hybrid4:deploy-gate
 ```
 
-`hybrid4:deploy-gate` exits 2. That is correct. `check-evidence` must print `found 94, missing 0, other-contract 0, unlisted 0`.
+`hybrid4:deploy-gate` exits 2. That is correct. `check-evidence` must print `found 106, missing 0, other-contract 0, unlisted 0`. `npm test` is 89 pass, 0 fail (26, then 63). The Python checker is `checker/check-keyof.py`. There is no `independent/keyof_check.py`. `npm run test:circuits` is separate and needs Compact 0.37.0.
 
 ## What this standard is not
 

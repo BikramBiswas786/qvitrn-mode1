@@ -18,9 +18,9 @@ Q-VITRN is one standard with more than one profile. A new profile is how the sta
 | Grade 1 | none yet | none | [docs/testing/05-grade-1.md](testing/05-grade-1.md) | Not a token standard yet. No contract, no deployment, no evidence. |
 | hybrid-4 | qvitrn-hybrid-4.compact | keccak of caller-supplied key bytes | [docs/testing/07-hybrid-4.md](testing/07-hybrid-4.md) | Key-bytes draft, superseded. `npm run hybrid4:deploy-gate` exits 2 permanently. Never deployed. |
 | hybrid-4s | qvitrn-hybrid-4s.compact | account id from secret0 | [docs/testing/08-hybrid-4s.md](testing/08-hybrid-4s.md) | Current profile. `ca9d320d…` and `36b1f29b…`. Both still have a one-key committee. No third deploy until that authority is replaced. |
-| hybrid-5 | qvitrn-hybrid-5.compact | same account id as hybrid-4s, scheme word on the intent | [docs/testing/09-hybrid-5.md](testing/09-hybrid-5.md) | Reference profile at `8b6b569d…`. Immutable lock. No spend yet. The circuit still checks Ed25519. |
-| token-1 | qvitrn-token-1.compact | versioned, namespaced | `npm run compile:token1` and `npm test` | Compiles. Vectors refuse a missing, unknown, or downgraded profile. Not deployed. |
-| Local asset models | qvitrn-fungible-1, nft, nft-auth, sft-et, governance | local simulations | `npm test` | Local vectors only. Not chain evidence for every profile. |
+| hybrid-5 | qvitrn-hybrid-5.compact | same account id as hybrid-4s, scheme word on the intent | [docs/testing/09-hybrid-5.md](testing/09-hybrid-5.md) | Reference profile at `8b6b569d…`. Immutable lock. Register, issue, and transfer are recorded in evidence/runs.json run 48142905520. The circuit still checks Ed25519. |
+| token-1 | qvitrn-token-1.compact | versioned, namespaced | `npm run compile:token1` and `npm run test:circuits` | Compiles. Vectors refuse a missing, unknown, or downgraded profile. Not deployed. `npm test` does not run these circuit files. |
+| Local asset models | qvitrn-fungible-1, nft, nft-auth, sft-et, governance | local simulations | `npm run test:circuits` | Local vectors only. Not chain evidence for every profile. Needs Compact 0.37.0. Not part of `npm test`. |
 
 Rules:
 

@@ -7,10 +7,10 @@ Repo: `BikramBiswas786/qvitrn-mode1` (public). Hosted desk: <https://qvitrn-mode
 ```sh
 git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
 npm install                       # Node 22.6+; about 3 s with a warm npm cache
-npm test                          # two runs: 22 and 39 tests pass (about 10 s)
+npm test                          # two runs: 26 pass, then 63 pass (89 pass, 0 fail)
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer (about 3 s)
-npm run check-evidence            # last line after the hybrid-5 rows: found 94, missing 0, other-contract 0, unlisted 0
+npm run check-evidence            # last line: found 106, missing 0, other-contract 0, unlisted 0
 npm run desk                      # desk page on http://127.0.0.1:8080/
 ```
 
@@ -87,9 +87,11 @@ npm test
 Expected: two runs, both green (real output, summary lines only).
 
 ```
-ℹ tests 25   ℹ pass 25   ℹ fail 0      # src: custody, recovery policy, dummy-guard, successor, desk CLI
-ℹ tests 67   ℹ pass 67   ℹ fail 0      # scripts and ops: keyof, vectors, fungible/NFT/SFT/ET/governance, evidence, supply chain
+ℹ tests 26   ℹ pass 26   ℹ fail 0      # src plus hybrid-5 seed chain and profile
+ℹ tests 63   ℹ pass 63   ℹ fail 0      # scripts and ops, including committee and secret-scan
 ```
+
+That is the whole of `npm test`: 89 pass, 0 fail. Commit `1efe0e4` was 22 then 52 (74). `npm run test:circuits` is not part of this command. It needs Compact 0.37.0. Do not read a green `npm test` as those circuit files having run.
 
 The tests write only to temporary directories. The keychain test uses a fake keychain hook (`QVITRN_KEYCHAIN`), not your real keychain. No test touches the network except through fakes.
 
@@ -163,6 +165,8 @@ python3 -m venv .venv
 .venv/bin/python checker/check-keyof.py
 ```
 
+That path is `checker/check-keyof.py`. It is the Python checker that exists, and it is the file `npm test` runs from `scripts/supply-chain.test.mjs`. There is no `independent/keyof_check.py`.
+
 Expected: the same `ok c734ab74…` line and the same 5 `refused …` lines.
 
 To compute a commitment for your own test inputs (never paste a real secret):
@@ -226,7 +230,7 @@ Time: about 50 s (it looks up every listed transaction on the indexer).
 npm run check-evidence
 ```
 
-Expected last line (real output, 2026-12-07): `found 83, missing 0, other-contract 0, unlisted 0`. Above it, one `ok … | block … | hash …` line per transaction. EVIDENCE.md lists every row. The indexer hashes, not the private runner links, are the public evidence. The three identifiers added after the earlier `found 80` line are the hybrid-4s deploy, register, and issue on `ca9d320d…`. On 8 December 2026 the continue spends and the second hybrid-4s contract were added to evidence/runs.json; re-run `npm run check-evidence` and use that last line, not the 7 December count.
+Expected last line (real output, 2026-12-07): `found 83, missing 0, other-contract 0, unlisted 0`. Above it, one `ok … | block … | hash …` line per transaction. EVIDENCE.md lists every row. The indexer hashes, not the private runner links, are the public evidence. The three identifiers added after the earlier `found 80` line are the hybrid-4s deploy, register, and issue on `ca9d320d…`. On 8 December 2026 the continue spends and the second hybrid-4s contract were added to evidence/runs.json. On commit `1efe0e4`, evidence/runs.json also records hybrid-5 register, issue, and transfer (run 48142905520), and that checkout printed `found 98`. After the later hybrid-5 spends and the Grade 2s deploy, the last line is `found 106, missing 0, other-contract 0, unlisted 0`. Use that line, not the 7 December count. The throwaway handoff is in evidence/handoff-preview.json and is not one of those 106 rows.
 
 If you compiled Mode 1 with keys (step 3), compare its verifier keys to the deployed contract:
 
@@ -484,4 +488,4 @@ Run on 2026-12-06 (IST) on Linux x86_64, 16 GB RAM, Node 24.22.1, npm 11.21.1, C
 - Steps 1, 2, 4 (JS and Python), 5, 5b (`check-evidence`), 7: run; outputs and times as shown.
 - Step 3: all three compiles without keys (exit 0, about 0.6 s each) and `compile:mode1:keys` (128 s; `spend.prover` 553,678,623 bytes, `register.prover` 276,840,654 bytes); `check-verifier-keys -- mode1` printed the two MATCH lines.
 - Step 6: `npm run desk` served the page (HTTP 200). `proof-server:check` with nothing on port 6300 printed the FAIL lines shown. Earlier the same day the local and hosted desk were rendered in headless Chrome 156 (Playwright) with the tab contents in the table, and with a stand-in server on 127.0.0.1:6300 the local desk showed "A proof server answers"; that browser check was not repeated for this revision.
-- Step 8: `npm test` 22 + 39 pass (guards, single-wallet tester file, resumable deploy, one record per contract, custody incl. the pending-secret fix, dummy-secret guard, authority gate, evidence verifier including `feeWallets: 1`, encoding vectors, workflow order). `tester:init` was run in a throwaway home folder (output above; no network call). The four refusals above, the missing-keys stop and the default-port refusal (`no proof server answered at http://127.0.0.1:6300/version`) were run and printed those lines. The indexed Preview transactions are `evidence/runs.json`, rechecked by `npm run check-evidence`.
+- Step 8: on 2026-12-06, `npm test` was 22 + 39 pass (guards, single-wallet tester file, resumable deploy, one record per contract, custody incl. the pending-secret fix, dummy-secret guard, authority gate, evidence verifier including `feeWallets: 1`, encoding vectors, workflow order). That count is not the current one. A later check on this integration printed `ℹ tests 26` then `ℹ tests 63` (89 pass, 0 fail), after the hybrid-5 seed-chain tests, the committee tests, and the secret-scan tests. `npm run test:circuits` was not run. `tester:init` was run in a throwaway home folder (output above; no network call). The four refusals above, the missing-keys stop and the default-port refusal (`no proof server answered at http://127.0.0.1:6300/version`) were run and printed those lines. The indexed Preview transactions are `evidence/runs.json`, rechecked by `npm run check-evidence`.

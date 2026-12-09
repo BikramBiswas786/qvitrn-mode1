@@ -25,7 +25,7 @@ secret_n = keccak256([pad(32, "qvitrn-secret-n"), seed, contractId, account, n])
 
 ## What you can test
 - Level 1: `npm ci && npm test && npm run keyof && pip install -r checker/requirements.txt && python3 checker/check-keyof.py`. The Python checker is the Mode 1 vector (`c734ab74…`). There is no `independent/keyof_check.py`.
-- Level 2: `npm run read-preview` and `npm run check-evidence` (found 92, missing 0, unlisted 0). Verified on the indexer on 8 December 2026: both hybrid-4s contracts are a one-key committee, length 1, threshold 1, counter 0. That is not an immutable lock and not a governed lock.
+- Level 2: `npm run read-preview` and `npm run check-evidence` (found 106, missing 0, other-contract 0, unlisted 0 on this integration; found 98 on commit `1efe0e4`). On 8 December 2026 the same check was found 92, and both hybrid-4s contracts were a one-key committee, length 1, threshold 1, counter 0. That is not an immutable lock and not a governed lock. Their deploy keys were not saved, so those committees cannot be replaced.
 - Level 4: `npm run hybrid4:deploy-gate` exits 2. That refuses hybrid-4. It is not a hybrid-4s circuit test. There is no `scripts/hybrid4-guards.test.mjs`.
 - Level 5: the desk page does not prove or submit. The proved spends already on these two contracts are the CI runs below. A new spend needs the proof server and a disposable wallet; do not deploy a third contract until the maintenance authority is replaced.
 
