@@ -57,6 +57,21 @@ export function nextKeyAllowed(next, current) {
   return !empty && hex(next) !== hex(current);
 }
 
+const SELF_MOVE = new Set(["nft-move", "sft-move", "data-move"]);
+
+/**
+ * Deployed hybrid-5 (`8b6b569d…`) does not reject these ops when recipient
+ * equals the sender. A self sft-move writes the pre-debit lot plus the amount,
+ * so the lot grows. Clients must refuse before they build a proof. The
+ * contract cannot be patched: its maintenance committee is empty.
+ */
+export function hybrid5SelfMoveRefused(op, account, recipient) {
+  if (!SELF_MOVE.has(op)) return false;
+  if (!(account instanceof Uint8Array) || !(recipient instanceof Uint8Array)) return false;
+  if (account.length !== 32 || recipient.length !== 32) return false;
+  return Buffer.from(account).equals(Buffer.from(recipient));
+}
+
 /** Mode 1 issue intent from scripts/keyof.mjs. Field order is that file, not a new encoding. */
 export function mode1IssueIntent(contract, account, nextKey) {
   return keccak_256(cat([

@@ -3,7 +3,7 @@ import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promise
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { confirmCustody, generateNextSecret, mayBroadcast, prepareSpendCustody, accountAfterCrash, automaticProfileMove, phoneCanProve } from "./custody.ts";
+import { confirmCustody, generateNextSecret, mayBroadcast, prepareSpendCustody, accountAfterCrash, automaticProfileMove, phoneCanProve, usesHostKeychain } from "./custody.ts";
 
 test("a failed passphrase does not arm a broadcast", async () => {
   const dir = await mkdtemp(join(tmpdir(), "qvitrn-custody-"));
@@ -20,6 +20,12 @@ test("a failed passphrase does not arm a broadcast", async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("a custom directory does not use the host keychain", () => {
+  assert.equal(usesHostKeychain({ dir: "/tmp/qvitrn-test" }, undefined), false);
+  assert.equal(usesHostKeychain({ dir: "/tmp/qvitrn-test" }, "/tmp/fake-keychain"), true);
+  assert.equal(usesHostKeychain({}, undefined), true);
 });
 
 test("the next secret is private and the backup seals before a broadcast is allowed", async () => {

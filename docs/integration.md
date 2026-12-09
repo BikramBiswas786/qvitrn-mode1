@@ -9,6 +9,7 @@ Package: `packages/qvitrn-core`, name `qvitrn-core`, version `0.1.0`. Not publis
 - `MODE2_DOMAIN` `qvitrn-rev-key3`. Passing that string to `keyOf` is not a Mode 2 `persistentHash`. A Mode 1 commitment does not open Mode 2. The persistentHash formula stays in `contracts/qvitrn-rev-3.compact` and is not reimplemented here.
 - Profile ids and statuses. `hybrid-5` is the only `active` profile. `hybrid-4s` is `legacy`. `hybrid-4` and `grade-1` are `refused`.
 - `lockName` and `maintenanceRecord`. The strings match `scripts/maintenance-record.mjs`, including `not an allowed maintenance state`.
+- `hybrid5SelfMoveRefused(op, account, recipient)`. True for `nft-move`, `sft-move`, and `data-move` when the recipient bytes equal the sender. Deployed hybrid-5 does not check this. A self `sft-move` credits the lot with the pre-debit balance plus the amount. Callers refuse before they build a proof. This is not a change to `8b6b569d…`.
 - `readMaintenance(address, { fetchImpl })`. It reads committee length, threshold, and counter from the public Preview indexer and returns the lock label. `verifierKeys` is empty. The SHA-256 of each raw verifier key stays in `scripts/check-evidence.mjs`, which has the ledger deserializer. This package does not fetch a seed and does not submit a transaction.
 
 ## Versions
