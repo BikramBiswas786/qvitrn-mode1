@@ -17,12 +17,12 @@ Each profile is **active**, **legacy**, or **refused**.
 | older Grade 2 | Preview `2cfa360b…` and `17e5377d…`. Committee length 1, as recorded in [docs/testing/06-grade-2.md](testing/06-grade-2.md). | legacy |
 | Grade 2 | `contracts/qvitrn-grade2.compact`, Preview `8d15ef41…`. Empty committee. | legacy |
 | hybrid-4 | `contracts/qvitrn-hybrid-4.compact`. Never deployed. `npm run hybrid4:deploy-gate` exits 2. | refused |
-| hybrid-4s | `contracts/qvitrn-hybrid-4s.compact`, Preview `ca9d320d…` and `36b1f29b…`. | active |
+| hybrid-4s | `contracts/qvitrn-hybrid-4s.compact`, Preview `ca9d320d…` and `36b1f29b…`. | legacy |
 | hybrid-5 | `contracts/qvitrn-hybrid-5.compact`, Preview `8b6b569d…`. | active |
 
 hybrid-1 through hybrid-3, Mode 1, Mode 2, and both Grade 2 generations above are the old profiles. They stay readable and verifiable. They are never edited and never redeployed in place. Grade 1 is a reserved name with no contract. token-1 compiles and is not deployed; it has no lifecycle status until it has an address.
 
-Active means a holder may register and sign on that profile. hybrid-4s is the current account-from-secret profile ([docs/testing/08-hybrid-4s.md](testing/08-hybrid-4s.md)). hybrid-5 keeps that account id and adds a scheme tag. Register, issue of 25, register-holder, and transfer of 1 are run `48142905520`. nft-mint, nft-move, sft-mint, sft-move, data-set, data-move, and a seed-only recovery transfer are runs `48179492391` and `48184308524`. All of those are in [evidence/runs.json](../evidence/runs.json). Each spend is one circuit.
+Active means a holder may register and sign on that profile. hybrid-5 is the current profile ([docs/testing/09-hybrid-5.md](testing/09-hybrid-5.md)). hybrid-4s is legacy: the same account-id formula, already deployed, not the profile a new registration should use ([docs/testing/08-hybrid-4s.md](testing/08-hybrid-4s.md)). hybrid-5 keeps that account id and adds a scheme tag. Register, issue of 25, register-holder, and transfer of 1 are run `48142905520`. nft-mint, nft-move, sft-mint, sft-move, data-set, data-move, and a seed-only recovery transfer are runs `48179492391` and `48184308524`. All of those are in [evidence/runs.json](../evidence/runs.json). Each spend is one circuit.
 
 Legacy means the history still verifies under the rules that created it. The client warns. It does not refuse a holder who still signs on that profile, and it does not retarget the signature onto another profile.
 
