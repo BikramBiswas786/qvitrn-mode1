@@ -16,7 +16,7 @@ How to test: [docs/testing/README.md](docs/testing/README.md) and [TESTING.md](T
 | Grade 2s | Deployed `949d4b7abd0008f71413d4d95c240e061faa168c69a052a4419fd7d29b42e5b6`. Run 48184541626. Maintenance is still one Schnorr key (length 1, threshold 1, counter 0). Not an immutable lock. The deploy maintenance key was not saved in the public artifact, so this committee cannot be replaced. register, propose, and confirm have not been sent. A mint is two transactions; each circuit is still one proof. The job was cancelled after the address was printed because the process did not exit. The indexer has the deploy. Do not deploy another copy. |
 | Audit | [docs/AUDIT.md](docs/AUDIT.md). Repo audit, not a third-party audit. |
 | Preprod | Not ready. |
-| Institutional pilot | Not ready. Grade 2 `8d15ef41…` is one proof. Grade 2s is deployed and still one maintenance key. A two-officer mint has not been sent. |
+| Institutional pilot | Not ready. Grade 2 `8d15ef41…` is one proof, not dual control. Grade 2s `949d4b7a…` is deployed, one key, not usable for governance. register, propose, and confirm have not been sent. |
 | Mainnet | Not authorized and not performed. |
 
 The proof server and the fee-wallet seed are the GitHub Actions secrets on [tester-run.yml](.github/workflows/tester-run.yml): `QVITRN_WALLET_SEED`, `QVITRN_TESTER_JSON`, `QVITRN_PASSPHRASE`. They are not files in this checkout. The Mode 1 maintenance key is not that wallet seed. Midnight samples it at deploy. Replacing `f125cd8d…` needs that saved key.

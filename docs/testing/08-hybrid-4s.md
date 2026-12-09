@@ -1,10 +1,10 @@
-# hybrid-4s (Option S): the current profile
+# hybrid-4s (Option S): legacy profile
 
 Source: contracts/qvitrn-hybrid-4s.compact.
 Contracts (Midnight Preview): ca9d320d... and 36b1f29b... (full ids are in the evidence index).
 
 ## What it is
-The account id is derived from the first secret, so ids cannot be squatted and do not depend on the signature scheme:
+Legacy. hybrid-5 is the current profile ([09-hybrid-5.md](09-hybrid-5.md)). This profile derived the account id from the first secret, so ids cannot be squatted and do not depend on the signature scheme:
 
 ```text
 accountSeed = keccak256([pad(32, "qvitrn-account-seed4"), secret0])
