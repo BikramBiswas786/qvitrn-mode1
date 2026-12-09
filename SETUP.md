@@ -10,7 +10,7 @@ npm install                       # Node 22.6+; about 3 s with a warm npm cache
 npm test                          # two runs: 26 pass, then 63 pass (89 pass, 0 fail)
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer (about 3 s)
-npm run check-evidence            # last line: found 106, missing 0, other-contract 0, unlisted 0
+npm run check-evidence            # last line: found 107, missing 0, other-contract 0, unlisted 0
 npm run desk                      # desk page on http://127.0.0.1:8080/
 ```
 
@@ -230,7 +230,7 @@ Time: about 50 s (it looks up every listed transaction on the indexer).
 npm run check-evidence
 ```
 
-Expected last line (real output, 2026-12-07): `found 83, missing 0, other-contract 0, unlisted 0`. Above it, one `ok … | block … | hash …` line per transaction. EVIDENCE.md lists every row. The indexer hashes, not the private runner links, are the public evidence. The three identifiers added after the earlier `found 80` line are the hybrid-4s deploy, register, and issue on `ca9d320d…`. On 8 December 2026 the continue spends and the second hybrid-4s contract were added to evidence/runs.json. On commit `1efe0e4`, evidence/runs.json also records hybrid-5 register, issue, and transfer (run 48142905520), and that checkout printed `found 98`. After the later hybrid-5 spends and the Grade 2s deploy, the last line is `found 106, missing 0, other-contract 0, unlisted 0`. Use that line, not the 7 December count. The throwaway handoff is in evidence/handoff-preview.json and is not one of those 106 rows.
+Expected last line (real output, 2026-12-07): `found 83, missing 0, other-contract 0, unlisted 0`. Above it, one `ok … | block … | hash …` line per transaction. EVIDENCE.md lists every row. The indexer hashes, not the private runner links, are the public evidence. The three identifiers added after the earlier `found 80` line are the hybrid-4s deploy, register, and issue on `ca9d320d…`. On 8 December 2026 the continue spends and the second hybrid-4s contract were added to evidence/runs.json. On commit `1efe0e4`, evidence/runs.json also records hybrid-5 register, issue, and transfer (run 48142905520), and that checkout printed `found 98`. After the later hybrid-5 spends and the Grade 2s deploy, tag `preview-phase-2026-12-09` printed `found 106, missing 0, other-contract 0, unlisted 0`. Run 48249070197 added one recovery. The last line on this tree is `found 107, missing 0, other-contract 0, unlisted 0`. Use that line. The throwaway handoff is in evidence/handoff-preview.json and is not one of those rows.
 
 If you compiled Mode 1 with keys (step 3), compare its verifier keys to the deployed contract:
 

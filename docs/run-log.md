@@ -4,7 +4,7 @@
 
 ## Done in this tree
 
-- Hybrid-5 register, issue, transfer, nft, sft, data, and a seed-only recovery transfer are in evidence/runs.json. `check-evidence` target: found 106, missing 0.
+- Hybrid-5 register, issue, transfer, nft, sft, data, and two seed-only recovery transfers are in evidence/runs.json. `check-evidence` target: found 107, missing 0. The phase tag printed found 106.
 - Grade 2s `949d4b7a…` is deployed, one key, not usable for governance. Four verifier-key SHA-256 values. No register or mint. Do not deploy another copy. The deploy maintenance key was not saved.
 - Throwaway `26a3cf6d…` read back a 3-key threshold-2 committee, refused one key, and a two-key update left an empty committee. The public JSON did not keep the node body for that one-key refusal.
 - Negative cases are in evidence/negative.json. Local asserts are L3. The expired-TTL replay is a node rejection, not a new inclusion. The four L3 cases produced no proof, so they were not submitted.

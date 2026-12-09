@@ -19,6 +19,8 @@ How to test: [docs/testing/README.md](docs/testing/README.md) and [TESTING.md](T
 | Institutional pilot | Not ready. Grade 2 `8d15ef41…` is one proof, not dual control. Grade 2s `949d4b7a…` is deployed, one key, not usable for governance. register, propose, and confirm have not been sent. |
 | Mainnet | Not authorized and not performed. |
 
+Tag `preview-phase-2026-12-09` is the row above. Run 48249070197 is a later recovery on the same hybrid-5 contract. `check-evidence` on this tree prints found 107.
+
 The proof server and the fee-wallet seed are the GitHub Actions secrets on [tester-run.yml](.github/workflows/tester-run.yml): `QVITRN_WALLET_SEED`, `QVITRN_TESTER_JSON`, `QVITRN_PASSPHRASE`. They are not files in this checkout. The Mode 1 maintenance key is not that wallet seed. Midnight samples it at deploy. Replacing `f125cd8d…` needs that saved key.
 
 What the circuit enforces and what it assumes: [docs/ENFORCES.md](docs/ENFORCES.md).

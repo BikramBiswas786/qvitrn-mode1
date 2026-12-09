@@ -25,7 +25,7 @@ Checked on 8 December 2026, clean clone, on a machine with no Compact compiler:
 - `npm test`: 89 pass, 0 fail (26, then 63). Commit `1efe0e4` was 22 then 52. The circuit files are not in this command.
 - `npm run test:circuits`: needs Compact 0.37.0. It type-checks the local profiles and runs those vectors. It is not part of the clean-clone command.
 - `npm run keyof` and `python3 checker/check-keyof.py` (after `pip install -r checker/requirements.txt`): `c734ab74…`.
-- `npm run check-evidence`: `found 106, missing 0, other-contract 0, unlisted 0`, then `negative.json ok`. Commit `1efe0e4` printed found 98. The 8 December line, before hybrid-5 register, issue, and transfer, was found 92.
+- `npm run check-evidence`: `found 107, missing 0, other-contract 0, unlisted 0`, then `negative.json ok`. Tag `preview-phase-2026-12-09` printed found 106. Commit `1efe0e4` printed found 98. The 8 December line, before hybrid-5 register, issue, and transfer, was found 92.
 - `npm run hybrid4:deploy-gate`: exit 2. That is correct.
 - `npm run secret-scan`: `secret scan ok`.
 
