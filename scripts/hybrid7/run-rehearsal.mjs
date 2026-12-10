@@ -457,7 +457,54 @@ async function main() {
     return tx;
   }
 
+  async function exitFungible() {
+    const index = minterCursor;
+    const nextKey = keyOf(minterAccount, secretAt(bag.minterSecrets, index + 1));
+    const destination = pad("dest-exit");
+    const commitment = pad("commit-exit");
+    const asset = pad("fungible");
+    const previous = lastCursor;
+    const intent = original.pureCircuits.intentOf(
+      chain, here, minterAccount, asset, empty, previous, commitment, destination, pad("exit"),
+      original.pureCircuits.wordOf(0n), previous, nextKey, scheme,
+    );
+    const tx = await prove(original, A_DIR, "minter", index, "exit", [
+      chain, here, minterAccount, destination, commitment, asset, empty, nextKey, scheme,
+      sign(intent, minterEd), minterPk,
+    ], address);
+    minterCursor += 1;
+    ops.push({ op: "exit", tx });
+    log(`exit ${tx}`);
+    const view = await refreshCursor(address);
+    return { tx, balance: view?.accounts?.[0]?.balance ?? null };
+  }
+
+  if (process.env.QVITRN_DRILL === "exit") {
+    if (!bag.baselineDone) {
+      await register("minter", minterAccount, minterPk, minterEd);
+      await spend(original, A_DIR, "issue", 100n, empty, empty, empty);
+    }
+    const burned = await exitFungible();
+    const { exitRecord } = await import("./exit.mjs");
+    const receipt = original.pureCircuits.exitReceiptId(
+      minterAccount, pad("dest-exit"), pad("commit-exit"), pad("fungible"), empty,
+    );
+    const record = exitRecord({
+      address,
+      deployTx: bag.deployTx ?? null,
+      exitTx: burned.tx,
+      balanceAfter: burned.balance,
+      receiptId: hexOf(receipt),
+    });
+    writeFileSync(join(REPO_ROOT, "evidence", "exit.json"), `${JSON.stringify(record, null, 2)}\n`);
+    log(`exit drill ${record.status} ${address}`);
+    await fee.wallet.stop().catch(() => {});
+    if (record.status !== "pass") throw new Error("exit did not burn the fungible balance");
+    return;
+  }
+
   if (!bag.baselineDone) {
+
     await register("minter", minterAccount, minterPk, minterEd);
     await register("holder", holderAccount, holderPk, holderEd);
     await spend(original, A_DIR, "issue", 100n, empty, empty, empty);
