@@ -29,3 +29,10 @@
 ## Still not done
 
 Independent audit. Preprod end-to-end. Institutional pilot. Mainnet. Replacing the committees on Mode 1, Mode 2, either hybrid-4s contract, or Grade 2s. A Grade 2s register, propose, or confirm. Hosted proving.
+
+
+## 11 December 2026
+
+hybrid-7 rehearsal run 48614647270 passed at L4. Contract `96da92585feb8370201cb3b7a7c62e5d325aaeda01f9376d0eff953cf6c8059a`, deploy `00622761937470d35f94078327d0fab008626092020e73b14f66fd69597cbee925`, block 484487. The hardened record is evidence/rehearsal.json. This is not a reviewer defect and not a new indexed-contract edit. hybrid-6 was not changed.
+
+Still not done: an independent audit, Preprod, an institutional pilot, mainnet, a real post-quantum proof system, and any replacement of the five lost-key committees.
