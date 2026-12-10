@@ -1,0 +1,82 @@
+name: hybrid-7 rehearsal (Midnight Preview, manual)
+# Proves and submits the hybrid-7 rehearsal on Preview.
+# Manual only. Uses QVITRN_WALLET_SEED. Does not echo it.
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: Type "preview" to confirm.
+        required: true
+        default: ""
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    if: ${{ inputs.network == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: secrets preflight
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: |
+          set +x
+          if [ -z "$QVITRN_WALLET_SEED" ]; then
+            echo "Missing repository secret: QVITRN_WALLET_SEED"
+            exit 1
+          fi
+          echo "QVITRN_WALLET_SEED is set"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: swap
+        run: |
+          sudo fallocate -l 10G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          free -h
+      - name: proof server 9.0.2
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:6300/version && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:6300/version
+      - name: install
+        run: npm ci
+      - name: compact 0.37.0 and keys
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          export PATH="$HOME/.local/bin:$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl:$PATH"
+          sh scripts/hybrid7/compile-keys.sh contracts/qvitrn-hybrid-7.compact managed/hybrid7
+          sh scripts/hybrid7/compile-keys.sh contracts/qvitrn-hybrid-7b.compact managed/hybrid7b
+          find managed/hybrid7 managed/hybrid7b -name '*.bzkir' -o -name '*.verifier' | sort
+      - name: rehearse
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: |
+          set +x
+          umask 077
+          mkdir -p "$HOME/.qvitrn"
+          node --input-type=module << 'JS'
+          import { writeFileSync, chmodSync } from "node:fs";
+          import { homedir } from "node:os";
+          import { join } from "node:path";
+          const seed = String(process.env.QVITRN_WALLET_SEED || "").trim().toLowerCase();
+          if (!/^[0-9a-f]{64}$|^[0-9a-f]{128}$/.test(seed)) throw new Error("fee seed length is not usable");
+          const path = join(homedir(), ".qvitrn", "wallet.json");
+          writeFileSync(path, JSON.stringify({ network: "preview", seed }));
+          chmodSync(path, 0o600);
+          JS
+          node scripts/hybrid7/run-rehearsal.mjs
+      - name: upload rehearsal record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hybrid7-rehearsal
+          path: evidence/rehearsal.json
+          if-no-files-found: ignore
