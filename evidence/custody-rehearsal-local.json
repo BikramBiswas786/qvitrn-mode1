@@ -1,0 +1,15 @@
+{
+  "profile": "qvitrn-hybrid-7-custody",
+  "status": "pass",
+  "level": "L1",
+  "steps": {
+    "keyManager": "pass",
+    "splitStores": "pass",
+    "restoreTwoHolders": "pass",
+    "refuseOneHolder": "pass",
+    "twoHolderMaintenanceSignature": "pass"
+  },
+  "onChain": "waiting on owner-named holders",
+  "note": "2-of-3 Shamir split across three holder stores. Two holders restored each key and signed one local maintenance update. One holder was refused. The update was not submitted. No key, share, or restored bytes are in this record.",
+  "secrets": "none"
+}
