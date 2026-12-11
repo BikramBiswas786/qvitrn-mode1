@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { custodyRehearsal } from "./custody.mjs";
+import { custodyEvidenceBody, custodyRehearsal } from "./custody.mjs";
 
 test("two holder stores sign a local maintenance update and the result has no key", () => {
   const result = custodyRehearsal();
@@ -13,4 +13,9 @@ test("two holder stores sign a local maintenance update and the result has no ke
   assert.equal(result.status, "blocked");
   const text = JSON.stringify(result);
   assert.equal(/[0-9a-f]{32,}/i.test(text), false);
+  const evidence = custodyEvidenceBody(result);
+  assert.equal(evidence.status, "pass");
+  assert.equal(evidence.level, "L1");
+  assert.equal(evidence.secrets, "none");
+  assert.equal(/[0-9a-f]{32,}/i.test(JSON.stringify(evidence)), false);
 });

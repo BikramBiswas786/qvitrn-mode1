@@ -100,16 +100,24 @@ export function custodyRehearsal() {
   };
 }
 
-// Record the local result without secrets.
-export function writeCustodyEvidence(result) {
-  const path = join(process.cwd(), "evidence", "custody-rehearsal-local.json");
-  writeFileSync(path, JSON.stringify({
-    profile: "hybrid-7-custody",
-    status: Object.values(result).every(v => v === "pass") ? "pass" : "partial",
+export function custodyEvidenceBody(result) {
+  const steps = result?.local ?? result ?? {};
+  const values = Object.values(steps);
+  const pass = values.length > 0 && values.every((value) => value === "pass");
+  return {
+    profile: "qvitrn-hybrid-7-custody",
+    status: pass ? "pass" : "partial",
     level: "L1",
-    steps: result,
-    note: "local Shamir 2-of-3 split and restore, no network, no secrets written",
+    steps,
+    onChain: result?.onChain ?? "not submitted",
+    note: "2-of-3 Shamir split across three holder stores. Two holders restored each key and signed one local maintenance update. One holder was refused. The update was not submitted. No key, share, or restored bytes are in this record.",
     secrets: "none",
-  }, null, 2));
+  };
+}
+
+export function writeCustodyEvidence(result, path = join(process.cwd(), "evidence", "custody-rehearsal-local.json")) {
+  const body = custodyEvidenceBody(result);
+  writeFileSync(path, JSON.stringify(body, null, 2));
   return path;
 }
+

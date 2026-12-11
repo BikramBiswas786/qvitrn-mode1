@@ -24,6 +24,10 @@ The completed private CI pass is [run 48614647270](https://github.com/biswasbikr
 
 [Run 48655237855](https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48655237855) is run 16. Its conclusion is `cancelled`, not `success`. It is not a second pass. An uploaded JSON from that job is not a completed reproduction.
 
+## Client follow on a later network
+
+`followVerifier(registry, verifierKeySha256, network)` in [src/mode1/artifact-registry.ts](../../src/mode1/artifact-registry.ts) is the production follow. `network` is `preview`, `preprod`, or `mainnet`. The client uses only rows published for that network, then selects the row whose verifier-key hash matches. A later network is the same call with another network id. It does not ask the holder to pick artifacts. `pickArtifacts` remains the unscoped check used by the Preview rehearsal.
+
 ## Known labels from run 15
 
 Step 3 node code 136. Step 8 node code 134. Step 5 old artifacts failed in the client (`ZKArtifactNotFoundError`), not at the node. Committee length, threshold, counter, and on-chain verifier SHA-256 were not printed after every step.

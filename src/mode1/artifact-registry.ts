@@ -1,10 +1,13 @@
 export type ArtifactStatus = "active" | "legacy" | "refused";
 
+export type ClientNetwork = "preview" | "preprod" | "mainnet";
+
 export type ArtifactRecord = {
   verifierKeySha256: string;
   profileId: string;
   status: ArtifactStatus;
   artifactSha256: string;
+  network?: ClientNetwork;
 };
 
 export type AuthorityShape = {
@@ -29,4 +32,17 @@ export function pickArtifacts(registry: ArtifactRecord[], verifierKeySha256: str
   if (found.status === "refused") throw new Error("REFUSED: this verifier-key hash is refused");
   if (!HEX64.test(found.artifactSha256)) throw new Error("REFUSED: artifact hash is not 32 bytes");
   return found;
+}
+
+// Production follow: the client is on one network and selects artifacts for that
+// network only. A later network is the same call with another network id.
+// Rows with no network stay on the unscoped path used by pickArtifacts.
+export function followVerifier(
+  registry: ArtifactRecord[],
+  verifierKeySha256: string,
+  network: ClientNetwork,
+): ArtifactRecord {
+  const rows = registry.filter((row) => row.network === network);
+  if (rows.length === 0) throw new Error(`REFUSED: no artifacts are published for ${network}`);
+  return pickArtifacts(rows, verifierKeySha256);
 }
