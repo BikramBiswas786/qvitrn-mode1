@@ -99,3 +99,17 @@ export function custodyRehearsal() {
     secrets: "none",
   };
 }
+
+// Record the local result without secrets.
+export function writeCustodyEvidence(result) {
+  const path = join(process.cwd(), "evidence", "custody-rehearsal-local.json");
+  writeFileSync(path, JSON.stringify({
+    profile: "hybrid-7-custody",
+    status: Object.values(result).every(v => v === "pass") ? "pass" : "partial",
+    level: "L1",
+    steps: result,
+    note: "local Shamir 2-of-3 split and restore, no network, no secrets written",
+    secrets: "none",
+  }, null, 2));
+  return path;
+}
