@@ -2,10 +2,11 @@ pragma language_version 0.29.0;
 
 import CompactStandardLibrary;
 
-// Experimental approval registry. Not the maintenance committee.
-// Not part of the normative standard. Not for MIP #462. Not for the forum posts.
+// Approval registry. Side module, not the maintenance committee.
+// Not part of the normative token standard. A side note in MIP #462 does not change that proposal.
+// Not for the forum posts.
 // No authority over verifier keys. The proof system is unchanged.
-// Not a Preview deployment. Not post-quantum upgrade governance.
+// This module is deployed on Preview. Not post-quantum upgrade governance.
 //
 // Seats are the three hashes passed to the constructor. They are fixed at deploy.
 // There is no enroll, no reset, and no admin key.

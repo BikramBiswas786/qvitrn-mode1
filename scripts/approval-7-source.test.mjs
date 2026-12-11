@@ -8,13 +8,14 @@ import test from "node:test";
 const source = readFileSync(new URL("../contracts/qvitrn-approval-7.compact", import.meta.url), "utf8");
 const hybrid7 = readFileSync(new URL("../contracts/qvitrn-hybrid-7.compact", import.meta.url), "utf8");
 
-test("approval-7 is an experimental registry and does not switch the proof system", () => {
-  assert.match(source, /Experimental approval registry/);
+test("approval-7 is a side-module registry and does not switch the proof system", () => {
+  assert.match(source, /Approval registry. Side module, not the maintenance committee/);
   assert.match(source, /No authority over verifier keys/);
   assert.match(source, /The proof system is unchanged/);
-  assert.match(source, /Not a Preview deployment/);
+  assert.match(source, /This module is deployed on Preview/);
   assert.match(source, /Not post-quantum upgrade governance/);
-  assert.match(source, /Not for MIP #462/);
+  assert.match(source, /side note in MIP #462 does not change that proposal/);
+  assert.doesNotMatch(source, /Experimental approval registry/);
   assert.match(source, /constructor\(seat0In/);
   assert.match(source, /seatThreshold = 2/);
   assert.match(source, /seatCount = 3/);
