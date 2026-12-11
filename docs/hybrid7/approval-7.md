@@ -26,4 +26,4 @@ No one. No circuit writes `seat0`, `seat1`, or `seat2` after the constructor. Th
 
 Compact 0.37.0 has no `mlDsa65Verify`. The compiler rejects that call. The Compact proof remains an elliptic-curve zk-SNARK.
 
-`npm test` compiles this with `--skip-zk` and executes it in the Compact runtime. That is L3. It is not a chain run. Do not deploy it to Preview until this seat-binding note has been read.
+`npm test` compiles this with `--skip-zk` and executes it in the Compact runtime. That is L3. It is not a chain run. The seat-binding note has been read. Experimental deploy to Preview is now permitted for this module only.
