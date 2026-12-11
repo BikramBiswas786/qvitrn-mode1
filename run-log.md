@@ -9,3 +9,4 @@ Template and labels: [docs/review/friday-2026-12-12.md](docs/review/friday-2026-
 | Point | Label | File or transaction | Test | Change |
 |---|---|---|---|---|
 | (none yet) | | | | |
+| hybrid-7 rehearsal pass is evidence, not a reviewer point | not a defect | run 48614647270 | evidence/rehearsal.json | none. Do not edit indexed contracts. |

@@ -1,8 +1,19 @@
 // Records the hybrid-7 rehearsal. Does not send a transaction.
-// status pass is not written here. A pass requires the Preview steps in docs/hybrid7/rehearsal.md
-// and owner authorization. This run records blocked.
-import { writeFileSync } from "node:fs";
+// A pass is written only by scripts/hybrid7/run-rehearsal.mjs after the Preview steps.
+// This file must not replace that pass with blocked.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+
+const target = fileURLToPath(new URL("../../evidence/rehearsal.json", import.meta.url));
+if (existsSync(target)) {
+  try {
+    const current = JSON.parse(readFileSync(target, "utf8"));
+    if (current.status === "pass") {
+      console.log("rehearsal status pass; not overwritten");
+      process.exit(0);
+    }
+  } catch {}
+}
 
 const record = {
   profile: "qvitrn-hybrid-7",
@@ -24,7 +35,6 @@ const record = {
   secrets: "none",
 };
 
-const target = fileURLToPath(new URL("../../evidence/rehearsal.json", import.meta.url));
 writeFileSync(target, `${JSON.stringify(record, null, 2)}\n`);
 console.log("rehearsal status blocked");
 process.exit(2);

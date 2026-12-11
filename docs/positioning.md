@@ -1,6 +1,6 @@
 # Q-VITRN positioning
 
-December 10, 2026. For the website, posts, and pitches. The rehearsal has not passed. Use the "now" copy only.
+December 11, 2026. For the website, posts, and pitches. The Preview rehearsal has one L4 pass. An outside reviewer has not reproduced it.
 
 ## What it is
 
@@ -16,7 +16,7 @@ A token and asset standard for Midnight. The ownership check is a rotating Kecca
 ## Do not say
 
 - "Fully post-quantum" or "fully quantum-secure".
-- That the rehearsal has passed, or any sentence that depends on it. The record is blocked.
+- That a proof-system change already happened, or that a post-quantum verifier is live. The Preview rehearsal replaced verifier keys under the same proof system.
 - "First", "audited", or anything that implies Midnight, Nightstream, or Cardano endorse this work.
 - A date for a Midnight or Nightstream upgrade. The dated policy anchor is NIST's: quantum-vulnerable public-key algorithms deprecated after 2030 and disallowed after 2035.
 - That Ed25519 adds quantum protection. It adds classical defense only.
@@ -36,7 +36,7 @@ Test on Preview. Deploy with a governed lock (at least three keys, threshold two
 ## Roadmap, no dates
 
 1. Now. Preview reviewer release, evidence index, hybrid-6 locked on Preview, hybrid-7 source and local tests.
-2. Next. Governed-lock deploy of hybrid-7, and the rehearsal with a published result.
+2. Next. The governed hybrid-7 rehearsal has one Preview pass. A second run and an outside reproduction are still ahead. Preprod is not authorized.
 3. When Midnight ships a post-quantum proof system. Re-key contracts that have a committee. Rotate the authority when a post-quantum authority exists. A profile that pairs the hash lock with a post-quantum signature waits until Compact can verify one.
 4. Later. Retire the classical signature half and mark legacy profiles as legacy.
 

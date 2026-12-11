@@ -9,3 +9,11 @@ One hybrid-5 recovery on a GitHub-hosted ubuntu-latest runner: wall 19m53s, peak
 The Cardano preparedness document described on 3 December 2026 is a draft roadmap, not a published roadmap. The document file was not retrieved. This note does not add a workshop date, and it does not state a date for Midnight, Nightstream, or Cardano.
 
 Not posted. Not an endorsement. Preview only. No audit, no Preprod transaction, no pilot, no mainnet.
+
+## 11 December 2026, not posted
+
+hybrid-7 rehearsal on Midnight Preview passed at L4. Contract `96da92585feb8370201cb3b7a7c62e5d325aaeda01f9376d0eff953cf6c8059a`, deploy `00622761937470d35f94078327d0fab008626092020e73b14f66fd69597cbee925`, block 484487. Run: https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48614647270
+
+On Midnight Preview we replaced all verifier keys on a live governed contract through its maintenance authority. The address, state and balances stayed the same, and it rolled back cleanly. This is the mechanism Midnight describes for upgrades. A real proof-system change and a post-quantum verifier are still ahead.
+
+The ownership check is still Keccak-256 plus Ed25519. It is not post-quantum end to end. hybrid-6 is unchanged. Not an audit, not Preprod, not a pilot, not mainnet.
