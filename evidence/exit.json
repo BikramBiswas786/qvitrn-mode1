@@ -1,0 +1,14 @@
+{
+  "profile": "qvitrn-hybrid-7",
+  "drill": "exit",
+  "status": "pass",
+  "level": "L4",
+  "address": "523870ac8e287f17ca1f772337436df163bab7605d362ab3caf2a80dfcde1263",
+  "deployTx": "005a97fd4fd2f59a5dbf2aa8c93c594b6a98e0a972c9a7a593f75398e00b3b0a14",
+  "exitTx": "00304bc87eb1b995f175476135a96294d80c030ab321fb02d47d6b291647e8a871",
+  "balanceBefore": "100",
+  "balanceAfter": "0",
+  "receiptId": "970f0667824f183928cb4dca75d780c357d0607c152dfdd829787984dde75d5f",
+  "note": "The receipt is stored on this contract. No other contract can read it until Midnight confirms that feature.",
+  "secrets": "none"
+}
