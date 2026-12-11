@@ -6,7 +6,9 @@ Preview only. Use your own fee wallet. Do not put a seed in the repository, a lo
 
 The same nine steps as [rehearsal.md](rehearsal.md). The record status is `pass` only when each chain step has a public transaction reference, one committee key is refused, two keys replace every verifier key, the application state hash does not change, the old artifacts fail in the client, the new artifacts spend, rollback restores the old artifacts, the committee counter increments, and an empty committee refuses a later replacement.
 
-One pass is not an outside review. Do not use a stronger word for this result until a reviewer has reproduced it.
+The Actions conclusion must also be `success`. A cancelled job is not a pass.
+
+One completed pass is not an outside review. Do not use a stronger word for this result until a reviewer has reproduced it.
 
 ## Run it
 
@@ -18,7 +20,9 @@ One pass is not an outside review. Do not use a stronger word for this result un
 6. Run `node scripts/hybrid7/run-rehearsal.mjs`.
 7. Read `evidence/rehearsal.json`. Status `pass`, `blocked`, or `fail` is the result. A tooling failure is `blocked`. A failed check is `fail`. Allow at most two retries, and fix tooling only.
 
-The private CI run of that pipeline is [run 48614647270](https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48614647270), workflow commit `6bb1d1bee6bdeeb575f7c47ffe968dbee10c9cc4`. A second run of the same commit, [48655237855](https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48655237855), printed pass for contract `904a6e3192cc9fb45ca45356f0770e3f0c094ccb02dde06b7854a21f7d74abe4`, deploy `00e21646ee18af061acc55e5f115f3dbe41cfcc8972a57713a50377f07595ddbc2`, block 486605. GitHub marks that run cancelled because the process did not exit after writing the record.
+The completed private CI pass is [run 48614647270](https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48614647270), conclusion `success`.
+
+[Run 48655237855](https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48655237855) is run 16. Its conclusion is `cancelled`, not `success`. It is not a second pass. An uploaded JSON from that job is not a completed reproduction.
 
 ## Known labels from run 15
 
