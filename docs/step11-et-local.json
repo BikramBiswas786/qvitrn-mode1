@@ -1,0 +1,31 @@
+{
+  "profile": "qvitrn-sft-et-1",
+  "profile_version": 1,
+  "network": "local",
+  "deployment": "none",
+  "transactions_sent": "none",
+  "source_commit": "27af64fb5a2644aeac6c7c799d4050827e0ef545",
+  "contract_source_hash": "8764482df77e2998b76f3b8bf0e791b85e0ea21b398ae1586ed65641c4655cc6",
+  "compact": "0.37.0",
+  "compiler_commit": "60d8bf030",
+  "test_file": "scripts/sft-et-1-vectors.test.mjs",
+  "tests_passed": 4,
+  "tests_failed": 0,
+  "secrets_in_artifact": false,
+  "lattice_verification": false,
+  "ed25519_signature_checked": false,
+  "preview_deployment": false,
+  "gate": "step-11-local",
+  "asset_family": "et",
+  "covered": [
+    "unregistered type refused",
+    "wrong schema refused",
+    "stale state refused",
+    "unauthorized preimage refused",
+    "duplicate commitment refused",
+    "moveRecord refused",
+    "retirement blocks a later write",
+    "an ET write does not change a lot quantity"
+  ],
+  "statement": "Local Compact execution of the same qvitrn-sft-et-1 file covered Expressed Terms registration, a refused move, and retirement. Nothing was sent to Preview."
+}

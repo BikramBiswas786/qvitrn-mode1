@@ -1,0 +1,28 @@
+{
+  "profile": "qvitrn-sft-et-1",
+  "profile_version": 1,
+  "network": "local",
+  "deployment": "none",
+  "transactions_sent": "none",
+  "source_commit": "27af64fb5a2644aeac6c7c799d4050827e0ef545",
+  "contract_source_hash": "8764482df77e2998b76f3b8bf0e791b85e0ea21b398ae1586ed65641c4655cc6",
+  "compact": "0.37.0",
+  "compiler_commit": "60d8bf030",
+  "test_file": "scripts/sft-et-1-vectors.test.mjs",
+  "tests_passed": 4,
+  "tests_failed": 0,
+  "secrets_in_artifact": false,
+  "lattice_verification": false,
+  "ed25519_signature_checked": false,
+  "preview_deployment": false,
+  "gate": "step-10-local",
+  "asset_family": "sft",
+  "covered": [
+    "partial transfer leaves the remainder",
+    "collection A token 1 does not change collection B token 1",
+    "a short transfer is refused",
+    "a closed lot cannot be minted or transferred",
+    "a replayed transfer leaves quantities"
+  ],
+  "statement": "Local Compact execution of qvitrn-sft-et-1 covered semi-fungible lot isolation, a partial transfer, close, and replay. Nothing was sent to Preview."
+}

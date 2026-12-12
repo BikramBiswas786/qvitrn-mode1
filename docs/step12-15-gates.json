@@ -1,0 +1,33 @@
+{
+  "step_10": "local circuit tests passed; Preview deployment not sent",
+  "step_11": "local circuit tests passed on the same contract file; Preview deployment not sent",
+  "step_12": {
+    "status": "not-ready",
+    "command": "node scripts/preprod/qualify.mjs",
+    "result": "",
+    "preview_used_as_preprod": false
+  },
+  "step_13": {
+    "status": "not-started",
+    "reason": "No production custody, governance, recovery, or crash drill was run."
+  },
+  "step_14": {
+    "status": "not-started",
+    "reason": "No institutional pilot and no external audit were started."
+  },
+  "step_15": {
+    "status": "not-started",
+    "reason": "MIP 462 remains Draft. No mainnet transaction was authorized or sent."
+  },
+  "not_claimed": [
+    "preview-sft",
+    "preview-et",
+    "preprod",
+    "mainnet",
+    "accepted-mip",
+    "institutional-pilot",
+    "external-audit",
+    "lattice",
+    "ed25519-signature"
+  ]
+}
