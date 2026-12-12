@@ -64,7 +64,7 @@ ET means Expressed Terms. That expansion is already the one in `contracts/qvitrn
 
 `contracts/qvitrn-sft-et-1.compact` already separates lots and records. `lotKey` uses `qvitrn-sft-et-1-lot` over account, collection, and token. `recordKey` uses `qvitrn-sft-et-1-rec` over type id and record id. That contract is not deployed. It is a local model, not Preview evidence.
 
-`contracts/qvitrn-token-1.compact` names an asset with `qvitrn-token-1-asset` over profile and name. Its `issue` circuit still stores `balances` by account only, not by asset id. That gap is open. This envelope does not close it.
+`contracts/qvitrn-token-1.compact` on `step3-envelope` stores a fungible balance under `balanceKey(account, asset)`. The local test refuses a wrong chain word, family word, issuer, contract id, verifier word, stale state, and reused nonce, and it checks that the other asset is unchanged. The contract is not deployed. NFT, SFT, and ET remain the separate local contracts named above.
 
 Hybrid-7 Preview evidence is verifier replacement and rollback. It is not evidence for this envelope.
 
