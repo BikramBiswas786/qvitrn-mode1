@@ -12,6 +12,8 @@ import CompactStandardLibrary;
 witness holderSecret(): Bytes<32>;
 
 export ledger profileId: Bytes<32>;
+export ledger profileVersion: Uint<64>;
+export ledger issuerCommitment: Bytes<32>;
 export ledger registrar: Bytes<32>;
 export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
 export ledger nonceOf: Map<Bytes<32>, Uint<64>>;
@@ -31,6 +33,56 @@ constructor(registrarIn: Bytes<32>) {
   assert(registrarPublic != pad(32, ""), "registrar");
   registrar = registrarPublic;
   profileId = pad(32, "qvitrn-sft-et-1");
+  profileVersion = 1;
+  issuerCommitment = keccak256<Vector<3, Bytes<32>>>([
+    pad(32, "qvitrn-sft-et-1-issuer"),
+    pad(32, "qvitrn-sft-et-1"),
+    registrarPublic
+  ]);
+}
+
+export pure circuit profileOf(): Bytes<32> {
+  return pad(32, "qvitrn-sft-et-1");
+}
+
+export pure circuit wordOf(value: Uint<64>): Bytes<32> {
+  return keccak256<Uint<64>>(value);
+}
+
+export pure circuit receiptOf(
+  profile: Bytes<32>,
+  versionWord: Bytes<32>,
+  chain: Bytes<32>,
+  contractId: Bytes<32>,
+  issuer: Bytes<32>,
+  family: Bytes<32>,
+  asset: Bytes<32>,
+  collection: Bytes<32>,
+  object: Bytes<32>,
+  schemaWord: Bytes<32>,
+  owner: Bytes<32>,
+  previous: Bytes<32>,
+  nonceWord: Bytes<32>,
+  verifier: Bytes<32>
+): Bytes<32> {
+  return keccak256<Vector<16, Bytes<32>>>([
+    pad(32, "qvitrn-receipt-v1"),
+    pad(32, "qvitrn"),
+    profile,
+    versionWord,
+    chain,
+    contractId,
+    issuer,
+    family,
+    asset,
+    collection,
+    object,
+    schemaWord,
+    owner,
+    previous,
+    nonceWord,
+    verifier
+  ]);
 }
 
 export pure circuit lotKey(account: Bytes<32>, collection: Bytes<32>, token: Uint<64>): Bytes<32> {
@@ -84,6 +136,32 @@ export circuit selfOf(): Bytes<32> {
   return disclose(kernel.self().bytes);
 }
 
+circuit bind(
+  protocol: Bytes<32>,
+  issuer: Bytes<32>,
+  chain: Bytes<32>,
+  contractIn: Bytes<32>,
+  verifier: Bytes<32>,
+  family: Bytes<32>,
+  version: Uint<64>,
+  expectFamily: Bytes<32>
+): [] {
+  const here = disclose(kernel.self().bytes);
+  assert(disclose(protocol) == pad(32, "qvitrn"), "protocol");
+  assert(profileId == profileOf(), "profile");
+  assert(disclose(version) == profileVersion, "version");
+  assert(disclose(chain) == pad(32, "preview"), "chain");
+  assert(disclose(contractIn) == here, "contract");
+  assert(disclose(verifier) == pad(32, "ed25519"), "verifier");
+  assert(disclose(family) == expectFamily, "family");
+  const bound = keccak256<Vector<3, Bytes<32>>>([
+    pad(32, "qvitrn-sft-et-1-issuer"),
+    profileId,
+    disclose(issuer)
+  ]);
+  assert(bound == issuerCommitment, "issuer");
+}
+
 export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>): [] {
   const accountPublic = disclose(account);
   const keyPublic = disclose(keyHashIn);
@@ -102,7 +180,14 @@ export circuit mintLot(
   holder: Bytes<32>,
   amount: Uint<64>,
   previous: Bytes<32>,
-  nonce: Uint<64>
+  nonce: Uint<64>,
+  protocol: Bytes<32>,
+  issuer: Bytes<32>,
+  chain: Bytes<32>,
+  contractIn: Bytes<32>,
+  verifier: Bytes<32>,
+  family: Bytes<32>,
+  version: Uint<64>
 ): [] {
   const collectionPublic = disclose(collection);
   const tokenPublic = disclose(token);
@@ -116,6 +201,7 @@ export circuit mintLot(
   assert(tokenPublic > 0, "token");
   assert(holderPublic != pad(32, ""), "holder");
   assert(amountPublic > 0, "amount");
+  bind(protocol, issuer, chain, contractIn, verifier, family, version, familyLot());
   assert(keyHash.member(accountPublic), "not registered");
   assert(keyHash.member(holderPublic), "holder");
   assert(keyOf(here, accountPublic, holderSecret()) == keyHash.lookup(accountPublic), "auth");
@@ -138,7 +224,14 @@ export circuit transferLot(
   token: Uint<64>,
   amount: Uint<64>,
   previous: Bytes<32>,
-  nonce: Uint<64>
+  nonce: Uint<64>,
+  protocol: Bytes<32>,
+  issuer: Bytes<32>,
+  chain: Bytes<32>,
+  contractIn: Bytes<32>,
+  verifier: Bytes<32>,
+  family: Bytes<32>,
+  version: Uint<64>
 ): [] {
   const senderPublic = disclose(sender);
   const recipientPublic = disclose(recipient);
@@ -150,6 +243,7 @@ export circuit transferLot(
   const here = disclose(kernel.self().bytes);
   assert(amountPublic > 0, "amount");
   assert(senderPublic != recipientPublic, "same account");
+  bind(protocol, issuer, chain, contractIn, verifier, family, version, familyLot());
   assert(keyHash.member(senderPublic), "not registered");
   assert(keyHash.member(recipientPublic), "recipient");
   assert(keyOf(here, senderPublic, holderSecret()) == keyHash.lookup(senderPublic), "auth");
@@ -168,7 +262,19 @@ export circuit transferLot(
   stateOf.insert(senderPublic, disclose(nextState));
 }
 
-export circuit closeLot(collection: Bytes<32>, token: Uint<64>, previous: Bytes<32>, nonce: Uint<64>): [] {
+export circuit closeLot(
+  collection: Bytes<32>,
+  token: Uint<64>,
+  previous: Bytes<32>,
+  nonce: Uint<64>,
+  protocol: Bytes<32>,
+  issuer: Bytes<32>,
+  chain: Bytes<32>,
+  contractIn: Bytes<32>,
+  verifier: Bytes<32>,
+  family: Bytes<32>,
+  version: Uint<64>
+): [] {
   const collectionPublic = disclose(collection);
   const tokenPublic = disclose(token);
   const previousPublic = disclose(previous);
@@ -177,6 +283,7 @@ export circuit closeLot(collection: Bytes<32>, token: Uint<64>, previous: Bytes<
   const here = disclose(kernel.self().bytes);
   assert(collectionPublic != pad(32, ""), "collection");
   assert(tokenPublic > 0, "token");
+  bind(protocol, issuer, chain, contractIn, verifier, family, version, familyLot());
   assert(keyHash.member(accountPublic), "not registered");
   assert(keyOf(here, accountPublic, holderSecret()) == keyHash.lookup(accountPublic), "auth");
   assert(stateOf.lookup(accountPublic) == previousPublic, "stale");
@@ -190,7 +297,20 @@ export circuit closeLot(collection: Bytes<32>, token: Uint<64>, previous: Bytes<
   stateOf.insert(accountPublic, disclose(nextState));
 }
 
-export circuit registerType(typeId: Bytes<32>, schemaVersion: Uint<64>, previous: Bytes<32>, nonce: Uint<64>): [] {
+export circuit registerType(
+  typeId: Bytes<32>,
+  schemaVersion: Uint<64>,
+  previous: Bytes<32>,
+  nonce: Uint<64>,
+  collection: Bytes<32>,
+  protocol: Bytes<32>,
+  issuer: Bytes<32>,
+  chain: Bytes<32>,
+  contractIn: Bytes<32>,
+  verifier: Bytes<32>,
+  family: Bytes<32>,
+  version: Uint<64>
+): [] {
   const typePublic = disclose(typeId);
   const schemaPublic = disclose(schemaVersion);
   const previousPublic = disclose(previous);
@@ -199,7 +319,9 @@ export circuit registerType(typeId: Bytes<32>, schemaVersion: Uint<64>, previous
   const here = disclose(kernel.self().bytes);
   assert(typePublic != pad(32, ""), "type");
   assert(schemaPublic > 0, "schema");
+  assert(disclose(collection) == pad(32, ""), "collection");
   assert(!types.member(typePublic), "type");
+  bind(protocol, issuer, chain, contractIn, verifier, family, version, familyRecord());
   assert(keyHash.member(accountPublic), "not registered");
   assert(keyOf(here, accountPublic, holderSecret()) == keyHash.lookup(accountPublic), "auth");
   assert(stateOf.lookup(accountPublic) == previousPublic, "stale");
@@ -218,7 +340,15 @@ export circuit putRecord(
   recordId: Bytes<32>,
   commitment: Bytes<32>,
   previous: Bytes<32>,
-  nonce: Uint<64>
+  nonce: Uint<64>,
+  collection: Bytes<32>,
+  protocol: Bytes<32>,
+  issuer: Bytes<32>,
+  chain: Bytes<32>,
+  contractIn: Bytes<32>,
+  verifier: Bytes<32>,
+  family: Bytes<32>,
+  version: Uint<64>
 ): [] {
   const typePublic = disclose(typeId);
   const schemaPublic = disclose(schemaVersion);
@@ -232,7 +362,9 @@ export circuit putRecord(
   assert(types.lookup(typePublic) == schemaPublic, "schema");
   assert(recordPublic != pad(32, ""), "record");
   assert(commitmentPublic != pad(32, ""), "commitment");
+  assert(disclose(collection) == pad(32, ""), "collection");
   assert(!usedCommitment.member(commitmentPublic), "commitment");
+  bind(protocol, issuer, chain, contractIn, verifier, family, version, familyRecord());
   assert(typeController.lookup(typePublic) == accountPublic, "controller");
   assert(keyHash.member(accountPublic), "not registered");
   assert(keyOf(here, accountPublic, holderSecret()) == keyHash.lookup(accountPublic), "auth");
@@ -261,7 +393,15 @@ export circuit retireRecord(
   schemaVersion: Uint<64>,
   recordId: Bytes<32>,
   previous: Bytes<32>,
-  nonce: Uint<64>
+  nonce: Uint<64>,
+  collection: Bytes<32>,
+  protocol: Bytes<32>,
+  issuer: Bytes<32>,
+  chain: Bytes<32>,
+  contractIn: Bytes<32>,
+  verifier: Bytes<32>,
+  family: Bytes<32>,
+  version: Uint<64>
 ): [] {
   const typePublic = disclose(typeId);
   const schemaPublic = disclose(schemaVersion);
@@ -272,8 +412,10 @@ export circuit retireRecord(
   const here = disclose(kernel.self().bytes);
   assert(types.member(typePublic), "unregistered");
   assert(types.lookup(typePublic) == schemaPublic, "schema");
+  assert(disclose(collection) == pad(32, ""), "collection");
   const id = recordKey(typePublic, recordPublic);
   assert(lifecycle.member(id), "missing");
+  bind(protocol, issuer, chain, contractIn, verifier, family, version, familyRecord());
   assert(lifecycle.lookup(id) == 1, "retired");
   assert(recordOwners.lookup(id) == accountPublic, "owner");
   assert(keyHash.member(accountPublic), "not registered");
