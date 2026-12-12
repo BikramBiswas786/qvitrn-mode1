@@ -1,7 +1,7 @@
 {
   "gate": "step-8",
   "step_8a": "complete",
-  "step_8b": "open",
+  "step_8b": "partial",
   "profile": "qvitrn-token-1",
   "profile_version": 1,
   "network": "preview",
@@ -24,8 +24,8 @@
   "lattice_verification": false,
   "ed25519_signature_checked": false,
   "operation_qualification": "open",
-  "operations_beyond_deployment": false,
-  "statement": "qvitrn-token-1 version 1 has been deployed once to Midnight Preview at the recorded contract address. The deployment was indexed as ContractDeploy in block 510198. This establishes Preview deployment evidence for Token-1 only. It does not establish live issue, transfer, burn, negative-case, Preprod, institutional, mainnet, or accepted-MIP status.",
+  "operations_beyond_deployment": true,
+  "statement": "qvitrn-token-1 version 1 has one Preview deployment. On that same contract, two register calls, one issue, and one transfer are indexed. Burn is not indexed and was not retried. This is not full operation qualification, not a lattice check, not an Ed25519 signature check, and not SFT, ET, Preprod, mainnet, or MIP acceptance.",
   "not_claimed": [
     "preprod",
     "mainnet",
@@ -38,5 +38,54 @@
     "mode-1",
     "hybrid-7",
     "operation-qualification"
-  ]
+  ],
+  "burn_indexed": false,
+  "transactions": [
+    {
+      "name": "register minter",
+      "circuit": "register",
+      "tx": "0055e1332412ab9f31b78041fcd188c7f56b716f75171f6da3c7e4274badbbca4c",
+      "block": 510874,
+      "hash": "be35b19f4d2a27beed0dc78f4402594be981f52810d3b5719e78453de49055ed",
+      "status": "indexed"
+    },
+    {
+      "name": "register holder",
+      "circuit": "register",
+      "tx": "006c46838da6d15bd2de9f618eeb29eecc2494501c3b005cbd17b48b1f9833bce4",
+      "block": 510881,
+      "hash": "534ca276662e41b521add49e10a48352ee3d2c608432a296c891ce3b668e1a82",
+      "status": "indexed"
+    },
+    {
+      "name": "issue",
+      "circuit": "issue",
+      "tx": "00a5f98d3ff1c1e757a84e291990f23de724b5373da829a6e4d41eb1d932019bdd",
+      "block": 510929,
+      "hash": "77be4a51f9e0edad345bb64ecb5e359dfb7062c84d2e882a31f9f6694989611d",
+      "status": "indexed"
+    },
+    {
+      "name": "transfer",
+      "circuit": "transfer",
+      "tx": "00bf657b47150a7053b2779b62ae1f0853c6a44e2f217ed5422f89225c72c86c82",
+      "block": 510941,
+      "hash": "d78edfa3710d76230d71a7688f32d366bb72c8bf562b368b8730f0bd08b76e58",
+      "status": "indexed"
+    }
+  ],
+  "local_refusals_observed": [
+    "zero amount",
+    "wrong version",
+    "wrong chain",
+    "wrong contract",
+    "wrong verifier",
+    "wrong family",
+    "wrong issuer",
+    "wrong secret",
+    "stale state",
+    "replay",
+    "wrong profile"
+  ],
+  "local_refusals_note": "Reported by the operator run before the indexed issue. The refusal file was not pushed and was not re-run after the workspace reset. Not an indexer record."
 }
