@@ -4,8 +4,9 @@
   "step_12": {
     "status": "not-ready",
     "command": "node scripts/preprod/qualify.mjs",
-    "result": "",
-    "preview_used_as_preprod": false
+    "result": "Preprod: NOT READY\nblocker: no Preprod indexer credential and no funded disposable Preprod wallet",
+    "preview_used_as_preprod": false,
+    "exit_code": 2
   },
   "step_13": {
     "status": "not-started",
