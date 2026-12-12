@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "label": "qvitrn-receipt-v1",
+  "encoding": "keccak256 of 16 raw 32-byte blocks. Block 0 is the label. Version, schema, and nonce are keccak256 of the uint64 as 8 little-endian bytes. Text is zero-padded to 32 bytes. No length prefix.",
+  "receipts": [
+    {
+      "id": "fungible",
+      "profile": "qvitrn-token-1",
+      "family": "fungible",
+      "expect": "ef5ecadc8ade1237442d35c66ac22151418b1b863d94cb6f99632747f0b1cc3c",
+      "receipt": {
+        "protocol": "qvitrn",
+        "profile": "qvitrn-token-1",
+        "version": 1,
+        "chain": "preview",
+        "contract": "contract-token",
+        "issuer": "issuer-a",
+        "family": "fungible",
+        "asset": "alpha",
+        "collection": "",
+        "object": "",
+        "schema": 0,
+        "holder": "minter-a",
+        "state": "state-0",
+        "nonce": 0,
+        "verifier": "ed25519"
+      }
+    },
+    {
+      "id": "nft",
+      "profile": "qvitrn-nft-1",
+      "family": "nft",
+      "expect": "c8141920060a17bda8bb15f12586bf692aecfcb57cc1ef60c84443b968aa397b",
+      "receipt": {
+        "protocol": "qvitrn",
+        "profile": "qvitrn-nft-1",
+        "version": 1,
+        "chain": "preview",
+        "contract": "contract-nft",
+        "issuer": "minter-a",
+        "family": "nft",
+        "asset": "col-a",
+        "collection": "col-a",
+        "object": { "word": 1 },
+        "schema": 1,
+        "holder": "owner-a",
+        "state": "state-0",
+        "nonce": 0,
+        "verifier": "ed25519"
+      }
+    },
+    {
+      "id": "sft",
+      "profile": "qvitrn-sft-et-1",
+      "family": "sft",
+      "expect": "5eb90ecede1e09b48c144c3ac54b1d39b1024686fdd4ff1b4352955228370df7",
+      "receipt": {
+        "protocol": "qvitrn",
+        "profile": "qvitrn-sft-et-1",
+        "version": 1,
+        "chain": "preview",
+        "contract": "contract-sft",
+        "issuer": "registrar",
+        "family": "sft",
+        "asset": "col-a",
+        "collection": "col-a",
+        "object": { "word": 1 },
+        "schema": 0,
+        "holder": "registrar",
+        "state": "state-0",
+        "nonce": 0,
+        "verifier": "ed25519"
+      }
+    },
+    {
+      "id": "et",
+      "profile": "qvitrn-sft-et-1",
+      "family": "et",
+      "expect": "359a9a083929c77f5c7372db0b4e886eab1fd6ad171492caf591f646f453d754",
+      "receipt": {
+        "protocol": "qvitrn",
+        "profile": "qvitrn-sft-et-1",
+        "version": 1,
+        "chain": "preview",
+        "contract": "contract-sft",
+        "issuer": "registrar",
+        "family": "et",
+        "asset": "deed",
+        "collection": "",
+        "object": { "text": "rec-1" },
+        "schema": 1,
+        "holder": "registrar",
+        "state": "state-0",
+        "nonce": 0,
+        "verifier": "ed25519"
+      }
+    }
+  ]
+}

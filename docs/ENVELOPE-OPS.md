@@ -52,3 +52,14 @@ ET lifecycle remains `unregistered → active → retired`. Retention remains `n
 
 The local record is [docs/step5-envelope-manifest.json](step5-envelope-manifest.json). It is not Preview evidence. Nothing in this step was deployed.
 
+## Step 6 reference client
+
+`scripts/refclient/receipt.mjs` hashes `qvitrn-receipt-v1` without calling a circuit. Serialization is 16 blocks of 32 bytes, concatenated, then Keccak-256. There is no length prefix.
+
+Block 0 is the label. The next fifteen are, in order: protocol, profile, version, chain, contract, issuer, family, asset, collection, object, schema, holder, state, nonce, verifier. Version, schema, and nonce are Keccak-256 of the unsigned integer as 8 little-endian bytes. Text is zero-padded to 32 bytes. Collection is empty for fungible and for ET.
+
+Changing any block changes the hash. A receipt for one family is not a receipt for another family. A receipt for one profile is not a receipt for another profile. The client refuses a wrong protocol, profile, version, chain, contract, verifier, family, or issuer, a stale state, and a replayed nonce. It does not move a balance.
+
+The circuit binds the protocol word `qvitrn` inside the hash. Token-1 does not take a protocol argument. NFT and SFT do. Fixtures are [scripts/refclient/fixtures.json](../scripts/refclient/fixtures.json). The local record is [docs/step6-receipt-manifest.json](step6-receipt-manifest.json). Nothing in this step was deployed.
+
+
