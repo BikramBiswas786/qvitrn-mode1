@@ -205,5 +205,6 @@
       "lifecycle": null
     }
   },
+  "readback_note": "state_readback and historical_readback are the transfer-block quantities at 511982, before closeLot. An indexer read at close block 511991 has the same lots, closedA true, and closedB false. The refused calls were not submitted.",
   "statement": "qvitrn-sft-et-1 version 1 was exercised on Midnight Preview for semi-fungible lots. Collection A token 1 and collection B token 1 stayed distinct. A partial transfer left the remainder. Closing collection A refused a later mint and transfer and left collection B unchanged. This is not ET qualification, not token-1, not nft-1, and not a lattice or Ed25519 signature check."
 }

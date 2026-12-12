@@ -99,5 +99,6 @@
     "type": true,
     "lifecycle": "2"
   },
+  "readback_note": "state_readback matches an indexer read at retire block 512017. Lots stayed 7, 3, and 4, closedA stayed true, and lifecycle was 2. This read is not an SFT mint.",
   "statement": "Expressed Terms on the same qvitrn-sft-et-1 Preview contract registered a type, stored one metadata commitment, refused a second use of that commitment, refused moveRecord, and retired the record. Retirement did not change lot quantities. This is not an SFT mint, not token-1, not nft-1, and not a lattice or Ed25519 signature check."
 }
