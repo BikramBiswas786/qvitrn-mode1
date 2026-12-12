@@ -27,13 +27,15 @@ Source: `contracts/qvitrn-token-1.compact`. Compile: `npm run compile:token1`. N
 | Asset id | Yes. `qvitrn-token-1-asset` over profile and name |
 | Issue and supply cap | Yes. Minter only. Cap is fixed on first issue. Overflow and cap breach are refused |
 | Migration flag | Yes. `authorizeMigration` requires a higher version and sets `migrationAuthorized`. It does not move a balance |
-| Register a holder | No |
-| Transfer | No |
-| Burn | No |
-| Per-asset balance | No. `issue` adds to `balances` by account, not by asset id |
-| Nonce or cursor check | No. The `cursor` map is declared and unused |
-| Stale-state refusal | No |
-| Replay refusal | No |
+| Register a holder | Yes. The account key is checked. The secret is not stored |
+| Per-asset balance | Yes. `balanceKey` is account and asset id under `qvitrn-token-1-bal` and the family word `fungible` |
+| Transfer and burn | Yes, in this contract. A transfer of one asset does not change another |
+| Nonce or cursor check | Yes. `cursor` stores the state root. `nonceOf` stores the next nonce |
+| Stale-state refusal | Yes |
+| Replay refusal | Yes |
+| Wrong chain, contract, issuer, family, or verifier word | Yes. The chain word is the literal `preview`. The verifier word is `ed25519`. Neither is a kernel chain id or a lattice check |
+| Supply isolation and burn | Yes, in the local vector. Burning one asset does not change the other. A larger issue than the remaining cap is refused. A second cap is refused |
+| Profile downgrade | Yes. `authorizeMigration` refuses the current version and a different profile. A higher version sets the flag only |
 | NFT mint or transfer | No. Use `qvitrn-nft-1` and `qvitrn-nft-auth-1`. Those are local models |
 | SFT lot | No. Use `qvitrn-sft-et-1` |
 | ET record | No. ET means Expressed Terms, defined in `docs/ASSET-ENVELOPE.md` and `qvitrn-sft-et-1` |
@@ -53,10 +55,10 @@ Source: `contracts/qvitrn-token-1.compact`. Compile: `npm run compile:token1`. N
 - A fungible name and an NFT name are different asset ids. That does not mean this contract can mint an NFT.
 - Downgrade is refused: `authorizeMigration` requires `nextVersion` greater than `profileVersion`.
 - Authorizing migration does not move assets. A move is a later authorized transition with its own receipt.
-- Domain strings for new families are in `docs/ASSET-ENVELOPE.md`. This contract does not implement those domains yet.
+- Domain strings for new families are in `docs/ASSET-ENVELOPE.md`. Mapping version 1 binds the public name `qvitrn-asset-fungible` to the circuit label `qvitrn-token-1-bal`. This contract hashes the circuit label, not the public name. NFT, SFT, and ET stay in their own contracts.
 
 ## Not claimed
 
 Not deployed. Not Preprod. Not an accepted MIP. Not an institutional pilot. Not mainnet. Not post-quantum end to end. Not a finished multi-asset standard.
 
-The open implementation gap is the balance key. Until `balances` is keyed by account and asset id, two assets issued to one account share one number. Transfer, burn, nonce, replay, and the other three families are not in version 1.
+The balance key is now in the contract, and the local vector test checks it. This is still not a deployment. NFT, SFT, and ET remain their own contracts. The chain check compares a caller-supplied word with `preview`. It does not read a consensus chain id.

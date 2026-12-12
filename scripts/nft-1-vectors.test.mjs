@@ -53,3 +53,44 @@ test("duplicate, supply, freeze, stale state, and overflow are refused without d
   assert.equal(Buffer.from(view(ledger, ctx).owners.lookup(pureCircuits.tokenKey(pad("col-a"), 1n))).toString("hex"), ownerBefore);
   assert.throws(() => pureCircuits.checkedAdd((1n << 64n) - 1n, 1n), /overflow|greater than/);
 });
+
+test("a token cannot move across collections and a failed authorization leaves the owner", async () => {
+  const { contract, self, ctx: initial } = await boot();
+  const ownerA = pad("owner-a");
+  const ownerB = pad("owner-b");
+  let ctx = (await contract.circuits.register(initial, ownerA, pureCircuits.keyOf(self, ownerA, secret))).context;
+  ctx = (await contract.circuits.register(ctx, ownerB, pureCircuits.keyOf(self, ownerB, secret))).context;
+  ctx = (await contract.circuits.createCollection(ctx, pad("col-a"), 2n, prev(ctx), nonce(ctx))).context;
+  ctx = (await contract.circuits.createCollection(ctx, pad("col-b"), 2n, prev(ctx), nonce(ctx))).context;
+  assert.equal(view(ledger, ctx).collectionSchema.lookup(pad("col-a")), 1n);
+  assert.equal(Buffer.from(pureCircuits.familyOf()).toString().replace(/\0+$/, ""), "nft");
+  ctx = (await contract.circuits.mint(ctx, pad("col-a"), 1n, ownerA, prev(ctx), nonce(ctx))).context;
+  ctx = (await contract.circuits.mint(ctx, pad("col-b"), 1n, ownerB, prev(ctx), nonce(ctx))).context;
+  const keyA = pureCircuits.tokenKey(pad("col-a"), 1n);
+  const keyB = pureCircuits.tokenKey(pad("col-b"), 1n);
+  const ownerBefore = Buffer.from(view(ledger, ctx).owners.lookup(keyA)).toString("hex");
+  const ownerState = () => view(ledger, ctx).stateOf.lookup(ownerA);
+  const ownerNonce = () => view(ledger, ctx).nonceOf.lookup(ownerA);
+  await assert.rejects(
+    () => contract.circuits.transfer(ctx, ownerA, ownerB, pad("col-b"), 1n, ownerState(), ownerNonce()),
+    /owner/,
+  );
+  const wrong = new Contract({ minterSecret: witness(pad("wrong-secret")) });
+  await assert.rejects(
+    () => wrong.circuits.transfer(ctx, ownerA, ownerB, pad("col-a"), 1n, ownerState(), ownerNonce()),
+    /auth/,
+  );
+  await assert.rejects(
+    () => contract.circuits.transfer(ctx, ownerA, ownerB, pad("col-a"), 1n, pad("stale-state"), ownerNonce()),
+    /stale/,
+  );
+  assert.equal(Buffer.from(view(ledger, ctx).owners.lookup(keyA)).toString("hex"), ownerBefore);
+  assert.equal(Buffer.from(view(ledger, ctx).owners.lookup(keyB)).toString().replace(/\0+$/, ""), "owner-b");
+  ctx = (await contract.circuits.transfer(ctx, ownerA, ownerB, pad("col-a"), 1n, ownerState(), ownerNonce())).context;
+  assert.equal(Buffer.from(view(ledger, ctx).owners.lookup(keyA)).toString().replace(/\0+$/, ""), "owner-b");
+  await assert.rejects(
+    () => contract.circuits.transfer(ctx, ownerA, ownerB, pad("col-a"), 1n, view(ledger, ctx).stateOf.lookup(ownerA), view(ledger, ctx).nonceOf.lookup(ownerA)),
+    /owner/,
+  );
+  assert.equal(Buffer.from(view(ledger, ctx).owners.lookup(keyB)).toString().replace(/\0+$/, ""), "owner-b");
+});
