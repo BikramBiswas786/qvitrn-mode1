@@ -55,7 +55,7 @@ Source: `contracts/qvitrn-token-1.compact`. Compile: `npm run compile:token1`. N
 - A fungible name and an NFT name are different asset ids. That does not mean this contract can mint an NFT.
 - Downgrade is refused: `authorizeMigration` requires `nextVersion` greater than `profileVersion`.
 - Authorizing migration does not move assets. A move is a later authorized transition with its own receipt.
-- Domain strings for new families are in `docs/ASSET-ENVELOPE.md`. This contract hashes `qvitrn-token-1-bal`, not `qvitrn-asset-fungible`. NFT, SFT, and ET stay in their own contracts.
+- Domain strings for new families are in `docs/ASSET-ENVELOPE.md`. Mapping version 1 binds the public name `qvitrn-asset-fungible` to the circuit label `qvitrn-token-1-bal`. This contract hashes the circuit label, not the public name. NFT, SFT, and ET stay in their own contracts.
 
 ## Not claimed
 

@@ -28,9 +28,9 @@ Every authorization for a new profile binds these fields. An empty field is refu
 
 ## Domain separators
 
-Each family has its own domain string. A hash from one domain does not open another.
+Each family has a public protocol domain. That name is stable. It is not, by itself, the string a current circuit hashes. Mapping version 1, below, binds each public name to a circuit implementation label, or records that this package has no circuit for it. A hash of a public name does not open a circuit label. Do not rename a circuit label without a new mapping version and regenerated vectors.
 
-| Family | Domain |
+| Family | Protocol domain |
 |---|---|
 | Fungible balance | `qvitrn-asset-fungible` |
 | Non-fungible token | `qvitrn-asset-nft` |
@@ -40,7 +40,44 @@ Each family has its own domain string. A hash from one domain does not open anot
 | Migration receipt | `qvitrn-asset-migration` |
 | Verifier replacement receipt | `qvitrn-asset-verifier` |
 
-The object key is `keccak256` of the domain, then the bound fields that belong to that family. A fungible key has no collection and no token id. An NFT key has a collection and a token id. An SFT key is account, collection, and token. An ET key is type id and record id. A verifier receipt key is not an asset key.
+The object key is `keccak256` of the domain the contract actually hashes, then the bound fields that belong to that family. A fungible key has no collection and no token id. An NFT key has a collection and a token id. An SFT key is account, collection, and token. An ET key is type id and record id. A verifier receipt key is not an asset key.
+
+## Domain map version 1
+
+Protocol domain identifiers are the public names. Circuit implementation labels are internal. They are mapped here. They are not aliases, and one string is not silently substituted for the other.
+
+| Public protocol domain | Circuit implementation label | Where |
+|---|---|---|
+| `qvitrn-asset-fungible` | `qvitrn-token-1-bal` | `contracts/qvitrn-token-1.compact` |
+| `qvitrn-asset-nft` | `qvitrn-nft-1-token` | `contracts/qvitrn-nft-1.compact` |
+| `qvitrn-asset-sft` | `qvitrn-sft-et-1-lot` | `contracts/qvitrn-sft-et-1.compact` |
+| `qvitrn-asset-et` | `qvitrn-sft-et-1-rec` | `contracts/qvitrn-sft-et-1.compact` |
+| `qvitrn-asset-governance` | none in this package | not a circuit here |
+| `qvitrn-asset-migration` | none in this package | not a circuit here |
+| `qvitrn-asset-verifier` | none in this package | not a circuit here |
+
+`qvitrn-fungible-1-bal` is the local `qvitrn-fungible-1` model. It is not the circuit label for `qvitrn-asset-fungible`. `qvitrn-sft-et-1-lotid` is the closed-lot identity inside `qvitrn-sft-et-1`. It is not a public protocol domain.
+
+<!-- domain-map-v1 -->
+```json
+{
+  "mapping_version": 1,
+  "entries": [
+    {"public": "qvitrn-asset-fungible", "circuit": "qvitrn-token-1-bal", "file": "contracts/qvitrn-token-1.compact"},
+    {"public": "qvitrn-asset-nft", "circuit": "qvitrn-nft-1-token", "file": "contracts/qvitrn-nft-1.compact"},
+    {"public": "qvitrn-asset-sft", "circuit": "qvitrn-sft-et-1-lot", "file": "contracts/qvitrn-sft-et-1.compact"},
+    {"public": "qvitrn-asset-et", "circuit": "qvitrn-sft-et-1-rec", "file": "contracts/qvitrn-sft-et-1.compact"},
+    {"public": "qvitrn-asset-governance", "circuit": null, "file": null},
+    {"public": "qvitrn-asset-migration", "circuit": null, "file": null},
+    {"public": "qvitrn-asset-verifier", "circuit": null, "file": null}
+  ],
+  "not_public": [
+    {"circuit": "qvitrn-fungible-1-bal", "file": "contracts/qvitrn-fungible-1.compact"},
+    {"circuit": "qvitrn-sft-et-1-lotid", "file": "contracts/qvitrn-sft-et-1.compact"}
+  ]
+}
+```
+<!-- /domain-map-v1 -->
 
 ## ET
 
@@ -50,8 +87,8 @@ ET means Expressed Terms. That expansion is already the one in `contracts/qvitrn
 - Ownership. The controller who writes the record is the owner. An ET record is not a bearer asset.
 - Transfer. Lot transfer does not change a record. Record update does not change a lot quantity. There is no circuit that turns a record into a balance.
 - Privacy. The chain stores a metadata commitment. It does not store the terms.
-- Retention. The current local model has no deletion circuit. Erasure is not defined. A later profile that needs retirement must add an explicit lifecycle state. Silence is not deletion.
-- Lifecycle. Unregistered type is refused. Registered type may receive a record. A later write requires the same owner, the registered schema, the previous state, and the next nonce.
+- Retention. The word is `no-deletion`. There is no erasure circuit. Retirement is not deletion.
+- Lifecycle. `unregistered → active → retired`. An unregistered type is refused. A registered type may receive a record, which is active (lifecycle 1). `retireRecord` moves that record to retired (lifecycle 2). A later write of a retired record is refused. `moveRecord` is refused. A record write does not change a lot.
 
 ## What must be impossible
 
@@ -70,7 +107,7 @@ ET means Expressed Terms. That expansion is already the one in `contracts/qvitrn
 
 `contracts/qvitrn-sft-et-1.compact` keys a lot by account, collection, and token, and a lot id by collection and token. Closing that lot id refuses a later mint or transfer. An ET record is type, schema, record id, controller, and metadata commitment. Lifecycle 1 is active. Lifecycle 2 is retired. `moveRecord` refuses. A retired record cannot be written again. The same metadata commitment cannot be stored twice. Writing or retiring a record does not change a lot quantity. Retention is `no-deletion`: there is no erasure circuit. Not deployed.
 
-The circuit domains are `qvitrn-token-1-bal`, `qvitrn-fungible-1-bal`, `qvitrn-nft-1-token`, `qvitrn-sft-et-1-lot`, `qvitrn-sft-et-1-lotid`, and `qvitrn-sft-et-1-rec`. The `qvitrn-asset-*` strings in the table above are the specification names. They are not the strings the circuits hash. Governance, migration, and verifier-replacement rows have no new circuit in this package. Hybrid-7 was not edited.
+The circuits hash their implementation labels from domain map version 1. They do not hash the public `qvitrn-asset-*` names. Governance, migration, and verifier-replacement have no circuit in this package. Hybrid-7 was not edited. This package does not establish Preview transaction evidence, Preprod qualification, mainnet deployment, lattice verification, or an ET deletion circuit.
 
 The Step 2 profile matrix is unchanged. Token-1 evidence is this local package only. It is not Hybrid-7 evidence, not Preprod, and not mainnet.
 
