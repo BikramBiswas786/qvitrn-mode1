@@ -1,0 +1,17 @@
+{
+  "profile": "qvitrn-token-1",
+  "version": 1,
+  "network": "local",
+  "deployment": "none",
+  "transactions_sent": "none",
+  "lattice_verification": "none",
+  "preview_evidence": false,
+  "base_commit": "24b42b4b70045a38c9edb95356214eb262c2eaf5",
+  "result_commit": "da7db51b138e0441ed5517d40a88c24149433018",
+  "compile_command": "npm run compile:token1",
+  "circuit_test_command": "npm run test:circuits",
+  "regression_command": "npm test",
+  "results": "39/39, 52/52, 66/66",
+  "review_results": "42/42, 52/52, 66/66",
+  "note": "The counts above are the local package merged at result_commit. This file is not Preview evidence. NFT, SFT, and ET stay in their own contracts. No lattice verifier was added."
+}

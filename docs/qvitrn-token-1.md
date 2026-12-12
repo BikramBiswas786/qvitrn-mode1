@@ -42,6 +42,25 @@ Source: `contracts/qvitrn-token-1.compact`. Compile: `npm run compile:token1`. N
 | Commitment rotation | No. `nextSecret` is a witness and is not used |
 | Reference client | No |
 
+## State rules
+
+These are the rules in `contracts/qvitrn-token-1.compact`. They are local. They are not Preview evidence.
+
+| Question | Rule in version 1 |
+|---|---|
+| What `issued` means | Lifetime minted quantity for that asset. `issue` adds to it. Transfer does not change it. Burn does not reduce it. |
+| What `burned` stores | One total per asset id. It is not keyed by account. |
+| Does burn reduce a supply metric? | It reduces that sender's balance only. It does not reduce `issued` or `maxSupply`. |
+| Can a burn be reissued under the cap? | No. The next issue is checked against lifetime `issued`, so a burn does not free cap room. |
+| Self-transfer | Refused. Sender and recipient must differ. |
+| Recipient | Must already be registered. An unknown recipient is refused before any balance write. |
+| Zero amount | Refused on `issue`, `transfer`, and `burn`. Register and `authorizeMigration` take no amount. |
+| Issuer commitment | The same check on `issue`, `transfer`, and `burn`: keccak of `qvitrn-token-1-issuer`, profile, and issuer must match the constructor commitment. `issue` authorizes only the minter account. |
+| Previous state and nonce | `issue`, `transfer`, and `burn` require the account cursor and nonce, then advance both. `register` initializes nonce 0 and cursor `state-0`. `authorizeMigration` does not read or write either. |
+| `authorizeMigration` again | Allowed. A second call with a higher version sets the same flag and does not move a balance, supply counter, cursor, or nonce. The current version, version 0, and another profile are refused. |
+
+A rejected `issue`, `transfer`, `burn`, `register`, or `authorizeMigration` does not write a new balance, supply counter, burn total, cursor, or nonce. The vectors are in `scripts/token1-vectors.test.mjs`.
+
 ## What stays outside the chain
 
 - The secret and the next secret. Loss of both is final. There is no issuer restore.
@@ -61,4 +80,6 @@ Source: `contracts/qvitrn-token-1.compact`. Compile: `npm run compile:token1`. N
 
 Not deployed. Not Preprod. Not an accepted MIP. Not an institutional pilot. Not mainnet. Not post-quantum end to end. Not a finished multi-asset standard.
 
-The balance key is now in the contract, and the local vector test checks it. This is still not a deployment. NFT, SFT, and ET remain their own contracts. The chain check compares a caller-supplied word with `preview`. It does not read a consensus chain id.
+`qvitrn-token-1` version 1 has a locally tested, versioned fungible authorization implementation with asset-isolated balances, issuer binding, supply caps, transfer, burn, nonce, stale-state, and replay protections. NFT, SFT, and ET remain separate local profiles. The package is not deployed and has no Preview, Preprod, lattice-verifier, institutional, or mainnet evidence.
+
+The chain check compares a caller-supplied word with `preview`. It does not read a consensus chain id. The Step 4 record is `docs/step4-token1-manifest.json`.
