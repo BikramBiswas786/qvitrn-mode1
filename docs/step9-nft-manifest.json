@@ -139,10 +139,17 @@
   },
   "historical_readback": {
     "mint_block": 510634,
-    "mint_owners": { "collection_a_token_1": "owner-a", "collection_b_token_1": "owner-b" },
+    "mint_owners": {
+      "collection_a_token_1": "owner-a",
+      "collection_b_token_1": "owner-b"
+    },
     "transfer_block": 510644,
-    "transfer_owners": { "collection_a_token_1": "owner-b", "collection_b_token_1": "owner-b" }
+    "transfer_owners": {
+      "collection_a_token_1": "owner-b",
+      "collection_b_token_1": "owner-b"
+    }
   },
+  "readback_note": "historical_readback is the indexer state at the mint block and the transfer block. state_readback.after_mint was read after the transfer, so both owners are owner-b there. Collection isolation is the mint-block pair: collection A token 1 was owner-a and collection B token 1 was owner-b.",
   "local_receipt_check": "passed",
   "replay_refusal": true,
   "stale_state_refusal": true,
