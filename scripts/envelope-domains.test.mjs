@@ -22,6 +22,10 @@ test("asset family domains do not collide", () => {
   assert.ok(byFile.nft.has("qvitrn-nft-1-token"));
   assert.ok(byFile.sft.has("qvitrn-sft-et-1-lot"));
   assert.ok(byFile.sft.has("qvitrn-sft-et-1-rec"));
-  const shared = [...byFile.token].filter((domain) => domain.startsWith("qvitrn-") && (byFile.nft.has(domain) || byFile.sft.has(domain) || byFile.fungible.has(domain)));
+  const shared = [...byFile.token].filter((domain) => domain.startsWith("qvitrn-") && domain !== "qvitrn-receipt-v1" && (byFile.nft.has(domain) || byFile.sft.has(domain) || byFile.fungible.has(domain)));
   assert.deepEqual(shared, []);
+  assert.ok(byFile.token.has("qvitrn-receipt-v1"));
+  assert.ok(byFile.nft.has("qvitrn-receipt-v1"));
+  assert.ok(byFile.sft.has("qvitrn-receipt-v1"));
+  assert.equal(byFile.fungible.has("qvitrn-receipt-v1"), false);
 });

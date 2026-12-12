@@ -107,7 +107,7 @@ ET means Expressed Terms. That expansion is already the one in `contracts/qvitrn
 
 `contracts/qvitrn-sft-et-1.compact` keys a lot by account, collection, and token, and a lot id by collection and token. Closing that lot id refuses a later mint or transfer. An ET record is type, schema, record id, controller, and metadata commitment. Lifecycle 1 is active. Lifecycle 2 is retired. `moveRecord` refuses. A retired record cannot be written again. The same metadata commitment cannot be stored twice. Writing or retiring a record does not change a lot quantity. Retention is `no-deletion`: there is no erasure circuit. Not deployed.
 
-The circuits hash their implementation labels from domain map version 1. They do not hash the public `qvitrn-asset-*` names. Governance, migration, and verifier-replacement have no circuit in this package. Hybrid-7 was not edited. This package does not establish Preview transaction evidence, Preprod qualification, mainnet deployment, lattice verification, or an ET deletion circuit.
+The operation split and the shared receipt are in `docs/ENVELOPE-OPS.md`. Token-1 remains fungible only. NFT, SFT, and ET remain their own contracts. A receipt uses `qvitrn-receipt-v1` and does not replace the circuit labels in domain map version 1.
 
 The Step 2 profile matrix is unchanged. Token-1 evidence is this local package only. It is not Hybrid-7 evidence, not Preprod, and not mainnet.
 

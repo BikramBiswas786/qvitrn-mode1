@@ -86,6 +86,42 @@ export pure circuit wordOf(value: Uint<64>): Bytes<32> {
   return keccak256<Uint<64>>(value);
 }
 
+export pure circuit receiptOf(
+  profile: Bytes<32>,
+  versionWord: Bytes<32>,
+  chain: Bytes<32>,
+  contractId: Bytes<32>,
+  issuer: Bytes<32>,
+  family: Bytes<32>,
+  asset: Bytes<32>,
+  collection: Bytes<32>,
+  object: Bytes<32>,
+  schemaWord: Bytes<32>,
+  owner: Bytes<32>,
+  previous: Bytes<32>,
+  nonceWord: Bytes<32>,
+  verifier: Bytes<32>
+): Bytes<32> {
+  return keccak256<Vector<16, Bytes<32>>>([
+    pad(32, "qvitrn-receipt-v1"),
+    pad(32, "qvitrn"),
+    profile,
+    versionWord,
+    chain,
+    contractId,
+    issuer,
+    family,
+    asset,
+    collection,
+    object,
+    schemaWord,
+    owner,
+    previous,
+    nonceWord,
+    verifier
+  ]);
+}
+
 export pure circuit checkedAdd(left: Uint<64>, right: Uint<64>): Uint<64> {
   assert(left + right >= left, "overflow");
   return (left + right) as Uint<64>;
