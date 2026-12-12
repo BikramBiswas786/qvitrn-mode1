@@ -1,69 +1,62 @@
 # qvitrn-token-1
 
-profile_id: qvitrn-token-1
+profile_id: `qvitrn-token-1`
 
-authorization:
+version: 1
 
-- Keccak-256 domain-separated secret-preimage commitment
-- Ed25519 compatibility gate
+status: specification and compiling contract. Not deployed. Not Preview evidence. Not a replacement for Mode 1, Mode 2, Grade 2, or Hybrid-7.
 
-asset families:
+This file is the versioned authorization profile at Step 4. It says what version 1 actually contains. It does not promote another profile's evidence.
 
-- fungible
-- NFT
-- semi-fungible
-- data asset
+## Authorization
 
-ledger:
+- Keccak-256 domain-separated secret preimage. `keyOf` binds contract id, account, and secret under `qvitrn-token-1-key`. The secret is not written.
+- Ed25519 is the classical compatibility gate. The constructor stores `minterPk` as a Curve25519 point. Compact 0.37.0 does not verify ML-DSA. This profile does not add a lattice check to change the label.
+- The Compact proof, where a circuit is proved, is an elliptic-curve zk-SNARK. That assumption is classical.
 
-- Compact state transition on Midnight Preview
+A missing profile, an unknown profile, version 0, and an empty issuer are refused by the constructor. Version 1 is the only accepted version. A later profile is a new version, not a silent edit of this one.
 
-status:
+## What version 1 implements
 
-- experimental Preview reference implementation
+Source: `contracts/qvitrn-token-1.compact`. Compile: `npm run compile:token1`. Negative constructor and namespace checks: `scripts/token1-vectors.test.mjs`, under `npm run test:circuits`. Those tests are not part of `npm test`.
 
-## What is protected
+| Operation | In this contract |
+|---|---|
+| Profile and version binding | Yes. Constructor only |
+| Issuer commitment | Yes. `qvitrn-token-1-issuer` over profile and issuer. Not an admin restore key |
+| Asset id | Yes. `qvitrn-token-1-asset` over profile and name |
+| Issue and supply cap | Yes. Minter only. Cap is fixed on first issue. Overflow and cap breach are refused |
+| Migration flag | Yes. `authorizeMigration` requires a higher version and sets `migrationAuthorized`. It does not move a balance |
+| Register a holder | No |
+| Transfer | No |
+| Burn | No |
+| Per-asset balance | No. `issue` adds to `balances` by account, not by asset id |
+| Nonce or cursor check | No. The `cursor` map is declared and unused |
+| Stale-state refusal | No |
+| Replay refusal | No |
+| NFT mint or transfer | No. Use `qvitrn-nft-1` and `qvitrn-nft-auth-1`. Those are local models |
+| SFT lot | No. Use `qvitrn-sft-et-1` |
+| ET record | No. ET means Expressed Terms, defined in `docs/ASSET-ENVELOPE.md` and `qvitrn-sft-et-1` |
+| Commitment rotation | No. `nextSecret` is a witness and is not used |
+| Reference client | No |
 
-Keccak-256 is the post-quantum-resistant secret-preimage component. A 256-bit digest has approximately 128-bit generic Grover-style preimage security under the conventional model. Keccak-256 is not a digital signature.
+## What stays outside the chain
 
-Ed25519 remains a classical compatibility gate. The current Compact proof system is a separate classical assumption. The current deployment is Preview-only and unaudited.
+- The secret and the next secret. Loss of both is final. There is no issuer restore.
+- Store-before-proof: generate the next secret, store it, read it back, seal it, read the seal back, write the receipt, and only then prove or broadcast.
+- Ed25519 key handling and any future lattice signature. A lattice check is a new profile after Compact can verify it.
+- Custody, recovery policy, and the operator who submits the proof.
 
-Future lattice support is a new profile, not an unstated upgrade. A transition must fail if the profile identifier is absent, unknown, or silently downgraded. The next contract version carries a `verifier_version` or `authorization_profile` field for this.
+## Rules this version already states
 
-## Public claim
+- Do not edit `contracts/qvitrn-hybrid-3.compact` to add these rules.
+- A fungible name and an NFT name are different asset ids. That does not mean this contract can mint an NFT.
+- Downgrade is refused: `authorizeMigration` requires `nextVersion` greater than `profileVersion`.
+- Authorizing migration does not move assets. A move is a later authorized transition with its own receipt.
+- Domain strings for new families are in `docs/ASSET-ENVELOPE.md`. This contract does not implement those domains yet.
 
-On the published Mode 1 contract, a spend is a Keccak-256 secret preimage plus an Ed25519 signature in one Compact circuit. The preimage is the part Shor's algorithm does not recover from the Ed25519 key. The proof is an elliptic-curve zk-SNARK, the signature is classical, and Mode 1's maintenance committee is one key outside the circuit. The spend is not post-quantum end to end. Preview only. Not mainnet.
+## Not claimed
 
-## Custody
+Not deployed. Not Preprod. Not an accepted MIP. Not an institutional pilot. Not mainnet. Not post-quantum end to end. Not a finished multi-asset standard.
 
-The store-before-proof rule is: generate next secret, store and read back, seal and read back, write receipt, only then prove or broadcast, settle only after the indexer confirms key rotation.
-
-Loss of the current and next secrets is irrecoverable when no recovery policy was selected. There is no issuer restore. An issuer who can restore a lost secret is an admin key.
-
-## Migration
-
-Assets do not move themselves to a future lattice contract. An automatic move would be an upgrade key. The holder spends the hash lock to a new contract when Compact can check the lattice signature. The address changes once. The key does not.
-
-## What is not demonstrated
-
-- Public mainnet deployment
-- A completed and accepted MIP
-- hybrid-4s now has transfer and nft-mint on `ca9d320d…` and on second contract `36b1f29b…`. Authority was not replaced. SFT and data spends are not in those runs. hybrid-4 is still not deployed.
-- A lattice-enabled Midnight verifier in production
-- An independent cryptographic or smart-contract security audit
-- Phone-native Mode 1 proving
-- Issuer-assisted holder recovery
-- A production-grade institutional custody and governance process
-- Formal resolution of the asset-namespacing, issuer-commitment-binding, and one-key maintenance-authority issues identified in the repository audit
-
-## Launch gates
-
-Preview reviewer release: READY with limitations
-
-Institutional pilot: NOT READY
-
-Mainnet: NOT READY
-
-## Implementation
-
-`contracts/qvitrn-token-1.compact` is the versioned profile. It compiles with `npm run compile:token1`. Mode 1 `contracts/qvitrn-hybrid-3.compact` is not modified. Constructor vectors accept only `qvitrn-token-1` at version 1 and refuse a missing profile, an unknown profile, a downgraded version, and an empty issuer. This contract is not deployed. Compilation is not Preview or Preprod evidence.
+The open implementation gap is the balance key. Until `balances` is keyed by account and asset id, two assets issued to one account share one number. Transfer, burn, nonce, replay, and the other three families are not in version 1.
