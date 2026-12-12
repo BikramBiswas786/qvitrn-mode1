@@ -20,7 +20,84 @@
   "indexer_hash": "4cb2dd2ebe3fccb818e79f0e817e339a6fa7fd121830a45accb2aee379fe8817",
   "same_contract_as_sft": true,
   "second_deployment": false,
-  "operation_qualification": "open",
-  "transactions": [],
-  "refusals": []
+  "operation_qualification": "preview",
+  "transactions": [
+    {
+      "name": "register type",
+      "tx": "00a854dbcf76c6c71d9498eb085f6082d1038fe4abb9eea512387999b767cc0e16",
+      "block": 511999,
+      "hash": "5024855b08d7dca0072c3506c6cb890dde057c222dbff6e1fa48909fea684ead",
+      "status": "indexed"
+    },
+    {
+      "name": "put record",
+      "tx": "00c27f1015668b29d4a3da7859139cf0cc8e041af4f8706f18ea788df482ae69c7",
+      "block": 512008,
+      "hash": "226d0a0ea1a0112bcdf8c065548e9f968d512ed3a205515d73e6dbc19e3655b4",
+      "status": "indexed"
+    },
+    {
+      "name": "retire record",
+      "tx": "0083c2054d7470462d36b58cc6b4a99642086bcd18812d25301347c4cae95521e3",
+      "block": 512017,
+      "hash": "92ba68b16f99d53b41743c502a34f65ef1f829dc0dabd6c6fe3a3f1a8fabeecc",
+      "status": "indexed"
+    }
+  ],
+  "refusals": [
+    {
+      "name": "sft family on type",
+      "status": "refused",
+      "expect": "family",
+      "state_unchanged": true
+    },
+    {
+      "name": "nonempty collection",
+      "status": "refused",
+      "expect": "collection",
+      "state_unchanged": true
+    },
+    {
+      "name": "put before type",
+      "status": "refused",
+      "expect": "unregistered",
+      "state_unchanged": true
+    },
+    {
+      "name": "duplicate commitment",
+      "status": "refused",
+      "expect": "commitment",
+      "state_unchanged": true
+    },
+    {
+      "name": "move record",
+      "status": "refused",
+      "expect": "not transferable",
+      "state_unchanged": true
+    },
+    {
+      "name": "move record empty",
+      "status": "refused",
+      "expect": "not transferable",
+      "state_unchanged": true
+    },
+    {
+      "name": "write retired",
+      "status": "refused",
+      "expect": "retired",
+      "state_unchanged": true
+    }
+  ],
+  "state_readback": {
+    "profile": "qvitrn-sft-et-1",
+    "version": "1",
+    "lotA": "7",
+    "lotB": "4",
+    "lotAUser": "3",
+    "closedA": true,
+    "closedB": false,
+    "type": true,
+    "lifecycle": "2"
+  },
+  "statement": "Expressed Terms on the same qvitrn-sft-et-1 Preview contract registered a type, stored one metadata commitment, refused a second use of that commitment, refused moveRecord, and retired the record. Retirement did not change lot quantities. This is not an SFT mint, not token-1, not nft-1, and not a lattice or Ed25519 signature check."
 }
