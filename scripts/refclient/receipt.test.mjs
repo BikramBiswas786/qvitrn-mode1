@@ -193,6 +193,6 @@ test("historical profiles are unchanged and the Step 6 record is local", () => {
   assert.equal(manifest.preview_evidence, false);
   assert.equal(manifest.lattice_verification, "none");
   assert.equal(manifest.base_commit.startsWith("6ed4402"), true);
-  assert.ok(manifest.result_commit === "pending" || /^[0-9a-f]{40}$/.test(manifest.result_commit));
+  assert.equal(manifest.result_commit, "e0f9e4ffff074f2119b1fb11aefa8e6bb93ce6a3");
   assert.deepEqual(manifest.profiles, ["qvitrn-token-1", "qvitrn-nft-1", "qvitrn-sft-et-1"]);
 });

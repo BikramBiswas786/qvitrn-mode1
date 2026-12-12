@@ -8,7 +8,7 @@
   "preprod": false,
   "mainnet": false,
   "base_commit": "6ed440267cb97efa888e38e477d1a81b250c80e6",
-  "result_commit": "pending",
+  "result_commit": "e0f9e4ffff074f2119b1fb11aefa8e6bb93ce6a3",
   "profiles": ["qvitrn-token-1", "qvitrn-nft-1", "qvitrn-sft-et-1"],
   "receipt_label": "qvitrn-receipt-v1",
   "field_order": [
