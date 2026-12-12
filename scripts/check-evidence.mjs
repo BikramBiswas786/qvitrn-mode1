@@ -15,6 +15,7 @@ import { indexerAuthorityLookup, verifyRunsFile } from "./evidence-verify.mjs";
 import { recordProblems } from "./maintenance-record.mjs";
 import { negativeProblems } from "./probes/check-negative.mjs";
 import { governedProblems } from "./probes/check-governed.mjs";
+import { rehearsalProblems } from "./check-rehearsal.mjs";
 
 const INDEXER = process.env.INDEXER_URL || "https://indexer.preview.midnight.network/api/v4/graphql";
 const ACTION_LIMIT = 200;
@@ -204,4 +205,15 @@ if (existsSync(governedPath)) {
     console.log("governed-lock.json ok");
   }
 }
-process.exit(missing || other || unlisted || testerProblems || maintenanceProblems || negativeCount || governedCount ? 1 : 0);
+let rehearsalCount = 0;
+const rehearsalPath = new URL("../evidence/rehearsal.json", import.meta.url);
+if (existsSync(rehearsalPath)) {
+  const problems = rehearsalProblems(JSON.parse(readFileSync(rehearsalPath, "utf8")));
+  if (problems.length) {
+    rehearsalCount = problems.length;
+    for (const problem of problems) console.log(`  FAIL rehearsal ${problem}`);
+  } else {
+    console.log("rehearsal.json ok");
+  }
+}
+process.exit(missing || other || unlisted || testerProblems || maintenanceProblems || negativeCount || governedCount || rehearsalCount ? 1 : 0);

@@ -1,0 +1,23 @@
+{
+  "profile": "qvitrn-approval-7",
+  "status": "pass",
+  "level": "L4",
+  "network": "preview",
+  "address": "a4d144be06ed8d243b29cff83d5fc59bcf3c984d6b7f2e7cfb92653020a161be",
+  "deployTx": "00b83173d044612d1f1debf99aafbc86a0b2743ee0f7ee1293d125fdb1d444d243",
+  "deployBlock": 496044,
+  "approveTx": "0034b58aa74fbb3ffdcf212f3ac0617fce03689cfb50f7f059e487e71a1d72a54b",
+  "approveBlock": 496052,
+  "approvedHash": "963c3f13143d991abd17ef3b3ef9b5406f087fe480c0e959a39877fec13fbc4e",
+  "seats": "constructor-bound",
+  "threshold": 2,
+  "custody": {
+    "scheme": "shamir-2-of-3",
+    "holders": 3,
+    "restoreTwo": "pass",
+    "refuseOne": "pass",
+    "store": "outside the repository"
+  },
+  "note": "Side module. No authority over verifier keys. The proof system is unchanged.",
+  "secrets": "none"
+}

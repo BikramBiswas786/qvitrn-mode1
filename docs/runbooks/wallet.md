@@ -106,3 +106,12 @@ Treat the seed as exposed if it was printed, committed, logged, uploaded in plai
 5. Delete the old local file and the new local file after the new secret is set. Do not commit either seed.
 
 Rotate `QVITRN_TESTER_JSON`, `QVITRN_PASSPHRASE`, `QVITRN_KEYS_JSON`, `QVITRN_KEYS_USER_JSON`, and `QVITRN_DESK_BACKUP_PASSPHRASE` the same way if those values were exposed. The preflight names the missing secret and does not print the new value.
+
+
+## 6. hybrid-7 runner (private prove-run)
+
+The hybrid-7 workflow on `biswasbikram016/qvitrn-prove-run` does not print `QVITRN_WALLET_SEED`. It copies `local-secrets/wallet.json` to the runner home, sets mode 600, and prints `fee wallet staged`. The dust snapshot is copied to `/tmp` the same way. `local-secrets/` is not in this repository and must not be copied into a public repository.
+
+A scan of job 149396062696 (run 48614647270) on 11 December 2026 found the fee address only in truncated form (`mn_addr_preview…`). It found no seed assignment, no 128-hex value, and no 24-word phrase. That log does not call for a rotation.
+
+If a later log prints a seed, follow section 5 before the next run.

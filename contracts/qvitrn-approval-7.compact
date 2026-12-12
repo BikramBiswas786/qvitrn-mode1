@@ -1,0 +1,96 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Approval registry. Side module, not the maintenance committee.
+// Not part of the normative token standard. A side note in MIP #462 does not change that proposal.
+// Not for the forum posts.
+// No authority over verifier keys. The proof system is unchanged.
+// This module is deployed on Preview. Not post-quantum upgrade governance.
+//
+// Seats are the three hashes passed to the constructor. They are fixed at deploy.
+// There is no enroll, no reset, and no admin key.
+// A seat is a Keccak-256 preimage. This file has no classical signature check.
+// approve stores a hash. It does not insert a verifier key.
+// Compact 0.37.0 has no mlDsa65Verify. proofTag is ec-snark. No circuit writes it.
+
+witness leftSecret(): Bytes<32>;
+witness rightSecret(): Bytes<32>;
+
+export ledger proofTag: Bytes<32>;
+export ledger seatThreshold: Uint<64>;
+export ledger seatCount: Uint<64>;
+export ledger approvalCounter: Uint<64>;
+export ledger seat0: Bytes<32>;
+export ledger seat1: Bytes<32>;
+export ledger seat2: Bytes<32>;
+export ledger approvedHash: Bytes<32>;
+
+constructor(seat0In: Bytes<32>, seat1In: Bytes<32>, seat2In: Bytes<32>) {
+  const a = disclose(seat0In);
+  const b = disclose(seat1In);
+  const c = disclose(seat2In);
+  assert(a != pad(32, ""), "empty seat");
+  assert(b != pad(32, ""), "empty seat");
+  assert(c != pad(32, ""), "empty seat");
+  assert(a != b, "same seat");
+  assert(a != c, "same seat");
+  assert(b != c, "same seat");
+  proofTag = pad(32, "ec-snark");
+  seatThreshold = 2;
+  seatCount = 3;
+  approvalCounter = 0;
+  seat0 = a;
+  seat1 = b;
+  seat2 = c;
+  approvedHash = pad(32, "");
+}
+
+export pure circuit seatOf(secret: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<2, Bytes<32>>>([pad(32, "qvitrn-approval-7"), secret]);
+}
+
+export pure circuit checkedAdd(left: Uint<64>, right: Uint<64>): Uint<64> {
+  assert(left + right >= left, "overflow");
+  return (left + right) as Uint<64>;
+}
+
+export circuit selfOf(): Bytes<32> {
+  return disclose(kernel.self().bytes);
+}
+
+export circuit approve(leftSeat: Uint<64>, rightSeat: Uint<64>, keyHash: Bytes<32>, nonce: Uint<64>): [] {
+  const leftPublic = disclose(leftSeat);
+  const rightPublic = disclose(rightSeat);
+  const hashPublic = disclose(keyHash);
+  const noncePublic = disclose(nonce);
+  assert(noncePublic == approvalCounter, "replay");
+  assert(hashPublic != pad(32, ""), "empty hash");
+  assert(leftPublic != rightPublic, "same seat");
+  assert(leftPublic < 3, "seat");
+  assert(rightPublic < 3, "seat");
+  const keyLeft = seatOf(leftSecret());
+  const keyRight = seatOf(rightSecret());
+  if (leftPublic == 0) {
+    assert(keyLeft == seat0, "auth");
+  } else {
+    if (leftPublic == 1) {
+      assert(keyLeft == seat1, "auth");
+    } else {
+      assert(leftPublic == 2, "seat");
+      assert(keyLeft == seat2, "auth");
+    }
+  }
+  if (rightPublic == 0) {
+    assert(keyRight == seat0, "auth");
+  } else {
+    if (rightPublic == 1) {
+      assert(keyRight == seat1, "auth");
+    } else {
+      assert(rightPublic == 2, "seat");
+      assert(keyRight == seat2, "auth");
+    }
+  }
+  approvedHash = hashPublic;
+  approvalCounter = checkedAdd(noncePublic, 1);
+}

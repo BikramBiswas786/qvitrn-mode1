@@ -1,0 +1,259 @@
+{
+  "profile": "qvitrn-hybrid-7",
+  "status": "pass",
+  "level": "L4",
+  "address": "96da92585feb8370201cb3b7a7c62e5d325aaeda01f9376d0eff953cf6c8059a",
+  "deployTx": "00622761937470d35f94078327d0fab008626092020e73b14f66fd69597cbee925",
+  "block": 484487,
+  "steps": [
+    {
+      "id": 1,
+      "name": "baseline",
+      "status": "pass",
+      "tx": "00622761937470d35f94078327d0fab008626092020e73b14f66fd69597cbee925",
+      "handoffTx": "00b05da55c4fc903c7e2366ae3196dc1df256f0b41aafb564aecebdbeb5d70fd97",
+      "ops": [
+        {
+          "op": "register",
+          "who": "minter",
+          "tx": "002eb5b94bddf5500abc4e92233f402f2adf2f24393ed7bd868fb317754de7d271"
+        },
+        {
+          "op": "register",
+          "who": "holder",
+          "tx": "00cecb08d26beac0afc3a55e7d744bf6d0766f5696296ecda2ea137f03f6ce091f"
+        },
+        {
+          "op": "issue",
+          "tx": "0021faa08dedaaf315b600547e26caf7f40035eb420a5be167f16f4fa1f547e273"
+        },
+        {
+          "op": "transfer",
+          "tx": "00e2905a59ab1e0e135a7d66123b4b69725a499c48f7f803bd4df0fc74088283e5"
+        },
+        {
+          "op": "nft-mint",
+          "tx": "0006c1b2aafc68f4859de988514fd220cd1cce3736373e916c1a07f72266aa7bc0"
+        },
+        {
+          "op": "sft-mint",
+          "tx": "000057bfe012fac0c545d55688e035ac6e08ef70bce4ec219ec6b9286c317b8750"
+        },
+        {
+          "op": "data-set",
+          "tx": "002925b8915c4832299ec0955b86099b89a8711ce9843d80b989451169a37d63f0"
+        },
+        {
+          "op": "transfer",
+          "tx": "0083f62fcc0690c5698ba99f8fec16cc4d9190cfe7df261a81825fe2cfc3bfc06d"
+        },
+        {
+          "op": "transfer",
+          "tx": "0092703c4e79c1c1c6709a3ff4d2d66934d757d6c4b450caf3d78ffb639ef6c501"
+        }
+      ],
+      "address": "96da92585feb8370201cb3b7a7c62e5d325aaeda01f9376d0eff953cf6c8059a",
+      "appHash": "7b127b61390e6006f2980588f2af04678172b04c473967f894d988b634eae114",
+      "accountIds": [
+        "d4f3914a749cba772b944a75b7e155e570a452536aded27702f9b04e74aa4318",
+        "18ae28a89a479f4cc26493ccb82ad089472443c67e18f4e552c8ab0e8ce051d2"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "variant-build",
+      "status": "pass",
+      "level": "L2",
+      "original": {
+        "register": "e88e2c695d1acd70a988d454c99176aef287503e2edd813ab79b0d90a5a0aa77",
+        "spend": "1098de3b1bd28f302d84f7fd19ceddcd7bfc5d8ab34b689d6ac386f2ae7d7bbf",
+        "exit": "2c29546f31d85a06e23f44bb58b0d3ae39d45deed3771b69c3958f08f0bc82ef"
+      },
+      "variant": {
+        "register": "fd1f2028245894e1eecff7646436c128eb2a421435c120052c42f6e10cd13cb0",
+        "spend": "842ad806489a79af6e0ce8bc31f0ac5d53872834270a7bf56856b321ec61017d",
+        "exit": "b1ccf1e48e274858b4fc97b9ad31331dfd9918aba674414464df5121f87f19b8"
+      },
+      "note": "same arguments and ledger layout; one extra witness constraint in register, spend, and exit"
+    },
+    {
+      "id": 3,
+      "name": "one-key-refused",
+      "status": "pass",
+      "detail": "Transaction submission error",
+      "level": "L4",
+      "failureClass": "node",
+      "node": {
+        "rpc": "submitAndWatchExtrinsic",
+        "status": "1010: Invalid Transaction: Custom error: 136",
+        "code": 136,
+        "included": false,
+        "attemptedTx": null,
+        "source": "job log 149396062696"
+      }
+    },
+    {
+      "id": 4,
+      "name": "replace",
+      "status": "pass",
+      "tx": "00aa4a28aba8baa29da999871e9cf3fb0f6d4fd0c55a18486169fa8a45c6d86ea2"
+    },
+    {
+      "id": 5,
+      "name": "verify-after",
+      "status": "pass",
+      "appHash": "7b127b61390e6006f2980588f2af04678172b04c473967f894d988b634eae114",
+      "unchanged": true,
+      "oldArtifacts": "proveTx rejected the transaction (circuit 'spend'). The provider's own failure is on `cause`, with its message redacted of anything that could carry transaction or witness material; read the provider's own logs for the unredacted detail. | Error: 'check' returned an error: ZKArtifactNotFoundError: N",
+      "newSpendTx": "0083f62fcc0690c5698ba99f8fec16cc4d9190cfe7df261a81825fe2cfc3bfc06d",
+      "recoveredFromSeed": true,
+      "oldArtifactFailureClass": "client-side",
+      "notANodeResponse": true,
+      "clientCheck": "proveTx rejected circuit spend. ZKArtifactNotFoundError. Not a node response."
+    },
+    {
+      "id": 6,
+      "name": "rollback",
+      "status": "pass",
+      "tx": "005447895a7ad5aff2a661ccde71e130b332aa90ed4246520aeeaa837076e2a3cc",
+      "oldSpendTx": "0092703c4e79c1c1c6709a3ff4d2d66934d757d6c4b450caf3d78ffb639ef6c501",
+      "stateAfterReplaceStillThere": true
+    },
+    {
+      "id": 7,
+      "name": "authority-rotation",
+      "status": "pass",
+      "tx": "00da1ac12ad1c01da5b408f3ff8847299863f6a2ce83257355a4802cef276c56c6",
+      "counter": 4,
+      "threshold": 2,
+      "length": 3
+    },
+    {
+      "id": 8,
+      "name": "empty-committee-contrast",
+      "address": "ac1a5846bdfa5034d8e72d238aa27ba05325b5b171041bd70485e4ddae99ec36",
+      "lockTx": "0079acdbe2766841b3a380cc73ac5f8caf6c1286d4412607484a026510ad5f079b",
+      "status": "pass",
+      "detail": "Transaction submission error",
+      "level": "L4",
+      "failureClass": "node",
+      "node": {
+        "rpc": "submitAndWatchExtrinsic",
+        "status": "1010: Invalid Transaction: Custom error: 134",
+        "code": 134,
+        "included": false,
+        "attemptedTx": null,
+        "authorityBefore": {
+          "threshold": 1,
+          "counter": 1,
+          "committee": 0
+        },
+        "source": "job log 149396062696"
+      }
+    },
+    {
+      "id": 9,
+      "name": "client-follow",
+      "status": "pass",
+      "replaced": "qvitrn-hybrid-7b",
+      "rolledBack": "qvitrn-hybrid-7"
+    }
+  ],
+  "secrets": "none",
+  "provenance": {
+    "ciRepository": "biswasbikram016/qvitrn-prove-run",
+    "ciAccount": "biswasbikram016",
+    "canonicalRepository": "BikramBiswas786/qvitrn-mode1",
+    "canonicalRef": "agent/61-hybrid7",
+    "canonicalCommit": "3955305953412e5b8fcef1287aa913245d9aee8f",
+    "fork": "biswasbikram016/qvitrn-mode1",
+    "runId": 48614647270,
+    "runNumber": 15,
+    "runUrl": "https://github.com/biswasbikram016/qvitrn-prove-run/actions/runs/48614647270",
+    "jobId": 149396062696,
+    "headSha": "6bb1d1bee6bdeeb575f7c47ffe968dbee10c9cc4",
+    "workflow": ".github/workflows/hybrid7-rehearsal.yml",
+    "workflowBlobSha": "b246a95da6a5878c58f6fc6e5d2af6ea8fafcc22",
+    "patch": "patch-rehearsal.py",
+    "patchBlobSha": "c434c1cc0f82e769b47ec0061599470e2c775453",
+    "artifactId": 16445987416,
+    "artifactZipSha256": "27f50871a8cf700d771b08b0a11e89aec7473d31be6a8bf91d9cf008173a930f",
+    "originalRecordSha256": "15151664b0edcd799a3b368c06f332ed2927874c47e3be7f0fedcc323def8d6b",
+    "tools": {
+      "compact": "0.37.0",
+      "proofServerImage": "midnightntwrk/proof-server:9.0.2",
+      "proofServerDigest": "sha256:787ef99db4b4706eb14d94ad389ca45f1c09bcdf740afecb01899bfbda63dc64",
+      "node": "22",
+      "runner": "ubuntu-latest"
+    },
+    "startedAt": "2026-12-10T18:18:39Z",
+    "completedAt": "2026-12-10T19:27:48Z",
+    "note": "Added from the job log after the run. Does not change the pass. Fields the log did not print are marked not-printed."
+  },
+  "balances": [
+    {
+      "after": "issue",
+      "balance": "100",
+      "cursorPrefix": "f0a59d141df2",
+      "source": "job log"
+    },
+    {
+      "after": "transfer",
+      "balance": "90",
+      "cursorPrefix": "4de05f5bc08d",
+      "source": "job log"
+    },
+    {
+      "after": "nft-mint",
+      "balance": "90",
+      "cursorPrefix": "bc4b55ce7355",
+      "source": "job log"
+    },
+    {
+      "after": "sft-mint",
+      "balance": "90",
+      "cursorPrefix": "475a485ae2c4",
+      "source": "job log"
+    },
+    {
+      "after": "data-set",
+      "balance": "90",
+      "cursorPrefix": "216ddf6c3838",
+      "source": "job log"
+    },
+    {
+      "after": "transfer-new-artifacts",
+      "balance": "89",
+      "cursorPrefix": "a269561016d6",
+      "source": "job log"
+    },
+    {
+      "after": "transfer-rollback",
+      "balance": "88",
+      "cursorPrefix": "d20079e3c985",
+      "source": "job log"
+    }
+  ],
+  "readback": {
+    "verifierKeysAtCompile": "step 2 records SHA-256 of the compiled verifier files",
+    "notPrinted": "committee length, threshold, counter, and on-chain verifier-key SHA-256 were not printed after every step of run 15",
+    "printed": [
+      {
+        "stage": "before-register",
+        "note": "the runner required committee length 3 and threshold 2"
+      },
+      {
+        "stage": "authority-rotation",
+        "counter": 4,
+        "threshold": 2,
+        "length": 3
+      },
+      {
+        "stage": "empty-before-refusal",
+        "threshold": 1,
+        "counter": 1,
+        "committee": 0
+      }
+    ]
+  }
+}

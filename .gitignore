@@ -40,3 +40,5 @@ midnight-preview-*.json
 *.successor
 *.secret.tmp
 qvitrn-tester-*/
+
+midnight-level-db/
