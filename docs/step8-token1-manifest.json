@@ -1,0 +1,28 @@
+{
+  "gate": "step-8",
+  "profile": "qvitrn-token-1",
+  "profile_version": 1,
+  "network": "preview",
+  "deployment": "preview",
+  "contract_address": "af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef",
+  "deploy_tx": "0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d",
+  "block": 510198,
+  "indexer_hash": "b5f43a0d88a8c414204d73131a6436a2f34034779a450cb55b86c4c4f02dfc9d",
+  "compact": "0.37.0",
+  "proof_server": "9.0.2",
+  "transactions_sent": [
+    "0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d"
+  ],
+  "secrets_in_artifact": false,
+  "not_claimed": [
+    "preprod",
+    "mainnet",
+    "accepted-mip",
+    "ml-dsa",
+    "nft",
+    "sft",
+    "et",
+    "mode-1",
+    "hybrid-7"
+  ]
+}
