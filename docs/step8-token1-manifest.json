@@ -1,28 +1,42 @@
 {
   "gate": "step-8",
+  "step_8a": "complete",
+  "step_8b": "open",
   "profile": "qvitrn-token-1",
   "profile_version": 1,
   "network": "preview",
   "deployment": "preview",
+  "source_commit": "b7c194a95eb10373f692299b80f2dfc0b0ac8782",
+  "contract_source_sha256": "5e4ac668d52a50ac910b7b4355aca49b8cf422f89b1faa046da6fa3606a27154",
   "contract_address": "af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef",
   "deploy_tx": "0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d",
   "block": 510198,
+  "indexer_action": "ContractDeploy",
   "indexer_hash": "b5f43a0d88a8c414204d73131a6436a2f34034779a450cb55b86c4c4f02dfc9d",
   "compact": "0.37.0",
   "proof_server": "9.0.2",
-  "transactions_sent": [
-    "0049a57adea5afcb452325d98692424ecfe0df7e633def4329119070be1b9e788d"
-  ],
+  "submission_path": "websocket",
+  "http_rpc_limitation": "The public HTTP RPC returned 403 HTML for the approximately 61 KB deployment body. Bodies above about 8 KB fail that way. The 403 was not treated as proof that submission had failed. The indexed deployment was submitted on the Preview websocket.",
+  "transactions_sent": true,
+  "deployment_count": 1,
+  "duplicate_deployment": false,
   "secrets_in_artifact": false,
+  "lattice_verification": false,
+  "ed25519_signature_checked": false,
+  "operation_qualification": "open",
+  "operations_beyond_deployment": false,
+  "statement": "qvitrn-token-1 version 1 has been deployed once to Midnight Preview at the recorded contract address. The deployment was indexed as ContractDeploy in block 510198. This establishes Preview deployment evidence for Token-1 only. It does not establish live issue, transfer, burn, negative-case, Preprod, institutional, mainnet, or accepted-MIP status.",
   "not_claimed": [
     "preprod",
     "mainnet",
     "accepted-mip",
     "ml-dsa",
+    "lattice",
     "nft",
     "sft",
     "et",
     "mode-1",
-    "hybrid-7"
+    "hybrid-7",
+    "operation-qualification"
   ]
 }
