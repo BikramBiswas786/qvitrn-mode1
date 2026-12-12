@@ -5,11 +5,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { diffPins } from "./dependency-pins.mjs";
+import { PYCRYPTODOME_SKIP, hasPycryptodome, skipUnless } from "./lib/tools.mjs";
 import { collectLogAndArtifactFiles, scanText, scanTracked } from "./secret-scan.mjs";
 
 const SHAPED = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
 
-test("the asset-namespace checker matches the compiled fungible profile", () => {
+test("the asset-namespace checker matches the compiled fungible profile", { skip: skipUnless(hasPycryptodome, PYCRYPTODOME_SKIP) }, () => {
   const python = spawnSync("python3", ["checker/check-asset-namespace.py"], { encoding: "utf8" });
   assert.equal(python.status, 0, python.stderr);
   const key = spawnSync("python3", ["checker/check-keyof.py"], { encoding: "utf8" });
