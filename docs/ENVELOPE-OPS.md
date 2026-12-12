@@ -41,3 +41,14 @@ The hash is keccak256 of these 32-byte fields, in order:
 A change of family, profile, or contract changes the receipt. An NFT token key is not an ET record key, and neither key is this receipt.
 
 NFT, SFT, and ET state changes now refuse a wrong protocol, version, chain word, contract id, verifier word, family word, or issuer. The chain word is still the literal `preview`. The verifier word is still `ed25519`. Registering an account does not take this envelope. No transaction was sent.
+
+## Step 5 local record
+
+A copied authorization does not replay onto another profile or another family. A fungible call does not open an NFT, a lot, or an ET record. An NFT issuer does not open a token-1 balance. Spending a nonce on one profile does not spend the cursor on another. A rejected call leaves that profile's nonce, cursor, balance, owner, lot, and record unchanged.
+
+ET lifecycle remains `unregistered → active → retired`. Retention remains `no-deletion`. Retirement is not deletion. `moveRecord` is still refused.
+
+`qvitrn-asset-governance`, `qvitrn-asset-migration`, and `qvitrn-asset-verifier` have no circuit in this package. Domain map version 1 is unchanged.
+
+The local record is [docs/step5-envelope-manifest.json](step5-envelope-manifest.json). It is not Preview evidence. Nothing in this step was deployed.
+
