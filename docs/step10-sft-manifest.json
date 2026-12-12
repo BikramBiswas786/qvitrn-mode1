@@ -19,7 +19,191 @@
   "deployment_block": 511934,
   "indexer_hash": "4cb2dd2ebe3fccb818e79f0e817e339a6fa7fd121830a45accb2aee379fe8817",
   "deployment": "preview",
-  "operation_qualification": "open",
-  "transactions": [],
-  "refusals": []
+  "operation_qualification": "preview",
+  "transactions": [
+    {
+      "name": "register registrar",
+      "tx": "00727d599b98b20fbc97c08266f77eb82b696a7426007a02c304bd68f71962d394",
+      "block": 511942,
+      "hash": "17f1cda5adcc2ce73d81de4d9b9988d7bb15cdabbbaaf66dcea17d331520f325",
+      "status": "indexed"
+    },
+    {
+      "name": "register user",
+      "tx": "00d22e4f918d6e413d804d8b7404bfa7050f6ab6ec28f7cd6a1521df06e5be90ba",
+      "block": 511949,
+      "hash": "a3de597dbac0371dbd44e4ea31ce8d0ba442d8df028d149b279a5524a82c201f",
+      "status": "indexed"
+    },
+    {
+      "name": "mint collection A",
+      "tx": "006a65c88fb4e45399c848c676c08fe21f223d205e28db4a068cf7a3fba413e5ad",
+      "block": 511960,
+      "hash": "2072a86762a19503ed84265bb76dacd5af3f86108d714b4a941c56b696538dba",
+      "status": "indexed"
+    },
+    {
+      "name": "mint collection B",
+      "tx": "000314d53fc557bd0dbf7c67f3530ae388cf3eb04faeecb99cc9c98d821f09474e",
+      "block": 511969,
+      "hash": "ad3ca06c7dbc2cc9aa65c5c393035cab887f564c4985381a249a95aed81231fd",
+      "status": "indexed"
+    },
+    {
+      "name": "transfer collection A",
+      "tx": "001f95b19c21d944d17e02001f01d1342e5a338a08470da6956e1216e58d5399ef",
+      "block": 511982,
+      "hash": "12a40b909be39095e5c6aa336fb4db1f521108e2930aa4deeddb2e030288aaa9",
+      "status": "indexed"
+    },
+    {
+      "name": "close collection A",
+      "tx": "00d24f5305f0a80bebc5970da27f793c2eef2b6bb9cc565edf245e8ee4bc040cae",
+      "block": 511991,
+      "hash": "038044ccd0a8bc2de1e0a1043df08f47204ee1f7d3f6e9edfe6f43debf6f03d8",
+      "status": "indexed"
+    }
+  ],
+  "refusals": [
+    {
+      "name": "zero amount",
+      "status": "refused",
+      "expect": "amount",
+      "state_unchanged": true
+    },
+    {
+      "name": "token zero",
+      "status": "refused",
+      "expect": "token",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong family",
+      "status": "refused",
+      "expect": "family",
+      "state_unchanged": true
+    },
+    {
+      "name": "fungible family",
+      "status": "refused",
+      "expect": "family",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong chain",
+      "status": "refused",
+      "expect": "chain",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong contract",
+      "status": "refused",
+      "expect": "contract",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong issuer",
+      "status": "refused",
+      "expect": "issuer",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong protocol",
+      "status": "refused",
+      "expect": "protocol",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong verifier",
+      "status": "refused",
+      "expect": "verifier",
+      "state_unchanged": true
+    },
+    {
+      "name": "stale state",
+      "status": "refused",
+      "expect": "stale",
+      "state_unchanged": true
+    },
+    {
+      "name": "replay",
+      "status": "refused",
+      "expect": "replay",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong secret",
+      "status": "refused",
+      "expect": "auth",
+      "state_unchanged": true
+    },
+    {
+      "name": "unregistered holder",
+      "status": "refused",
+      "expect": "holder",
+      "state_unchanged": true
+    },
+    {
+      "name": "short transfer",
+      "status": "refused",
+      "expect": "underflow",
+      "state_unchanged": true
+    },
+    {
+      "name": "same account",
+      "status": "refused",
+      "expect": "same account",
+      "state_unchanged": true
+    },
+    {
+      "name": "unregistered recipient",
+      "status": "refused",
+      "expect": "recipient",
+      "state_unchanged": true
+    },
+    {
+      "name": "zero transfer",
+      "status": "refused",
+      "expect": "amount",
+      "state_unchanged": true
+    },
+    {
+      "name": "mint closed lot",
+      "status": "refused",
+      "expect": "closed",
+      "state_unchanged": true
+    },
+    {
+      "name": "transfer closed lot",
+      "status": "refused",
+      "expect": "closed",
+      "state_unchanged": true
+    }
+  ],
+  "state_readback": {
+    "profile": "qvitrn-sft-et-1",
+    "version": "1",
+    "lotA": "7",
+    "lotB": "4",
+    "lotAUser": "3",
+    "closedA": false,
+    "closedB": false,
+    "type": false,
+    "lifecycle": null
+  },
+  "historical_readback": {
+    "transfer_block": 511982,
+    "state": {
+      "profile": "qvitrn-sft-et-1",
+      "version": "1",
+      "lotA": "7",
+      "lotB": "4",
+      "lotAUser": "3",
+      "closedA": false,
+      "closedB": false,
+      "type": false,
+      "lifecycle": null
+    }
+  },
+  "statement": "qvitrn-sft-et-1 version 1 was exercised on Midnight Preview for semi-fungible lots. Collection A token 1 and collection B token 1 stayed distinct. A partial transfer left the remainder. Closing collection A refused a later mint and transfer and left collection B unchanged. This is not ET qualification, not token-1, not nft-1, and not a lattice or Ed25519 signature check."
 }
