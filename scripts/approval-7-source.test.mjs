@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { COMPACT_SKIP, hasCompact, skipUnless } from "./lib/tools.mjs";
 
 const source = readFileSync(new URL("../contracts/qvitrn-approval-7.compact", import.meta.url), "utf8");
 const hybrid7 = readFileSync(new URL("../contracts/qvitrn-hybrid-7.compact", import.meta.url), "utf8");
@@ -41,7 +42,7 @@ test("hybrid-7 and the rehearsal records are not this module", () => {
   assert.doesNotMatch(hybrid7, /mlDsa65Verify\(/);
 });
 
-test("the compiler rejects a proof-system switch", () => {
+test("the compiler rejects a proof-system switch", { skip: skipUnless(hasCompact, COMPACT_SKIP) }, () => {
   const dir = mkdtempSync(join(tmpdir(), "qvitrn-probe-"));
   const src = join(dir, "probe.compact");
   writeFileSync(

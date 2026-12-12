@@ -4,8 +4,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import * as runtime from "@midnight-ntwrk/compact-runtime";
 import { pad, start, view, witness } from "./lib/circuit-session.mjs";
+import { COMPACT_SKIP, hasCompact, skipUnless } from "./lib/tools.mjs";
 
-if (!existsSync(new URL("../managed/approval7/contract/index.js", import.meta.url))) {
+const built = existsSync(new URL("../managed/approval7/contract/index.js", import.meta.url));
+const skip = built ? false : skipUnless(hasCompact, COMPACT_SKIP);
+
+if (!built && !skip) {
   const compiled = spawnSync(
     "compact",
     ["compile", "--skip-zk", "contracts/qvitrn-approval-7.compact", "managed/approval7"],
@@ -14,7 +18,9 @@ if (!existsSync(new URL("../managed/approval7/contract/index.js", import.meta.ur
   assert.equal(compiled.status, 0);
 }
 
-const { Contract, pureCircuits, ledger } = await import("../managed/approval7/contract/index.js");
+const { Contract, pureCircuits, ledger } = skip
+  ? { Contract: null, pureCircuits: { seatOf: () => null }, ledger: null }
+  : await import("../managed/approval7/contract/index.js");
 
 const s0 = pad("seat-0");
 const s1 = pad("seat-1");
@@ -43,7 +49,7 @@ async function boot() {
   return start(Contract, witnesses(s0, s1), [k0, k1, k2]);
 }
 
-test("the constructor fixes three distinct seats and refuses an empty or repeated seat", async () => {
+test("the constructor fixes three distinct seats and refuses an empty or repeated seat", { skip }, async () => {
   const contract = new Contract(witnesses(s0, s1));
   await assert.rejects(
     () => contract.initialState(runtime.createConstructorContext({}), pad(""), k1, k2),
@@ -65,7 +71,7 @@ test("the constructor fixes three distinct seats and refuses an empty or repeate
   assert.equal(typeof contract.circuits.reset, "undefined");
 });
 
-test("one seat, a repeated seat, an outsider, and an empty hash are refused", async () => {
+test("one seat, a repeated seat, an outsider, and an empty hash are refused", { skip }, async () => {
   const { ctx } = await boot();
   const one = new Contract(witnesses(s0, s0));
   const stranger = new Contract(witnesses(s0, outsider));
@@ -80,7 +86,7 @@ test("one seat, a repeated seat, an outsider, and an empty hash are refused", as
   assert.equal(tagOf(ctx), Buffer.from(pad("ec-snark")).toString("hex"));
 });
 
-test("each pair records a hash, leaves the seats fixed, and does not change the proof tag", async () => {
+test("each pair records a hash, leaves the seats fixed, and does not change the proof tag", { skip }, async () => {
   const session = await boot();
   let ctx = session.ctx;
   const before = tagOf(ctx);

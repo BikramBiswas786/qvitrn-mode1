@@ -7,7 +7,7 @@ Repo: `BikramBiswas786/qvitrn-mode1` (public). Hosted desk: <https://qvitrn-mode
 ```sh
 git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
 npm install                       # Node 22.6+; about 3 s with a warm npm cache
-npm test                          # two runs: 29 pass, then 63 pass (92 pass, 0 fail)
+npm test                          # two halves, both always run: 52 then 66 tests, fail 0 (missing tools show as skipped)
 npm run keyof                     # recomputes the published keyOf vector c734ab74…
 npm run read-preview              # live Mode 1 / Mode 2 / Grade 2 state from the Preview indexer (about 3 s)
 npm run check-evidence            # last line: found 111, missing 0, other-contract 0, unlisted 0
@@ -84,14 +84,16 @@ Time: about 10 s.
 npm test
 ```
 
-Expected: two runs, both green (real output, summary lines only).
+Expected: both halves run, even if the first fails, and the run ends with a totals block. Real output at `935a18d` plus this change, with Compact 0.37.0 and `pycryptodome` installed:
 
 ```
-ℹ tests 26   ℹ pass 26   ℹ fail 0      # src plus hybrid-5 seed chain and profile
-ℹ tests 63   ℹ pass 63   ℹ fail 0      # scripts and ops, including committee and secret-scan
+npm test totals
+  first half: 52 tests, 52 pass, 0 fail, 0 skipped (exit 0)
+  second half: 66 tests, 66 pass, 0 fail, 0 skipped (exit 0)
+  total: 118 tests, 118 pass, 0 fail, 0 skipped
 ```
 
-That is the whole of `npm test`: 92 pass, 0 fail. Commit `1efe0e4` was 22 then 52 (74). `npm run test:circuits` is not part of this command. It needs Compact 0.37.0. Do not read a green `npm test` as those circuit files having run.
+On a machine without the Compact compiler or without `pycryptodome`, the same run is 113 pass, 0 fail, 5 skipped. Each skipped test is listed with its reason: four need the Compact compiler (`compact compile --version` must work), one needs `pip install -r checker/requirements.txt`. Skipped is not passed. `npm run test:circuits` sets `QVITRN_REQUIRE_TOOLS=1`, so there a missing tool is a failure, and it needs Compact 0.37.0. Do not read a green `npm test` as those circuit files having run.
 
 The tests write only to temporary directories. The keychain test uses a fake keychain hook (`QVITRN_KEYCHAIN`), not your real keychain. No test touches the network except through fakes.
 
