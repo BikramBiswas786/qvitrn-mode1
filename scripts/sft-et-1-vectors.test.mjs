@@ -44,6 +44,41 @@ test("partial SFT transfer keeps lot isolation and rejects a short quantity", as
   assert.equal(lot(ctx, registrar, pad("col-a"), 1n), 7n);
   assert.equal(lot(ctx, user, pad("col-a"), 1n), 3n);
   assert.equal(lot(ctx, registrar, pad("col-b"), 1n), 4n);
+  assert.equal(lot(ctx, registrar, pad("col-a"), 1n) + lot(ctx, user, pad("col-a"), 1n), 10n);
+});
+
+test("a closed lot cannot be reused and a replayed partial transfer leaves quantities", async () => {
+  const { contract, ctx: initial } = await boot();
+  let ctx = (
+    await contract.circuits.mintLot(initial, pad("col-a"), 1n, registrar, 10n, prev(initial, registrar), nonce(initial, registrar))
+  ).context;
+  ctx = (await contract.circuits.mintLot(ctx, pad("col-b"), 1n, registrar, 4n, prev(ctx, registrar), nonce(ctx, registrar))).context;
+  const previous = prev(ctx, registrar);
+  const cursor = nonce(ctx, registrar);
+  ctx = (await contract.circuits.transferLot(ctx, registrar, user, pad("col-a"), 1n, 3n, previous, cursor)).context;
+  await assert.rejects(
+    () => contract.circuits.transferLot(ctx, registrar, user, pad("col-a"), 1n, 3n, previous, cursor),
+    /replay|stale/,
+  );
+  assert.equal(lot(ctx, registrar, pad("col-a"), 1n), 7n);
+  assert.equal(lot(ctx, user, pad("col-a"), 1n), 3n);
+  assert.equal(lot(ctx, registrar, pad("col-b"), 1n), 4n);
+  ctx = (await contract.circuits.closeLot(ctx, pad("col-a"), 1n, prev(ctx, registrar), nonce(ctx, registrar))).context;
+  await assert.rejects(
+    () => contract.circuits.transferLot(ctx, registrar, user, pad("col-a"), 1n, 1n, prev(ctx, registrar), nonce(ctx, registrar)),
+    /closed/,
+  );
+  await assert.rejects(
+    () => contract.circuits.mintLot(ctx, pad("col-a"), 1n, registrar, 1n, prev(ctx, registrar), nonce(ctx, registrar)),
+    /closed/,
+  );
+  assert.equal(lot(ctx, registrar, pad("col-a"), 1n), 7n);
+  assert.equal(lot(ctx, user, pad("col-a"), 1n), 3n);
+  assert.equal(lot(ctx, registrar, pad("col-b"), 1n), 4n);
+  assert.notEqual(
+    Buffer.from(pureCircuits.lotIdentity(pad("col-a"), 1n)).toString("hex"),
+    Buffer.from(pureCircuits.lotKey(registrar, pad("col-a"), 1n)).toString("hex"),
+  );
 });
 
 test("ET rejects unregistered types, wrong schemas, wrong records, stale state, and unauthorized updates", async () => {
@@ -76,4 +111,38 @@ test("ET rejects unregistered types, wrong schemas, wrong records, stale state, 
   const book = view(ledger, ctx).records;
   assert.equal(Buffer.from(book.lookup(first)).toString().replace(/\0+$/, ""), "meta-1");
   assert.equal(Buffer.from(book.lookup(pureCircuits.recordKey(pad("deed"), pad("rec-2")))).toString().replace(/\0+$/, ""), "meta-2");
+});
+
+test("an ET record is not a balance, cannot be moved, and retirement blocks a later write", async () => {
+  const { contract, ctx: initial } = await boot();
+  let ctx = (
+    await contract.circuits.mintLot(initial, pad("col-a"), 1n, registrar, 5n, prev(initial, registrar), nonce(initial, registrar))
+  ).context;
+  ctx = (await contract.circuits.registerType(ctx, pad("deed"), 1n, prev(ctx, registrar), nonce(ctx, registrar))).context;
+  ctx = (
+    await contract.circuits.putRecord(ctx, pad("deed"), 1n, pad("rec-1"), pad("meta-1"), prev(ctx, registrar), nonce(ctx, registrar))
+  ).context;
+  assert.equal(lot(ctx, registrar, pad("col-a"), 1n), 5n);
+  const record = pureCircuits.recordKey(pad("deed"), pad("rec-1"));
+  assert.notEqual(Buffer.from(record).toString("hex"), Buffer.from(pureCircuits.lotKey(registrar, pad("col-a"), 1n)).toString("hex"));
+  assert.equal(view(ledger, ctx).lifecycle.lookup(record), 1n);
+  const held = lot(ctx, registrar, pad("col-a"), 1n);
+  const commitment = Buffer.from(view(ledger, ctx).records.lookup(record)).toString("hex");
+  await assert.rejects(
+    () => contract.circuits.putRecord(ctx, pad("deed"), 1n, pad("rec-2"), pad("meta-1"), prev(ctx, registrar), nonce(ctx, registrar)),
+    /commitment/,
+  );
+  await assert.rejects(() => contract.circuits.moveRecord(ctx, pad("deed"), pad("rec-1"), user), /not transferable/);
+  assert.equal(lot(ctx, registrar, pad("col-a"), 1n), held);
+  assert.equal(Buffer.from(view(ledger, ctx).records.lookup(record)).toString("hex"), commitment);
+  ctx = (await contract.circuits.retireRecord(ctx, pad("deed"), 1n, pad("rec-1"), prev(ctx, registrar), nonce(ctx, registrar))).context;
+  assert.equal(view(ledger, ctx).lifecycle.lookup(record), 2n);
+  await assert.rejects(
+    () => contract.circuits.putRecord(ctx, pad("deed"), 1n, pad("rec-1"), pad("meta-3"), prev(ctx, registrar), nonce(ctx, registrar)),
+    /retired/,
+  );
+  assert.equal(lot(ctx, registrar, pad("col-a"), 1n), 5n);
+  assert.equal(Buffer.from(pureCircuits.familyLot()).toString().replace(/\0+$/, ""), "sft");
+  assert.equal(Buffer.from(pureCircuits.familyRecord()).toString().replace(/\0+$/, ""), "et");
+  assert.equal(Buffer.from(pureCircuits.retentionOf()).toString().replace(/\0+$/, ""), "no-deletion");
 });

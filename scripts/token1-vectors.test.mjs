@@ -145,4 +145,35 @@ test("issue isolates assets and a refusal leaves the balances unchanged", async 
   assert.equal(held(minter, "alpha"), 3n);
   assert.equal(held(user, "alpha"), 1n);
   assert.equal(held(minter, "beta"), 7n);
+  await assert.rejects(
+    () =>
+      session.contract.circuits.transfer(
+        ctx, user, minter, pad("beta"), 1n,
+        pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n,
+        view(ledger, ctx).cursor.lookup(user), view(ledger, ctx).nonceOf.lookup(user),
+      ),
+    /underflow/,
+  );
+  assert.equal(held(minter, "beta"), 7n);
+  ctx = (
+    await session.contract.circuits.burn(
+      ctx, minter, pad("alpha"), 1n,
+      pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n,
+      previous(), nonce(),
+    )
+  ).context;
+  assert.equal(held(minter, "alpha"), 2n);
+  assert.equal(held(user, "alpha"), 1n);
+  assert.equal(held(minter, "beta"), 7n);
+  assert.equal(view(ledger, ctx).burned.lookup(pureCircuits.assetId(pad("qvitrn-token-1"), pad("alpha"))), 1n);
+  await assert.rejects(() => call("alpha", 9n, 10n, previous(), nonce()), /supply/);
+  await assert.rejects(() => call("alpha", 1n, 9n, previous(), nonce()), /cap/);
+  await assert.rejects(() => session.contract.circuits.authorizeMigration(ctx, 1n, pad("qvitrn-token-1")), /downgrade/);
+  await assert.rejects(() => session.contract.circuits.authorizeMigration(ctx, 2n, pad("qvitrn-token-0")), /profile/);
+  assert.equal(view(ledger, ctx).migrationAuthorized, false);
+  ctx = (await session.contract.circuits.authorizeMigration(ctx, 2n, pad("qvitrn-token-1"))).context;
+  assert.equal(view(ledger, ctx).migrationAuthorized, true);
+  assert.equal(held(minter, "alpha"), 2n);
+  assert.equal(held(minter, "beta"), 7n);
+  assert.equal(held(user, "alpha"), 1n);
 });

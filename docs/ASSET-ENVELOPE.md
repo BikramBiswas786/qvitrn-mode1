@@ -64,7 +64,15 @@ ET means Expressed Terms. That expansion is already the one in `contracts/qvitrn
 
 `contracts/qvitrn-sft-et-1.compact` already separates lots and records. `lotKey` uses `qvitrn-sft-et-1-lot` over account, collection, and token. `recordKey` uses `qvitrn-sft-et-1-rec` over type id and record id. That contract is not deployed. It is a local model, not Preview evidence.
 
-`contracts/qvitrn-token-1.compact` on `step3-envelope` stores a fungible balance under `balanceKey(account, asset)`. The local test refuses a wrong chain word, family word, issuer, contract id, verifier word, stale state, and reused nonce, and it checks that the other asset is unchanged. The contract is not deployed. NFT, SFT, and ET remain the separate local contracts named above.
+`contracts/qvitrn-token-1.compact` on `step3-envelope` stores a fungible balance under `balanceKey(account, asset)`. The local test refuses a wrong chain word, family word, issuer, contract id, verifier word, stale state, reused nonce, supply-cap breach, underflow, and a profile downgrade. A burn of one asset leaves the other asset unchanged. Authorizing a higher version sets a flag and does not move a balance. The contract is not deployed.
+
+`contracts/qvitrn-nft-1.compact` keys a token by collection and token id, stores issuer commitment and schema version 1, and transfers only the named collection. A wrong collection, a bad secret, or a stale state leaves the owner in place. Not deployed.
+
+`contracts/qvitrn-sft-et-1.compact` keys a lot by account, collection, and token, and a lot id by collection and token. Closing that lot id refuses a later mint or transfer. An ET record is type, schema, record id, controller, and metadata commitment. Lifecycle 1 is active. Lifecycle 2 is retired. `moveRecord` refuses. A retired record cannot be written again. The same metadata commitment cannot be stored twice. Writing or retiring a record does not change a lot quantity. Retention is `no-deletion`: there is no erasure circuit. Not deployed.
+
+The circuit domains are `qvitrn-token-1-bal`, `qvitrn-fungible-1-bal`, `qvitrn-nft-1-token`, `qvitrn-sft-et-1-lot`, `qvitrn-sft-et-1-lotid`, and `qvitrn-sft-et-1-rec`. The `qvitrn-asset-*` strings in the table above are the specification names. They are not the strings the circuits hash. Governance, migration, and verifier-replacement rows have no new circuit in this package. Hybrid-7 was not edited.
+
+The Step 2 profile matrix is unchanged. Token-1 evidence is this local package only. It is not Hybrid-7 evidence, not Preprod, and not mainnet.
 
 Hybrid-7 Preview evidence is verifier replacement and rollback. It is not evidence for this envelope.
 

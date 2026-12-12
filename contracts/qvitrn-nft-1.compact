@@ -4,17 +4,20 @@ import CompactStandardLibrary;
 
 // Profile qvitrn-nft-1. Collection ids are not a universal zero.
 // Token identity is keccak(collection, token id), so two collections may both mint token 1.
-// Not deployed. Does not modify Mode 1.
+// A transfer checks the sender, the collection, and the token before it writes the owner.
+// Schema version is fixed at 1 when the collection is created. Not deployed. Does not modify Mode 1.
 
 witness minterSecret(): Bytes<32>;
 
 export ledger profileId: Bytes<32>;
+export ledger issuerCommitment: Bytes<32>;
 export ledger minterAccount: Bytes<32>;
 export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
 export ledger nonceOf: Map<Bytes<32>, Uint<64>>;
 export ledger stateOf: Map<Bytes<32>, Bytes<32>>;
 export ledger collectionMax: Map<Bytes<32>, Uint<64>>;
 export ledger collectionMinted: Map<Bytes<32>, Uint<64>>;
+export ledger collectionSchema: Map<Bytes<32>, Uint<64>>;
 export ledger frozen: Map<Bytes<32>, Boolean>;
 export ledger owners: Map<Bytes<32>, Bytes<32>>;
 
@@ -23,10 +26,19 @@ constructor(minter: Bytes<32>) {
   assert(minterPublic != pad(32, ""), "minter");
   profileId = pad(32, "qvitrn-nft-1");
   minterAccount = minterPublic;
+  issuerCommitment = keccak256<Vector<3, Bytes<32>>>([
+    pad(32, "qvitrn-nft-1-issuer"),
+    pad(32, "qvitrn-nft-1"),
+    minterPublic
+  ]);
 }
 
 export pure circuit profileOf(): Bytes<32> {
   return pad(32, "qvitrn-nft-1");
+}
+
+export pure circuit familyOf(): Bytes<32> {
+  return pad(32, "nft");
 }
 
 export pure circuit tokenKey(collection: Bytes<32>, tokenId: Uint<64>): Bytes<32> {
@@ -78,6 +90,7 @@ export circuit createCollection(id: Bytes<32>, maxCount: Uint<64>, previous: Byt
   assert(nonceOf.lookup(accountPublic) == noncePublic, "replay");
   collectionMax.insert(idPublic, maxPublic);
   collectionMinted.insert(idPublic, 0);
+  collectionSchema.insert(idPublic, 1);
   frozen.insert(idPublic, false);
   const nextNonce = checkedAdd(noncePublic, 1);
   const nextState = keccak256<Vector<3, Bytes<32>>>([pad(32, "qvitrn-nft-1-state"), previousPublic, idPublic]);
@@ -136,4 +149,42 @@ export circuit freeze(collection: Bytes<32>, previous: Bytes<32>, nonce: Uint<64
   const nextState = keccak256<Vector<3, Bytes<32>>>([pad(32, "qvitrn-nft-1-state"), previousPublic, collectionPublic]);
   nonceOf.insert(accountPublic, nextNonce);
   stateOf.insert(accountPublic, disclose(nextState));
+}
+
+export circuit transfer(
+  sender: Bytes<32>,
+  recipient: Bytes<32>,
+  collection: Bytes<32>,
+  tokenId: Uint<64>,
+  previous: Bytes<32>,
+  nonce: Uint<64>
+): [] {
+  const senderPublic = disclose(sender);
+  const recipientPublic = disclose(recipient);
+  const collectionPublic = disclose(collection);
+  const tokenPublic = disclose(tokenId);
+  const previousPublic = disclose(previous);
+  const noncePublic = disclose(nonce);
+  const here = disclose(kernel.self().bytes);
+  assert(senderPublic != recipientPublic, "same account");
+  assert(recipientPublic != pad(32, ""), "recipient");
+  assert(collectionMax.member(collectionPublic), "collection");
+  const id = tokenKey(collectionPublic, tokenPublic);
+  assert(owners.member(id), "missing");
+  assert(owners.lookup(id) == senderPublic, "owner");
+  assert(keyHash.member(senderPublic), "not registered");
+  assert(keyHash.member(recipientPublic), "recipient");
+  assert(keyOf(here, senderPublic, minterSecret()) == keyHash.lookup(senderPublic), "auth");
+  assert(stateOf.lookup(senderPublic) == previousPublic, "stale");
+  assert(nonceOf.lookup(senderPublic) == noncePublic, "replay");
+  owners.insert(id, recipientPublic);
+  const nextNonce = checkedAdd(noncePublic, 1);
+  const nextState = keccak256<Vector<4, Bytes<32>>>([
+    pad(32, "qvitrn-nft-1-state"),
+    previousPublic,
+    collectionPublic,
+    id
+  ]);
+  nonceOf.insert(senderPublic, nextNonce);
+  stateOf.insert(senderPublic, disclose(nextState));
 }

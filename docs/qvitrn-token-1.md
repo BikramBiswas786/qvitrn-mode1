@@ -34,6 +34,8 @@ Source: `contracts/qvitrn-token-1.compact`. Compile: `npm run compile:token1`. N
 | Stale-state refusal | Yes |
 | Replay refusal | Yes |
 | Wrong chain, contract, issuer, family, or verifier word | Yes. The chain word is the literal `preview`. The verifier word is `ed25519`. Neither is a kernel chain id or a lattice check |
+| Supply isolation and burn | Yes, in the local vector. Burning one asset does not change the other. A larger issue than the remaining cap is refused. A second cap is refused |
+| Profile downgrade | Yes. `authorizeMigration` refuses the current version and a different profile. A higher version sets the flag only |
 | NFT mint or transfer | No. Use `qvitrn-nft-1` and `qvitrn-nft-auth-1`. Those are local models |
 | SFT lot | No. Use `qvitrn-sft-et-1` |
 | ET record | No. ET means Expressed Terms, defined in `docs/ASSET-ENVELOPE.md` and `qvitrn-sft-et-1` |
@@ -53,7 +55,7 @@ Source: `contracts/qvitrn-token-1.compact`. Compile: `npm run compile:token1`. N
 - A fungible name and an NFT name are different asset ids. That does not mean this contract can mint an NFT.
 - Downgrade is refused: `authorizeMigration` requires `nextVersion` greater than `profileVersion`.
 - Authorizing migration does not move assets. A move is a later authorized transition with its own receipt.
-- Domain strings for new families are in `docs/ASSET-ENVELOPE.md`. This contract does not implement those domains yet.
+- Domain strings for new families are in `docs/ASSET-ENVELOPE.md`. This contract hashes `qvitrn-token-1-bal`, not `qvitrn-asset-fungible`. NFT, SFT, and ET stay in their own contracts.
 
 ## Not claimed
 
