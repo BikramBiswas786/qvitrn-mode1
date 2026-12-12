@@ -2,6 +2,13 @@
 
 This repository is the reference implementation of the Q-VITRN hybrid token and asset standard. The rule is in [docs/STANDARD.md](./docs/STANDARD.md). A spend is a Keccak-256 secret preimage plus an Ed25519 signature, checked together in one Compact circuit. The preimage is what Shor's algorithm does not recover from the Ed25519 key. The proof is an elliptic-curve zk-SNARK, the signature is classical, and Mode 1's maintenance committee is one key that can replace the verifier keys. The spend is not post-quantum end to end.
 
+## Post-quantum design
+
+1. **The quantum-resistant half is the hash lock.** Each spend has to open a Keccak-256 commitment with a secret preimage. A quantum computer running Shor's algorithm can recover an Ed25519 private key from its public key; it does not recover a hash preimage. Grover's algorithm only speeds up a preimage search, to about 2^128 work for a 256-bit hash. If the Ed25519 key is broken, the account still does not move without the current secret.
+2. **The rest of a spend is classical.** The Ed25519 signature, the Compact zk-SNARK (an elliptic-curve proof), and Mode 1's one-key maintenance committee are not post-quantum. A spend is not post-quantum end to end until Midnight replaces its prover.
+3. **ML-DSA-65 is not in this contract.** ML-DSA-65 (FIPS 204) is the default signature in the Q-VITRN hub and in its browser signing. Mode 1 does not use it, and nothing verifies ML-DSA on chain, because Compact cannot. A Mode 1 spend carries no ML-DSA signature. `src/mode1/successor.ts` only cuts and seals an ML-DSA-65 key off chain for a future exit.
+4. **Migration is additive.** Mode 1 stays as published so its evidence and verifier keys can still be matched. New behavior ships as a new profile ([docs/PROFILE-MATRIX.md](./docs/PROFILE-MATRIX.md)), and Grade 2's empty maintenance committee closes the verifier-key replacement path that Mode 1 keeps.
+
 ## Public claim
 
 On Mode 1 (`f125cd8d…`), every spend must pass a Keccak-256 secret preimage and an Ed25519 signature inside the Compact circuit. That is the claim. It is not a claim that the proof, the signature, or the maintenance key is post-quantum.
