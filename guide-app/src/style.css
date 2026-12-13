@@ -49,7 +49,7 @@
   --surface-2: #1a2235;
   --surface-3: #222c43;
   --border: #2c3854;
-  --border-strong: #46557a;
+  --border-strong: #66789f;
   --text: #e8ecf5;
   --text-muted: #a9b2c7;
   --text-faint: #8d97ae;
@@ -77,7 +77,7 @@
     --bg: #f6f7fb;
     --bg-glow: radial-gradient(60rem 30rem at 85% -10%, rgba(15, 118, 110, .07), transparent 60%);
     --surface: #ffffff; --surface-2: #eef1f7; --surface-3: #e3e8f2;
-    --border: #d3dae7; --border-strong: #9aa6bd;
+    --border: #d3dae7; --border-strong: #768298;
     --text: #111727; --text-muted: #46526a; --text-faint: #5b6680;
     --accent: #0f766e; --accent-strong: #0b5e58; --on-accent: #ffffff;
     --accent-soft: rgba(15, 118, 110, .10);
@@ -98,7 +98,7 @@
   --bg: #f6f7fb;
   --bg-glow: radial-gradient(60rem 30rem at 85% -10%, rgba(15, 118, 110, .07), transparent 60%);
   --surface: #ffffff; --surface-2: #eef1f7; --surface-3: #e3e8f2;
-  --border: #d3dae7; --border-strong: #9aa6bd;
+  --border: #d3dae7; --border-strong: #768298;
   --text: #111727; --text-muted: #46526a; --text-faint: #5b6680;
   --accent: #0f766e; --accent-strong: #0b5e58; --on-accent: #ffffff;
   --accent-soft: rgba(15, 118, 110, .10);
@@ -705,3 +705,13 @@ footer p { max-width: var(--content-max); margin-left: auto; margin-right: auto;
   .found { padding: var(--sp-4); }
   .found a[href*="midnightexplorer"], .found .copyhash { width: 100%; justify-content: center; margin: var(--sp-1) 0; }
 }
+
+/* Connect wallet screen (wallet-ui.js): buttons, disabled state, details */
+#walletState, #proofState { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); margin: var(--sp-3) 0; }
+#walletState button, #proofState button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--sp-5); border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: var(--fw-semibold); cursor: pointer; margin-top: var(--sp-2); }
+#walletState button:hover, #proofState button:hover { background: var(--surface-3); }
+#walletState button[aria-disabled="true"], button[aria-disabled="true"] { background: var(--surface-2); color: var(--text-muted); border-style: dashed; cursor: not-allowed; }
+#walletState img { vertical-align: middle; border-radius: 6px; }
+#proofState details, #walletState details { margin: var(--sp-3) 0; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); background: var(--surface-2); }
+#proofState > p:first-child strong, #walletState > p:first-child strong { display: inline-flex; align-items: center; gap: 6px; }
+#dockerHelp { margin-top: var(--sp-3); }
