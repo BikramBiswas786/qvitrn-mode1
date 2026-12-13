@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-VITRN guide · Post-quantum hybrid token and asset standard on Midnight Preview</title>
+<meta name="description" content="Post-quantum hybrid token and asset standard on Midnight Preview: read the guide, check real transactions on the public indexer and recompute the published vectors in your browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Q-VITRN guide</h1>
+    <p class="tagline">Post-quantum hybrid token and asset standard on Midnight Preview (testnet)</p>
+  </div>
+  <label class="adv"><input type="checkbox" id="advanced"> Advanced</label>
+</header>
+<p class="trust" role="note"><strong>This app never asks for a seed phrase, secret or key.</strong> It reads public data from the Midnight Preview indexer and sends nothing.</p>
+<nav id="nav" aria-label="Sections">
+  <button data-view="verify" class="active">Verify</button>
+  <button data-view="guide">Guide</button>
+  <button data-view="wallet">Get a wallet</button>
+  <button data-view="evidence">Evidence</button>
+  <button data-view="keycheck">Key check</button>
+  <button data-view="roadmap">Roadmap</button>
+  <button data-view="build" class="advanced-only">Build</button>
+  <button data-view="hold" class="advanced-only">Hold</button>
+  <button data-view="prove" class="advanced-only">Prove</button>
+</nav>
+<main>
+
+<section id="v-verify" class="view">
+  <div class="intro">
+    <p><strong>Q-VITRN is a post-quantum hybrid standard for tokens and digital assets on Midnight.</strong> Think of a safe that needs your signature and a one-time code. The code changes every time the safe opens. A future quantum computer might learn to fake signatures, but it cannot guess the code.</p>
+    <p class="small">Each move needs the owner's Ed25519 signature and a one-time 32-byte secret whose <span class="term" data-term="hash">hash</span> is stored on chain. Every move locks in a new secret. The zero-knowledge proof and the signature are classical; the part that resists quantum attacks is the rotating Keccak-256 hash lock (SHA-256 in Mode 2) that the circuit checks on every spend.</p>
+  </div>
+
+  <h2>Which path are you?</h2>
+  <div class="paths">
+    <article class="card path">
+      <h3>I'm new to this</h3>
+      <p class="small">A browser is all you need. About 10 minutes.</p>
+      <ol>
+        <li><a href="#1-q-vitrn-in-plain-words" data-goto="1-q-vitrn-in-plain-words">Read Q-VITRN in plain words</a></li>
+        <li><a href="#lookup" data-scroll="lookup">Check a real transaction below</a></li>
+        <li><a href="#/wallet" data-view-link="wallet">Get a Lace wallet on Preview</a> (optional, test coins only)</li>
+        <li><a href="#part-i-the-browser-path" data-goto="part-i-the-browser-path">Follow the browser path</a></li>
+      </ol>
+    </article>
+    <article class="card path">
+      <h3>I build on Midnight</h3>
+      <p class="small">2 minutes to verify, about an hour to your first transfer.</p>
+      <ol>
+        <li><a href="#part-ii-the-midnight-path" data-goto="part-ii-the-midnight-path">Follow the Midnight path</a></li>
+        <li><a href="#/keycheck" data-view-link="keycheck">Recompute the published vectors</a></li>
+        <li><a href="#/evidence" data-view-link="evidence">Check every evidence receipt</a></li>
+        <li><a href="#/build" data-view-link="build">Pick a profile to build on</a> (Advanced)</li>
+      </ol>
+    </article>
+    <article class="card path">
+      <h3>I build on another chain</h3>
+      <p class="small">EVM, Hedera, Starknet or elsewhere. 15 minutes to reproduce the vectors.</p>
+      <ol>
+        <li><a href="#part-iii-the-cross-chain-path" data-goto="part-iii-the-cross-chain-path">Follow the cross-chain path</a></li>
+        <li><a href="#/keycheck" data-view-link="keycheck">See keyOf and the intent recomputed</a></li>
+        <li><a href="#/build" data-view-link="build">Porting notes for each profile</a> (Advanced)</li>
+        <li><a href="#/wallet" data-view-link="wallet">Get a Lace wallet on Preview</a></li>
+      </ol>
+    </article>
+  </div>
+
+  <h2 id="lookup">Check a transaction</h2>
+  <div class="card">
+    <p class="small">Paste a public transaction identifier from <code>runs.json</code> (33 bytes, starts with <code>00</code>) or an indexer transaction hash (32 bytes) from EVIDENCE. The page asks the public Midnight Preview indexer directly. Public values only.</p>
+    <form id="lookupForm" class="row" autocomplete="off">
+      <label for="lookupInput" class="sr">Transaction identifier or hash</label>
+      <input id="lookupInput" type="text" inputmode="text" spellcheck="false" placeholder="00… identifier or 64-character hash">
+      <button type="submit">Check</button>
+    </form>
+    <p class="small">Examples:
+      <button type="button" class="linkish" data-example="0064fea128f190aa0a90b61a323eed3f1b8538604cf7a63eb881916bae0c2c1e3c">Mode 1 issue (identifier 0064fea1…)</button> ·
+      <button type="button" class="linkish" data-example="3a295c3d8a398e432a706bcb6aa805253c9280bb211734dfcaa88f1f9f15b5fb">Mode 1 register (hash 3a295c3d…)</button>
+    </p>
+    <div id="lookupResult" aria-live="polite"></div>
+  </div>
+
+  <h2>Live lock status</h2>
+  <div class="card">
+    <p class="small">Read live from the Preview indexer: the length of each reference contract's maintenance committee. <span class="term" data-term="c0">committee 0</span> means locked; <span class="term" data-term="c1">committee 1</span> means a maintainable reference contract.</p>
+    <div id="locks" aria-live="polite"><p class="small">Reading…</p></div>
+  </div>
+
+  <h2>Key check</h2>
+  <div class="card">
+    <p class="small">Your browser recomputes the published vectors right now. <a href="#/keycheck" data-view-link="keycheck">See inputs and values</a>.</p>
+    <div id="keySummary"></div>
+  </div>
+
+  <h2>Five words</h2>
+  <div class="card words">
+    <p><span class="term" data-term="hash">Hash</span> · <span class="term" data-term="block">Block</span> · <span class="term" data-term="dust">Dust / tDUST</span> · <span class="term" data-term="c0">committee 0</span> · <span class="term" data-term="c1">committee 1</span></p>
+    <p class="small">Hover or tap a word for a one-sentence explanation.</p>
+  </div>
+</section>
+
+<section id="v-guide" class="view hidden">
+  <div class="guide-tools">
+    <label for="search" class="sr">Search the guide</label>
+    <input id="search" type="search" placeholder="Search the guide (for example: keyOf, faucet, committee)">
+    <div id="searchResults" aria-live="polite"></div>
+  </div>
+  <article id="guide" class="prose">
+{{GUIDE}}
+  </article>
+</section>
+
+<section id="v-wallet" class="view hidden">
+  <article class="prose">
+    <h2>Get a Lace wallet on Preview</h2>
+    <p>These are instructions only. Nothing on this page connects to a wallet, and <strong>this app will never ask for your seed phrase</strong>. Preview is a test network: its coins are free test coins with no value.</p>
+    <h3>1. Install Lace</h3>
+    <p>Lace is a browser wallet that supports Midnight. Install it in a desktop browser from its official website, <a href="https://www.lace.io/" target="_blank" rel="noopener noreferrer">lace.io</a>, or from the links in Midnight's documentation (<a href="https://docs.midnight.network/" target="_blank" rel="noopener noreferrer">docs.midnight.network</a>). Check the address before you install anything.</p>
+    <h3>2. Create the wallet and write down your seed phrase</h3>
+    <p>When you create a wallet, Lace shows a <strong>seed phrase</strong>: a list of words that is the master key to the wallet. Anyone who has it controls the wallet.</p>
+    <ul>
+      <li>Write it on paper and keep it somewhere safe and offline.</li>
+      <li>Never type it into a website, a form, a chat or an email. Lace only asks for it when you restore a wallet inside Lace itself.</li>
+      <li>This app will never ask for it, and neither will anyone helping you test Q-VITRN.</li>
+    </ul>
+    <h3>3. Switch to the Preview network</h3>
+    <p>In Lace's settings, choose the <strong>Preview</strong> network for Midnight. Everything on Preview uses test coins: tNIGHT, and <span class="term" data-term="dust">Dust (shown as tDUST on Preview)</span> for fees.</p>
+    <h3>4. Get free test coins</h3>
+    <ol>
+      <li>In Lace, copy your public Preview address. It starts with <code>mn_addr_preview1…</code> (use this address, not a shielded or Dust address).</li>
+      <li>Open the faucet: <a href="https://faucet.preview.midnight.network/" target="_blank" rel="noopener noreferrer">faucet.preview.midnight.network</a>.</li>
+      <li>Paste the address, solve the captcha and submit. Each request sends 5,000 tNIGHT, which usually arrives within a couple of minutes.</li>
+    </ol>
+    <h3>5. What the wallet is for</h3>
+    <p>Lace holds the fee wallet: the tNIGHT and the tDUST that pay network fees. Q-VITRN balances live as accounts inside a Q-VITRN contract, behind the hash lock. Sending with Q-VITRN is done by a developer with the sender in the guide's <a href="#ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting" data-goto="ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting">step II.4</a>, which keeps every secret on your own computer.</p>
+    <p class="trust-inline"><strong>This app never asks for a seed phrase, secret or key.</strong></p>
+  </article>
+</section>
+
+<section id="v-evidence" class="view hidden">
+  <div class="prose">
+    <h2>Evidence receipts</h2>
+    <p>Every published Preview transaction from <code>evidence/runs.json</code>. Each row shows the recorded indexer hash with a link to the explorer. <strong>Check this transaction</strong> asks the public indexer live. Times are shown in IST with UTC alongside. The explorer may ask you to wait between requests; the live check does not use it.</p>
+    <p><button type="button" id="checkAll">Check all receipts</button> <span id="checkAllStatus" class="small" aria-live="polite"></span></p>
+  </div>
+  <div id="evidenceList"><p class="small">Loading…</p></div>
+</section>
+
+<section id="v-keycheck" class="view hidden">
+  <div class="prose">
+    <h2>Key check</h2>
+    <p>Your browser recomputes the published vectors from their published dummy inputs: contract <code>0x11…11</code>, account <code>pad("account-a")</code>, secret <code>0x07…07</code>, next key <code>0x22…22</code>. Text fields are UTF-8, right-padded with zero bytes to 32 bytes. Mode 1 uses Keccak-256; Mode 2 uses SHA-256 (Compact <code>persistentHash</code>) over the same byte layout.</p>
+    <div id="keyTable"></div>
+    <h3>Refusals</h3>
+    <div id="refusals"></div>
+    <p class="small">Recompute them yourself with the snippets below (Python, JavaScript, Solidity).</p>
+  </div>
+  <div class="prose">{{RECOMPUTE}}</div>
+</section>
+
+<section id="v-roadmap" class="view hidden">
+  <article class="prose">{{ROADMAP}}</article>
+</section>
+
+<section id="v-build" class="view hidden">
+  <div class="prose">
+    <h2>Build on a profile</h2>
+    <p>Each profile is one contract design with its own domain strings and evidence. Pick a starting profile, compile it with Compact 0.37.0 from the reference repository, and use the notes to port the same pattern to another chain.</p>
+    <p class="row small"><label for="edFilter">Show:</label>
+      <select id="edFilter">
+        <option value="all">All profiles</option>
+        <option value="yes">Ed25519 verified in the circuit</option>
+        <option value="word">Verifier word ed25519 in the binding</option>
+        <option value="none">Hash lock only</option>
+      </select>
+    </p>
+  </div>
+  <div id="profiles"></div>
+  <div class="prose">{{PORTING}}</div>
+</section>
+
+<section id="v-hold" class="view hidden">
+  <div class="prose">
+    <h2>Hold: wallet, faucet and transfer</h2>
+    <p>Instructions only. These steps run on your own computer with the reference repository; this page connects to no wallet and sends nothing. <strong>This app never asks for a seed phrase, secret or key.</strong></p>
+    {{HOLD}}
+  </div>
+</section>
+
+<section id="v-prove" class="view hidden">
+  <article class="prose">
+    <h2>Prove: proving stays on your machine</h2>
+    <p>The proof server builds the zero-knowledge proof for each move. It sees the witnesses (your current secret, your next secret and your signature), so it runs on your own computer, bound to 127.0.0.1.</p>
+    <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>npm run compile:mode1:keys
+docker run -d --name proof-server -p 127.0.0.1:6300:6300 midnightntwrk/proof-server:9.0.2
+npm run proof-server:check        # expected: PASS proof server 9.0.2 at http://127.0.0.1:6300</code></pre></div>
+    <p>Start Docker and the proof server before running the check. With no proof server listening, <code>proof-server:check</code> keeps retrying for about 90 seconds before it prints its FAIL line.</p>
+    <h3>Before every send</h3>
+    <ul>
+      <li>The network is <code>preview</code>.</li>
+      <li>The proof server is version 9.0.2 on 127.0.0.1, not a remote address.</li>
+      <li>The machine has enough memory for proving.</li>
+      <li>The next secret is stored and sealed first (store-first), before any proof starts.</li>
+      <li>For a new contract: deploy → seal the deploy key → lock the committee to empty → read the lock back → only then create assets.</li>
+    </ul>
+    <p>The full run is in the guide, <a href="#ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting" data-goto="ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting">step II.4</a>.</p>
+  </article>
+</section>
+
+</main>
+<footer>
+  <p><strong>This app never asks for a seed phrase, secret or key.</strong></p>
+  <p>Reference repository: <a href="https://github.com/BikramBiswas786/qvitrn-mode1" target="_blank" rel="noopener noreferrer">BikramBiswas786/qvitrn-mode1</a> · Proposal: <a href="https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462" target="_blank" rel="noopener noreferrer">MIP #462</a> · Midnight Preview (testnet)</p>
+  <p>Q-VITRN is designed and maintained by Bikram Biswas.</p>
+</footer>
+<div id="tip" role="tooltip" class="tip hidden"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
