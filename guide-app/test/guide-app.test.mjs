@@ -67,3 +67,9 @@ test("scripts carry the test-values warning and no real-key words in labels", ()
     assert.ok(src.includes("test value"));
   }
 });
+
+test("the page has no form field besides the Advanced switch, the lookup box and guide search", () => {
+  const page = readFileSync(new URL("../src/index.html", import.meta.url), "utf8");
+  const fields = [...page.matchAll(/<(input|textarea|select)\b[^>]*>/g)].map((m) => m[0].match(/id="([^"]+)"/)?.[1]);
+  assert.deepEqual(fields.sort(), ["advanced", "lookupInput", "search"]);
+});

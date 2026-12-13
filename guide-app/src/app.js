@@ -279,7 +279,7 @@ $("#checkAll").addEventListener("click", async () => {
 
 // ---------- build ----------
 function renderProfiles() {
-  const f = $("#edFilter").value;
+  const f = (document.querySelector(".filter.active") || { dataset: { ed: "all" } }).dataset.ed;
   $("#profiles").innerHTML = '<div class="table-wrap"><table class="profiles"><thead><tr><th>Profile</th><th>Hash</th><th>Ed25519 in the circuit</th><th>Compile</th><th>Status</th></tr></thead><tbody>' +
     PROFILES.filter((p) => f === "all" || p.ed25519 === f).map((p) =>
       "<tr><td><strong>" + esc(p.name) + '</strong><br><span class="small mono">' + esc(p.file) + "</span></td><td>" + p.hash + "</td><td>" + esc(ED_LABEL[p.ed25519]) +
@@ -289,7 +289,7 @@ function renderProfiles() {
       "<p><strong>Porting to an EVM chain</strong></p><ul>" + portingNote(p).map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul></details></td></tr>").join("") +
     "</tbody></table></div>";
 }
-$("#edFilter").addEventListener("change", renderProfiles);
+$$(".filter").forEach((b) => b.addEventListener("click", () => { $$(".filter").forEach((x) => x.classList.toggle("active", x === b)); renderProfiles(); }));
 
 // ---------- guide search ----------
 let searchTimer;

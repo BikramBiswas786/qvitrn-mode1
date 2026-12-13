@@ -189,13 +189,11 @@ python check.py</code></pre></div>
   <div class="prose">
     <h2>Build on a profile</h2>
     <p>Each profile is one contract design with its own domain strings and evidence. Pick a starting profile, compile it with Compact 0.37.0 from the reference repository, and use the notes to port the same pattern to another chain.</p>
-    <p class="row small"><label for="edFilter">Show:</label>
-      <select id="edFilter">
-        <option value="all">All profiles</option>
-        <option value="yes">Ed25519 verified in the circuit</option>
-        <option value="word">Verifier word ed25519 in the binding</option>
-        <option value="none">Hash lock only</option>
-      </select>
+    <p class="row small">Show:
+      <button type="button" class="filter active" data-ed="all">All profiles</button>
+      <button type="button" class="filter" data-ed="yes">Ed25519 verified in the circuit</button>
+      <button type="button" class="filter" data-ed="word">Verifier word ed25519 in the binding</button>
+      <button type="button" class="filter" data-ed="none">Hash lock only</button>
     </p>
   </div>
   <div id="profiles"></div>
