@@ -22,7 +22,7 @@
   <button data-view="guide">Guide</button>
   <button data-view="wallet">Get a wallet</button>
   <button data-view="evidence">Evidence</button>
-  <button data-view="keycheck">Key check</button>
+  <button data-view="keycheck">Check the math</button>
   <button data-view="roadmap">Roadmap</button>
   <button data-view="build" class="advanced-only">Build</button>
   <button data-view="hold" class="advanced-only">Hold</button>
@@ -91,7 +91,7 @@
     <div id="locks" aria-live="polite"><p class="small">Reading…</p></div>
   </div>
 
-  <h2>Key check</h2>
+  <h2>Check the math</h2>
   <div class="card">
     <p class="small">Your browser recomputes the published vectors right now. <a href="#/keycheck" data-view-link="keycheck">See inputs and values</a>.</p>
     <div id="keySummary"></div>
@@ -153,12 +153,30 @@
 
 <section id="v-keycheck" class="view hidden">
   <div class="prose">
-    <h2>Key check</h2>
+    <h2>Check the math</h2>
     <p>Your browser recomputes the published vectors from their published dummy inputs: contract <code>0x11…11</code>, account <code>pad("account-a")</code>, secret <code>0x07…07</code>, next key <code>0x22…22</code>. Text fields are UTF-8, right-padded with zero bytes to 32 bytes. Mode 1 uses Keccak-256; Mode 2 uses SHA-256 (Compact <code>persistentHash</code>) over the same byte layout.</p>
     <div id="keyTable"></div>
     <h3>Refusals</h3>
     <div id="refusals"></div>
-    <p class="small">Recompute them yourself with the snippets below (Python, JavaScript, Solidity).</p>
+    <p class="small">Recompute them yourself with the snippets below (Python, JavaScript, Solidity), or run one of the two ready scripts on your own computer.</p>
+  </div>
+  <div class="prose">
+    <h3>Run it on your own computer</h3>
+    <p>Each script recomputes Mode 1 keyOf (Keccak-256), Mode 2 keyOf (SHA-256) and the Mode 1 issue-25 intent. Run unchanged, it prints the published values <code>c734ab74…</code>, <code>8d050c13…</code> and <code>9f89be7b…</code>. Change the test values at the top of the file to try your own.</p>
+    <p><strong>Use test values only. Never put a real wallet phrase or key in this script.</strong></p>
+    <h4>Node (ESM, @noble/hashes)</h4>
+    <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>mkdir qvitrn-check &amp;&amp; cd qvitrn-check
+npm init -y &amp;&amp; npm install @noble/hashes
+# save the script below as check.mjs, then:
+node check.mjs</code></pre></div>
+    <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code class="lang-js">{{NODE_SCRIPT}}</code></pre></div>
+    <h4>Python (pycryptodome in a virtual environment)</h4>
+    <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>python3 -m venv .venv
+. .venv/bin/activate
+pip install pycryptodome
+# save the script below as check.py, then:
+python check.py</code></pre></div>
+    <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code class="lang-python">{{PY_SCRIPT}}</code></pre></div>
   </div>
   <div class="prose">{{RECOMPUTE}}</div>
 </section>

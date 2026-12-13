@@ -70,6 +70,8 @@ document.addEventListener("click", (e) => {
   }
   const copy = e.target.closest(".copy");
   if (copy) copyCode(copy);
+  const ch = e.target.closest(".copyhash");
+  if (ch) copyCode(ch, ch.dataset.hash);
 });
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -82,8 +84,8 @@ function route() {
   show("verify", { push: false });
 }
 
-async function copyCode(btn) {
-  const text = btn.parentElement.querySelector("pre").innerText;
+async function copyCode(btn, given) {
+  const text = given ?? btn.parentElement.querySelector("pre").innerText;
   try { await navigator.clipboard.writeText(text); }
   catch {
     const ta = document.createElement("textarea");
@@ -91,8 +93,10 @@ async function copyCode(btn) {
     try { document.execCommand("copy"); } catch {}
     ta.remove();
   }
+  const label = btn.dataset.label || btn.textContent;
+  btn.dataset.label = label;
   btn.textContent = "Copied";
-  setTimeout(() => (btn.textContent = "Copy"), 1500);
+  setTimeout(() => (btn.textContent = label), 1500);
 }
 
 function startDiagrams() {
@@ -171,7 +175,7 @@ function txCard(tx) {
     "<dt>Time</dt><dd>" + esc(when(tx.block.timestamp)) + "</dd>" +
     acts.map((a) => "<dt>Contract</dt><dd class=\"mono\">" + esc(a.address) + " (" + esc(contractName(a.address)) + ")</dd>").join("") +
     "</dl>" +
-    '<p class="small"><a href="' + EXPLORER + tx.hash + '" target="_blank" rel="noopener noreferrer">Open on the explorer</a> (the explorer shows UTC and puts 0x in front of the hash)</p></div>';
+    '<p class="small"><a href="' + EXPLORER + tx.hash + '" target="_blank" rel="noopener noreferrer">Open on the explorer</a> <button type="button" class="copyhash linkish" data-hash="' + esc(tx.hash) + '">Copy full hash</button> (the explorer shows UTC and puts 0x in front of the hash; if it asks you to wait, paste the hash into its search box later)</p></div>';
 }
 async function doLookup(value) {
   const out = $("#lookupResult");
@@ -237,7 +241,7 @@ async function loadEvidence() {
         calls.map((c) => {
           const rec = c.tx ? evidenceIndex[c.tx] : null;
           const what = [c.step, c.op, c.account ? "account " + c.account : "", c.amount ? "amount " + c.amount : "", c.entryPoint].filter(Boolean).join(" · ");
-          const recCell = rec ? "block " + rec.height + "<br><a class=\"mono\" href=\"" + EXPLORER + rec.hash + '" target="_blank" rel="noopener noreferrer">' + short(rec.hash) + "</a><br><span class=\"small\">" + esc(when(rec.timestamp)) + "</span>" : '<span class="small">no identifier recorded</span>';
+          const recCell = rec ? "block " + rec.height + "<br><a class=\"mono\" href=\"" + EXPLORER + rec.hash + '" target="_blank" rel="noopener noreferrer">' + short(rec.hash) + "</a> <button type=\"button\" class=\"copyhash linkish\" data-hash=\"" + rec.hash + "\">Copy full hash</button><br><span class=\"small\">" + esc(when(rec.timestamp)) + "</span>" : '<span class="small">no identifier recorded</span>';
           const btn = c.tx ? '<button type="button" class="check" data-tx="' + esc(c.tx) + '">Check this transaction</button><div class="checkOut" aria-live="polite"></div>' : "";
           return "<tr><td>" + esc(what) + '</td><td class="mono">' + (c.tx ? short(c.tx) : "") + "</td><td>" + recCell + "</td><td>" + btn + "</td></tr>";
         }).join("") + "</tbody></table></div></article>";

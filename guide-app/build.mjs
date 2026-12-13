@@ -72,6 +72,8 @@ const parts = {
   PORTING: section("III.4 "),
   RECOMPUTE: section("III.2 "),
   ROADMAP: section("Roadmap"),
+  NODE_SCRIPT: esc(readFileSync(here("./examples/check.mjs"), "utf8")),
+  PY_SCRIPT: esc(readFileSync(here("./examples/check.py"), "utf8")),
 };
 
 let html = readFileSync(here("./src/index.html"), "utf8");

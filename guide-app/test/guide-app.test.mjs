@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { runChecks, EXPECTED } from "../src/math.js";
 import { PROFILES } from "../src/profiles.js";
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 
 test("published vectors recompute", () => {
   const { vectors, refusals } = runChecks();
@@ -32,4 +34,36 @@ test("evidence index records the two tester lookups", () => {
   assert.ok(reg, "3a295c3d is in the evidence index");
   assert.equal(reg.height, 395563);
   assert.deepEqual(reg.actions.map((a) => [a.address, a.entryPoint]), [[mode1, "register"]]);
+});
+
+const PUBLISHED = [
+  "Mode 1 keyOf (Keccak-256): c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1",
+  "Mode 2 keyOf (SHA-256):    8d050c138f0a1efbbcbdb993ad82ac343eafb95379bf095fa8d5b8f44b764f6b",
+  "Mode 1 intent, issue 25: 9f89be7b2ded2fa22c6a7d2891141a77315828f4b1d10e30c72fe40df445b72a",
+];
+const here = (p) => new URL(p, import.meta.url).pathname;
+
+test("copyable Node script prints the published vectors", () => {
+  const r = spawnSync("node", [here("../examples/check.mjs")], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.stdout.trim().split("\n"), PUBLISHED);
+});
+
+test("copyable Python script prints the published vectors", (t) => {
+  const py = [here("../../.venv/bin/python"), "python3"].find((p) => p === "python3" || existsSync(p));
+  const probe = spawnSync(py, ["-c", "from Crypto.Hash import keccak"], { encoding: "utf8" });
+  if (probe.status !== 0) return t.skip("pycryptodome is not installed (pip install -r checker/requirements.txt in a venv)");
+  const r = spawnSync(py, [here("../examples/check.py")], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.stdout.trim().split("\n"), PUBLISHED);
+});
+
+test("scripts carry the test-values warning and no real-key words in labels", () => {
+  const page = readFileSync(new URL("../src/index.html", import.meta.url), "utf8");
+  assert.ok(page.includes("Use test values only. Never put a real wallet phrase or key in this script."));
+  for (const f of ["check.mjs", "check.py"]) {
+    const src = readFileSync(new URL("../examples/" + f, import.meta.url), "utf8");
+    assert.ok(!/secret/i.test(src), f + " avoids the word secret");
+    assert.ok(src.includes("test value"));
+  }
 });
