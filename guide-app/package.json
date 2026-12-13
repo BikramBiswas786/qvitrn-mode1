@@ -6,7 +6,7 @@
   "description": "Q-VITRN guide: a static, read-only site for the post-quantum hybrid token and asset standard on Midnight Preview.",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/guide-app.test.mjs test/receipt.test.mjs",
+    "test": "node --test test/guide-app.test.mjs test/receipt.test.mjs test/wallet.test.mjs",
     "refresh-evidence": "node refresh-evidence.mjs",
     "serve": "node serve.mjs",
     "check-live": "node check-live.mjs"
