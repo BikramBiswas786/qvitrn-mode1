@@ -1,0 +1,20 @@
+{
+  "name": "qvitrn-guide-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Q-VITRN guide: a static, read-only site for the post-quantum hybrid token and asset standard on Midnight Preview.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/guide-app.test.mjs test/receipt.test.mjs",
+    "refresh-evidence": "node refresh-evidence.mjs",
+    "serve": "node serve.mjs",
+    "check-live": "node check-live.mjs"
+  },
+  "devDependencies": {
+    "@noble/hashes": "2.5.0",
+    "esbuild": "0.28.2",
+    "marked": "18.4.1",
+    "mermaid": "12.4.1"
+  }
+}

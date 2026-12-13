@@ -1,0 +1,356 @@
+// Q-VITRN guide: read-only. It queries the public Midnight Preview indexer and sends nothing.
+import { runChecks } from "./math.js";
+import { PROFILES, ED_LABEL, portingNote, CONTRACT_NAMES } from "./profiles.js";
+import { ICON, EXPLORER, esc, fingerprint, timeHtml, receiptHtml, loadingHtml, notFoundHtml, waitHtml, invalidHtml, rowResultHtml, rowNotFoundHtml, rowWaitHtml } from "./receipt.js";
+import "./ui.js";
+
+const INDEXER = "https://indexer.preview.midnight.network/api/v4/graphql";
+const LOCKS = [
+  { name: "Mode 1", address: "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c", expected: 1 },
+  { name: "Mode 2", address: "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2", expected: 1 },
+  { name: "Grade 2", address: "8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a", expected: 0 },
+];
+const TERMS = {
+  hash: "A short fingerprint of some data: the same data always gives the same fingerprint, and you can't work backwards from it.",
+  block: "A numbered batch of transactions recorded on the blockchain, such as block 395563.",
+  dust: "Dust and tDUST are the same fuel that pays every fee. tDUST is the name on Preview. A wallet makes it from NIGHT.",
+  c0: "Committee 0 means the contract is permanently locked, so no one can change its rules.",
+  c1: "Committee 1 means one maintenance key can still update the contract's verifier keys: Mode 1 and Mode 2 are the maintainable reference contracts.",
+  wallet: "Software that keeps your private keys and signs for you. This app never asks for your recovery phrase or keys. Your wallet keeps them.",
+  proofserver: "A one-time helper on your own computer that builds the proof for each move, so your private values never leave your machine.",
+  explorer: "A public website where you look up any transaction or block by pasting its hash, like tracking a parcel by its number.",
+  tnight: "Free coins on Midnight Preview, called tNIGHT. A wallet that holds them can make Dust to pay fees.",
+  identifier: "Identifier or hash? The identifier is the 33-byte value in runs.json. The hash is the 32-byte value in EVIDENCE and on the explorer. Both point to the same transaction.",
+};
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const badge = (ok, yes = "PASS", no = "FAIL") => '<span class="badge ' + (ok ? "ok" : "bad") + '">' + (ok ? yes : no) + "</span>";
+const short = (h) => h ? h.slice(0, 8) + "…" + h.slice(-6) : "";
+const fmt = (tz) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+const IST = fmt("Asia/Kolkata"), UTC = fmt("UTC");
+export const when = (ms) => ms ? IST.format(new Date(ms)) + " IST (" + UTC.format(new Date(ms)) + " UTC)" : "";
+const contractName = (a) => CONTRACT_NAMES[a] || "contract " + a.slice(0, 8) + "…";
+
+// ---------- views ----------
+const advanced = $("#advanced");
+function setAdvanced(on) {
+  advanced.checked = on;
+  document.body.classList.toggle("show-advanced", on);
+}
+advanced.addEventListener("change", () => {
+  setAdvanced(advanced.checked);
+  if (!advanced.checked && ["build", "hold", "prove"].includes(current)) show("verify");
+});
+let current = "verify";
+let mermaidStarted = false;
+function show(view, { push = true } = {}) {
+  if (["build", "hold", "prove"].includes(view)) setAdvanced(true);
+  current = view;
+  $$(".view").forEach((v) => v.classList.toggle("hidden", v.id !== "v-" + view));
+  $$("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  if (push) history.replaceState(null, "", "#/" + view);
+  if (view === "guide") startDiagrams();
+  if (view === "evidence") loadEvidence();
+  window.scrollTo(0, 0);
+}
+function gotoGuide(id) {
+  show("guide", { push: false });
+  history.replaceState(null, "", "#" + id);
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ block: "start" });
+}
+$$("#nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a");
+  if (a) {
+    if (a.dataset.goto) { e.preventDefault(); return gotoGuide(a.dataset.goto); }
+    if (a.dataset.viewLink) { e.preventDefault(); return show(a.dataset.viewLink); }
+    if (a.dataset.scroll) { e.preventDefault(); return document.getElementById(a.dataset.scroll)?.scrollIntoView({ block: "start" }); }
+    const href = a.getAttribute("href") || "";
+    if (href.startsWith("#") && !href.startsWith("#/") && href.length > 1) {
+      e.preventDefault();
+      return gotoGuide(decodeURIComponent(href.slice(1)));
+    }
+  }
+  const copy = e.target.closest(".copy");
+  if (copy) copyCode(copy);
+  const ch = e.target.closest(".copyhash");
+  if (ch) copyCode(ch, ch.dataset.hash);
+});
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("/")) {
+    const v = h.slice(1);
+    if (document.getElementById("v-" + v)) return show(v, { push: false });
+  } else if (h && document.getElementById(h) && $("#guide").contains(document.getElementById(h))) {
+    return gotoGuide(h);
+  }
+  show("verify", { push: false });
+}
+
+async function copyCode(btn, given) {
+  const text = given ?? btn.parentElement.querySelector("pre").innerText;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch {}
+    ta.remove();
+  }
+  const label = btn.dataset.label || btn.textContent;
+  btn.dataset.label = label;
+  btn.textContent = "Copied";
+  setTimeout(() => (btn.textContent = label), 1500);
+}
+
+function startDiagrams() {
+  if (mermaidStarted) return;
+  mermaidStarted = true;
+  const s = document.createElement("script");
+  s.src = "vendor/mermaid.min.js";
+  s.onload = async () => {
+    try {
+      const m = window.mermaid;
+      m.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral" });
+      await m.run({ querySelector: "#guide .mermaid" });
+    } catch { /* the diagram source stays readable as text */ }
+  };
+  document.head.appendChild(s);
+}
+
+// ---------- hover notes ----------
+const tip = $("#tip");
+function placeTip(el) {
+  tip.textContent = TERMS[el.dataset.term] || "";
+  tip.classList.remove("hidden");
+  const r = el.getBoundingClientRect();
+  const w = Math.min(320, window.innerWidth - 16);
+  tip.style.maxWidth = w + "px";
+  let left = r.left + window.scrollX;
+  if (left + w > window.scrollX + window.innerWidth - 8) left = window.scrollX + window.innerWidth - 8 - w;
+  tip.style.left = Math.max(8, left) + "px";
+  tip.style.top = r.bottom + window.scrollY + 6 + "px";
+}
+function initTerms(root = document) {
+  $$(".term", root).forEach((el) => {
+    el.tabIndex = 0;
+    el.setAttribute("title", TERMS[el.dataset.term] || "");
+    el.setAttribute("aria-label", el.textContent + ": " + (TERMS[el.dataset.term] || ""));
+    el.addEventListener("mouseenter", () => { el.removeAttribute("title"); placeTip(el); });
+    el.addEventListener("focus", () => placeTip(el));
+    el.addEventListener("click", (e) => { e.stopPropagation(); placeTip(el); });
+    el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+    el.addEventListener("blur", () => tip.classList.add("hidden"));
+  });
+}
+document.addEventListener("click", () => tip.classList.add("hidden"));
+
+// ---------- indexer ----------
+const TX_FIELDS = "hash block { height timestamp } contractActions { __typename address ... on ContractCall { entryPoint } } ... on RegularTransaction { transactionResult { status } }";
+async function gql(query, variables) {
+  const res = await fetch(INDEXER, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+  if (!res.ok) throw new Error("The indexer answered HTTP " + res.status + ". Try again in a moment.");
+  const body = await res.json();
+  if (body.errors) throw new Error(body.errors.map((e) => e.message).join("; "));
+  return body.data;
+}
+export function classify(input) {
+  const v = input.trim().toLowerCase().replace(/^0x/, "");
+  if (/^00[0-9a-f]{64}$/.test(v)) return { kind: "identifier", value: v };
+  if (/^[0-9a-f]{64}$/.test(v)) return { kind: "hash", value: v };
+  return null;
+}
+async function lookupTx(input) {
+  const c = classify(input);
+  if (!c) throw new Error("That doesn't look like a transaction identifier (66 hex characters starting with 00) or a hash (64 hex characters).");
+  const data = await gql("query($v: HexEncoded!) { transactions(offset: { " + c.kind + ": $v }) { " + TX_FIELDS + " } }", { v: c.value });
+  return { kind: c.kind, tx: data?.transactions?.[0] ?? null };
+}
+// The evidence file and its recorded index load once and are shared by the lookup and the Evidence view.
+let evidenceData = null;
+function evidenceBundle() {
+  evidenceData ??= Promise.all([fetch("data/runs.json").then((r) => r.json()), fetch("data/evidence-index.json").then((r) => r.json())])
+    .then(([runs, idx]) => {
+      evidenceIndex = idx.index || {};
+      const byIdent = {}, byHash = {};
+      for (const run of runs.runs) {
+        const calls = [...(run.deployTx ? [{ step: "deploy", tx: run.deployTx }] : []), ...run.calls];
+        for (const c of calls) if (c.tx) { byIdent[c.tx] = c; const rec = evidenceIndex[c.tx]; if (rec) byHash[rec.hash] = c.tx; }
+      }
+      return { runs, byIdent, byHash };
+    });
+  return evidenceData;
+}
+let lastLookup = "";
+async function doLookup(value) {
+  const out = $("#lookupResult");
+  lastLookup = value;
+  out.innerHTML = loadingHtml();
+  const c = classify(value);
+  if (!c) { out.innerHTML = invalidHtml(); return; }
+  try {
+    const { kind, tx } = await lookupTx(value);
+    if (!tx) { out.innerHTML = notFoundHtml(kind); return; }
+    let call = null, recorded = null;
+    try {
+      const ev = await evidenceBundle();
+      const ident = kind === "identifier" ? c.value : ev.byHash[tx.hash];
+      call = ident ? ev.byIdent[ident] ?? null : null;
+      recorded = ident ? evidenceIndex[ident] ?? null : null;
+    } catch { /* the receipt still works without the evidence file */ }
+    out.innerHTML = receiptHtml({ tx, entered: c, recorded, call });
+    initTerms(out);
+  } catch {
+    out.innerHTML = waitHtml();
+  }
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-retry-lookup]")) doLookup(lastLookup);
+  const t = e.target.closest('.fp__btn[aria-expanded]');
+  if (t) {
+    const full = document.getElementById(t.getAttribute("aria-controls"));
+    const open = t.getAttribute("aria-expanded") !== "true";
+    t.setAttribute("aria-expanded", String(open));
+    t.textContent = open ? "Hide" : "Show all";
+    if (full) full.hidden = !open;
+  }
+});
+$("#lookupForm").addEventListener("submit", (e) => { e.preventDefault(); doLookup($("#lookupInput").value); });
+$$("[data-example]").forEach((b) => b.addEventListener("click", () => { $("#lookupInput").value = b.dataset.example; doLookup(b.dataset.example); }));
+
+async function loadLocks() {
+  const el = $("#locks");
+  const at = Date.now();
+  const rows = await Promise.all(LOCKS.map(async (l) => {
+    try {
+      const d = await gql("query($a: HexEncoded!) { contract(address: $a) { maintenanceAuthority { threshold counter committee { kind } } } }", { a: l.address });
+      const n = d?.contract?.maintenanceAuthority?.committee?.length;
+      if (typeof n !== "number") throw new Error("no answer");
+      const label = n === 0 ? '<span class="term" data-term="c0">committee 0 · locked</span>' : n === 1 ? '<span class="term" data-term="c1">committee 1 · maintainable reference</span>' : "committee " + n;
+      return "<tr><td>" + l.name + '</td><td class="mono">' + short(l.address) + "</td><td>" + label + "</td><td>" + l.expected + "</td><td>" + badge(n === l.expected, "matches the guide", "differs from the guide") + "</td></tr>";
+    } catch {
+      return "<tr><td>" + l.name + '</td><td class="mono">' + short(l.address) + '</td><td colspan="3"><span class="warn">The indexer did not answer. Reload to try again.</span></td></tr>';
+    }
+  }));
+  el.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Contract</th><th>Address</th><th>Live committee</th><th>Guide says</th><th>Check</th></tr></thead><tbody>' + rows.join("") + "</tbody></table></div>" +
+    '<p class="small">Read live at ' + esc(when(at)) + ".</p>";
+  initTerms(el);
+}
+
+// ---------- key check ----------
+function renderKeys() {
+  const { vectors, refusals } = runChecks();
+  $("#keySummary").innerHTML = '<ul class="plain">' + vectors.map((v) => "<li>" + badge(v.got === v.expected) + " " + esc(v.title) + ' <span class="mono">' + short(v.got) + "</span></li>").join("") + "</ul>";
+  $("#keyTable").innerHTML = vectors.map((v) =>
+    '<div class="card vec"><p>' + badge(v.got === v.expected) + " <strong>" + esc(v.title) + "</strong></p>" +
+    '<p class="mono small">expected ' + v.expected + "<br>computed " + v.got + "</p></div>").join("");
+  $("#refusals").innerHTML = '<ul class="plain">' + refusals.map((r) => "<li>" + badge(r.pass) + " " + esc(r.title) + "</li>").join("") + "</ul>";
+}
+
+// ---------- evidence ----------
+let evidenceLoaded = false;
+let evidenceIndex = {};
+let evidenceCalls = {};
+async function loadEvidence() {
+  if (evidenceLoaded) return;
+  evidenceLoaded = true;
+  const el = $("#evidenceList");
+  try {
+    const { runs, byIdent } = await evidenceBundle();
+    evidenceCalls = byIdent;
+    el.innerHTML = runs.runs.map((run) => {
+      const calls = [];
+      if (run.deployTx) calls.push({ step: "deploy", tx: run.deployTx });
+      calls.push(...run.calls);
+      return '<article class="card run"><h3>' + esc(run.label) + "</h3>" +
+        '<p class="small">' + esc(contractName(run.contract)) + ' · <span class="mono">' + short(run.contract) + "</span> · Compact " + esc(run.compiler || "?") + " · run " + esc(run.run) + "</p>" +
+        '<div class="table-wrap"><table><thead><tr><th>Step</th><th>Identifier</th><th>Recorded</th><th>Live check</th></tr></thead><tbody>' +
+        calls.map((c) => {
+          const rec = c.tx ? evidenceIndex[c.tx] : null;
+          const what = [c.step, c.op, c.account ? "account " + c.account : "", c.amount ? "amount " + c.amount : "", c.entryPoint].filter(Boolean).join(" · ");
+          const recCell = rec ? "block " + rec.height + "<br>" + fingerprint(rec.hash) + "<br>" + timeHtml(rec.timestamp) : '<span class="small">no identifier recorded</span>';
+          const btn = c.tx ? '<button type="button" class="btn btn--secondary btn--sm check" data-tx="' + esc(c.tx) + '">Check this transaction</button><div class="checkOut" aria-live="polite"></div>' : "";
+          return "<tr><td>" + esc(what) + '</td><td class="mono">' + (c.tx ? short(c.tx) : "") + "</td><td>" + recCell + "</td><td>" + btn + "</td></tr>";
+        }).join("") + "</tbody></table></div></article>";
+    }).join("");
+    $$(".check", el).forEach((b) => b.addEventListener("click", () => checkRow(b)));
+  } catch (e) {
+    el.innerHTML = '<div class="state state--wait"><span class="state__icon">' + ICON.wait + "</span><p class=\"state__title\">The evidence file didn't load</p><p>Reload the page in a moment.</p></div>";
+  }
+}
+async function checkRow(btn) {
+  const out = btn.nextElementSibling;
+  out.innerHTML = '<span class="small">Checking…</span>';
+  try {
+    const { tx } = await lookupTx(btn.dataset.tx);
+    if (!tx) { out.innerHTML = rowNotFoundHtml(); return false; }
+    const rec = evidenceIndex[btn.dataset.tx];
+    out.innerHTML = rowResultHtml({ tx, recorded: rec, call: evidenceCalls[btn.dataset.tx] });
+    return !rec || rec.hash === tx.hash;
+  } catch {
+    out.innerHTML = rowWaitHtml();
+    return false;
+  }
+}
+$("#checkAll").addEventListener("click", async () => {
+  const btns = $$("#evidenceList .check");
+  const status = $("#checkAllStatus");
+  let ok = 0, done = 0;
+  for (const b of btns) {
+    if (await checkRow(b)) ok++;
+    done++;
+    status.textContent = done + " of " + btns.length + " checked, " + ok + " found on chain";
+  }
+});
+
+// ---------- build ----------
+function renderProfiles() {
+  const f = (document.querySelector(".filter.active") || { dataset: { ed: "all" } }).dataset.ed;
+  $("#profiles").innerHTML = '<div class="table-wrap"><table class="profiles"><thead><tr><th>Profile</th><th>Hash</th><th>Ed25519 in the circuit</th><th>Compile</th><th>Status</th></tr></thead><tbody>' +
+    PROFILES.filter((p) => f === "all" || p.ed25519 === f).map((p) =>
+      "<tr><td><strong>" + esc(p.name) + '</strong><br><span class="small mono">' + esc(p.file) + "</span></td><td>" + p.hash + "</td><td>" + esc(ED_LABEL[p.ed25519]) +
+      '</td><td><div class="code inline"><button class="copy" type="button" aria-label="Copy command">Copy</button><pre><code>' + esc(p.compile) + "</code></pre></div></td><td>" + esc(p.status) + "</td></tr>" +
+      '<tr class="detail"><td colspan="5"><details><summary>Use and porting notes for ' + esc(p.name) + "</summary><p>" + esc(p.use) + "</p><p class=\"small\">Circuits: " + esc(p.circuits) + "</p>" +
+      (p.preview ? '<p class="small">On Preview: <span class="mono">' + esc(p.preview) + "</span>" + (p.preview2 ? '<br><span class="mono">' + esc(p.preview2) + "</span>" : "") + "</p>" : "") +
+      "<p><strong>Porting to an EVM chain</strong></p><ul>" + portingNote(p).map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul></details></td></tr>").join("") +
+    "</tbody></table></div>";
+}
+$$(".filter").forEach((b) => b.addEventListener("click", () => { $$(".filter").forEach((x) => x.classList.toggle("active", x === b)); renderProfiles(); }));
+
+// ---------- guide search ----------
+let searchTimer;
+$("#search").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 150); });
+function runSearch() {
+  const q = $("#search").value.trim().toLowerCase();
+  const out = $("#searchResults");
+  $$("#guide .hit").forEach((e) => e.classList.remove("hit"));
+  if (q.length < 2) { out.innerHTML = ""; return; }
+  const blocks = $$("#guide p, #guide li, #guide td, #guide pre, #guide h2, #guide h3, #guide h4");
+  const hits = [];
+  let heading = "";
+  for (const b of blocks) {
+    if (/^H[234]$/.test(b.tagName)) heading = b;
+    const t = b.textContent;
+    const i = t.toLowerCase().indexOf(q);
+    if (i < 0) continue;
+    if (b.tagName === "LI" && b.closest("td")) continue;
+    hits.push({ el: b, heading, snip: (i > 40 ? "…" : "") + t.slice(Math.max(0, i - 40), i) + "\u0000" + t.slice(i, i + q.length) + "\u0001" + t.slice(i + q.length, i + q.length + 60) + "…" });
+    if (hits.length >= 40) break;
+  }
+  out.innerHTML = hits.length
+    ? '<p class="small">' + hits.length + (hits.length >= 40 ? "+" : "") + " matches</p><ol class=\"results\">" + hits.map((h, n) => '<li><button type="button" class="linkish" data-hit="' + n + '">' + esc(h.heading ? h.heading.textContent : "Top") + "</button><br><span class=\"small\">" + esc(h.snip).replace("\u0000", "<mark>").replace("\u0001", "</mark>") + "</span></li>").join("") + "</ol>"
+    : '<p class="small">No matches.</p>';
+  $$("[data-hit]", out).forEach((b) => b.addEventListener("click", () => {
+    const el = hits[Number(b.dataset.hit)].el;
+    el.classList.add("hit");
+    el.scrollIntoView({ block: "center" });
+  }));
+}
+
+// ---------- start ----------
+initTerms();
+renderKeys();
+renderProfiles();
+route();
+loadLocks();
