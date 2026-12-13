@@ -8,7 +8,8 @@
     "build": "node build.mjs",
     "test": "node --test test/guide-app.test.mjs",
     "refresh-evidence": "node refresh-evidence.mjs",
-    "serve": "node serve.mjs"
+    "serve": "node serve.mjs",
+    "check-live": "node check-live.mjs"
   },
   "devDependencies": {
     "@noble/hashes": "2.5.0",

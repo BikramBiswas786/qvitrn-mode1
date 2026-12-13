@@ -24,6 +24,7 @@ npm ci
 npm test            # published vectors and the profile table
 npm run build       # writes dist/
 npm run serve       # http://127.0.0.1:8090/ with the same headers as dist/_headers
+npm run check-live  # read-only: the 0064fea1 and 3a295c3d lookups on the Preview indexer
 ```
 
 `npm run refresh-evidence` re-reads every identifier in `../evidence/runs.json` from the public indexer and rewrites `content/evidence-index.json` (recorded hash, block and time). It is read-only. The site re-checks each row live either way.
