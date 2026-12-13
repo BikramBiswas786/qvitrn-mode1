@@ -84,4 +84,9 @@ test("the connect screen adds no form field and never calls connect or asks a wa
   assert.ok(ui.includes('"aria-disabled": "true"'));
   assert.ok(ui.includes("docker run -d --name proof-server -p 127.0.0.1:6300:6300 midnightntwrk/proof-server:"));
   assert.ok(!/ML-DSA/i.test(ui));
+  assert.ok(ui.includes("This app never asks for your recovery phrase or keys. Your wallet keeps them."));
+  assert.ok(ui.includes("Lace not found in this browser.") && ui.includes("I've installed it") && ui.includes("https://www.lace.io/"));
+  assert.ok(ui.includes("Update ") && ui.includes("then press Check again."));
+  assert.ok(ui.includes("Proof server: not found yet") && ui.includes("Press Check again once it's running."));
+  assert.ok(!/seed phrase|isn't supported here yet|style\.opacity|style\.cursor|That is normal until|connects to nothing yet|Chrome/.test(ui));
 });

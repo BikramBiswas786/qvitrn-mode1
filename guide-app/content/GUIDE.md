@@ -1,6 +1,6 @@
 # Q-VITRN Guide Book
 
-**The post-quantum hybrid token and asset standard on Midnight: from your first wallet to building your own asset**
+**The post-quantum hybrid token and asset standard on Midnight: from a new wallet to building your own asset**
 
 By Bikram Biswas · Edition of 13 December 2026 · Reference implementation: [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) at commit `8886b51` · Proposal: [MIP #462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462)
 
@@ -11,10 +11,10 @@ By Bikram Biswas · Edition of 13 December 2026 · Reference implementation: [Bi
 | You are… | You want to… | Start here | Time |
 |---|---|---|---|
 | **Someone with a browser and no coding background** | Understand what Q-VITRN is, see it live, check a transaction yourself, and learn what a wallet does | [Part I: The browser path](#part-i-the-browser-path) | 10 minutes (reading and verifying, no install) |
-| **A Midnight user or developer** | Reproduce every published result, run your own wallet-to-transfer, then build your own token or asset on a Q-VITRN profile | [Part II: The Midnight path](#part-ii-the-midnight-path) | 2 minutes to verify, about an hour to your first transfer |
+| **A Midnight user or developer** | Reproduce every published result, run your own wallet-to-transfer, then build your own token or asset on a Q-VITRN profile | [Part II: The Midnight path](#part-ii-the-midnight-path) | 2 minutes to verify, about an hour to a transfer of your own |
 | **A developer from another chain** (EVM, Hedera, Starknet or elsewhere) who has never used Midnight or Compact | Install everything from scratch, recompute `keyOf`, the intent and the evidence from your own stack, and bring the shield pattern to your ecosystem | [Part III: The cross-chain path](#part-iii-the-cross-chain-path) | 15 minutes to reproduce the vectors |
 
-Browser readers need only the plain-language part of [Section 1](#1-q-vitrn-in-plain-words). [Section 2](#2-why-it-matters-the-benefits) and [Section 3](#3-how-it-works) are optional for them. Developers should read Sections 1 to 3 first: they take five minutes and give you the vocabulary for the rest of the book. The [Roadmap](#roadmap) and the [Reference](#reference) close the book.
+Browser readers need only the plain-language part of [Section 1](#1-q-vitrn-in-plain-words). [Section 2](#2-why-it-matters-the-benefits) and [Section 3](#3-how-it-works) are optional for them. Developers should read Sections 1 to 3 before the rest: they take five minutes and give you the vocabulary for the rest of the book. The [Roadmap](#roadmap) and the [Reference](#reference) close the book.
 
 ---
 
@@ -195,7 +195,7 @@ For anyone with a web browser. You will see the live standard, check a real tran
 | **Block** | A numbered batch of transactions recorded on the blockchain. Each block has a number, such as 395563 | 
 | **Explorer** | A public website where you look up any transaction or block by pasting its identifier. It's like tracking a parcel by its number | 
 | **Wallet** | Software that holds a public address (which you can share) and a private seed (which stays on your computer) | 
-| **Test coins** | Free coins on a test network, called tNIGHT on Midnight Preview, used to try things out | 
+| **Test coins** | Free coins on Midnight Preview, called tNIGHT, used to try things out | 
 
 ### I.1 Open the desk (2 minutes)
 
@@ -315,7 +315,7 @@ pip install -r checker/requirements.txt
 
 The `git checkout 8886b51` line pins the commit this guide was written from. Every line marked **Observed** in this guide refers to commit `8886b51`.
 
-Observed: `npm ci` added 178 packages in about 4 s, and the venv and `pip` took under 3 s. The whole install takes about 9 s on a typical first run.
+Observed: `npm ci` added 178 packages in about 4 s, and the venv and `pip` took under 3 s. The whole install takes about 9 s on a typical fresh install.
 
 **1. The test suite**
 
@@ -332,7 +332,7 @@ npm test totals
   total: 118 tests, 118 pass, 0 fail, 0 skipped
 ```
 
-Without the Compact compiler, 4 tests are listed as skipped (114 pass). Without `pycryptodome`, 1 more is skipped (113 pass). Each skipped test is printed with its reason. To run the circuit tests strictly, run `npm run test:circuits` (observed: 56 tests, 56 pass, 3–6 s, once the compiled `managed/` output exists). On a fresh clone, `managed/` starts empty, and the first run can report one or two failures (`sft-et-1-vectors`, `step5-replay`); run it once more and it gives 56/56. See Troubleshooting.
+Without the Compact compiler, 4 tests are listed as skipped (114 pass). Without `pycryptodome`, 1 more is skipped (113 pass). Each skipped test is printed with its reason. To run the circuit tests strictly, run `npm run test:circuits` (observed: 56 tests, 56 pass, 3–6 s, once the compiled `managed/` output exists). On a fresh clone, `managed/` starts empty, and the initial run can report one or two failures (`sft-et-1-vectors`, `step5-replay`); run it once more and it gives 56/56. See Troubleshooting.
 
 **2. The keyOf vector and the security refusals**
 
@@ -469,7 +469,7 @@ npm run check-verifier-keys -- mode1
 
 This shows that the live contract is exactly the source you just compiled.
 
-### II.4 Wallet to first transfer (about 30 to 90 minutes, mostly waiting)
+### II.4 From wallet to a transfer of your own (about 30 to 90 minutes, mostly waiting)
 
 **Why:** you run the whole life of a Q-VITRN asset yourself. You create a wallet, deploy your own contract, lock it, register accounts, issue and transfer, and walk away with public receipts.
 
@@ -482,7 +482,7 @@ mkdir -p ~/.qvitrn && chmod 700 ~/.qvitrn
 (umask 077 && head -c 24 /dev/urandom | base64 > ~/.qvitrn/pass.txt) && chmod 600 ~/.qvitrn/pass.txt
 ```
 
-**2. Build the proving keys and start the proof server.** The proof server sees your secrets, so it runs on your own machine and is bound to 127.0.0.1. If you already built the keys in II.3, skip the first command.
+**2. Build the proving keys and start the proof server.** The proof server sees your secrets, so it runs on your own machine and is bound to 127.0.0.1. If you already built the keys in II.3, skip the compile command.
 
 ```sh
 npm run compile:mode1:keys
@@ -583,7 +583,7 @@ If a run stopped after the deploy but before the lock, `npm run tester:lock -- -
 
 **Step 2: Pick your starting profile.**
 
-**Name map:** the desk is the review web page. Mode 1 = `qvitrn-hybrid-3`. Mode 2 = `qvitrn-rev-3`. Grade 2 = `qvitrn-grade2`. hybrid-4s and hybrid-6 = profiles whose account id is derived from the first secret. The shield envelope is the rotating hash lock plus the intent. Store-first means the next secret is saved and sealed before any proof is built. Committee length 0 means the contract is locked, so its rules can't be changed.
+**Name map:** the desk is the review web page. Mode 1 = `qvitrn-hybrid-3`. Mode 2 = `qvitrn-rev-3`. Grade 2 = `qvitrn-grade2`. hybrid-4s and hybrid-6 = profiles whose account id is derived from the initial secret. The shield envelope is the rotating hash lock plus the intent. Store-first means the next secret is saved and sealed before any proof is built. Committee length 0 means the contract is locked, so its rules can't be changed.
 
 | Profile | Contract file | Circuits | Start here when you want… | Hash | Ed25519 checked in circuit | On Preview |
 |---|---|---|---|---|---|---|
@@ -596,7 +596,7 @@ If a run stopped after the deploy but before the lock, `npm run tester:lock -- -
 | **nft-auth-1** | `qvitrn-nft-auth-1.compact` | `register`, `grant`, `attach`, `detach` | transfer authorization attached to NFTs  | Keccak-256  | yes | compiles; vectors |
 | **sft-et-1** | `qvitrn-sft-et-1.compact` | `register`, `mintLot`, `transferLot`, `closeLot`, `registerType`, `putRecord`, `retireRecord`, `moveRecord` | semi-fungible lots plus Expressed Terms records: schema-versioned, controller-owned, `no-deletion` retention, with lifecycle `unregistered → active → retired`  | Keccak-256  | hash lock; the verifier word is `ed25519` | compiles; vectors |
 | **governance-1** | `qvitrn-governance-1.compact` | `enroll`, `upgrade`, `lock` | two-officer profile upgrades and a committee lock  | Keccak-256  | hash lock | compiles; vectors |
-| **hybrid-4s** | `qvitrn-hybrid-4s.compact` | `register`, `spend` | accounts derived from the first secret (`account = keccak(…accountSeed(secret0))`), with no stored names and the scheme word `ed25519` on the account  | Keccak-256  | yes | `ca9d320d…`, `36b1f29b…` |
+| **hybrid-4s** | `qvitrn-hybrid-4s.compact` | `register`, `spend` | accounts derived from the initial secret (`account = keccak(…accountSeed(secret0))`), with no stored names and the scheme word `ed25519` on the account  | Keccak-256  | yes | `ca9d320d…`, `36b1f29b…` |
 
 The same account-from-secret line continues in **hybrid-6** (`qvitrn-hybrid-6.compact`, `npm run compile:hybrid6`), which `qvitrn-core` marks `active`. It is deployed and locked at `58cd0ce8…`. It uses Keccak-256 and verifies Ed25519 in the circuit.
 
@@ -870,8 +870,8 @@ flowchart LR
 4. Require a next key that is not empty and not equal to the current commitment, and store it in the same state change.
 5. Bind the contract address and chain id into both hashes, so nothing replays across contracts or chains.
 6. Give every behavior change a new profile id. Never edit a deployed profile.
-7. Lock upgrade authority, or put it under explicit governance, before the first asset is created.
-8. Store the next secret first: write and seal it before building the transaction.
+7. Lock upgrade authority, or put it under explicit governance, before any asset is created.
+8. Store the next secret ahead of the proof: write and seal it before building the transaction.
 9. Publish vectors, and publish an evidence file that anyone can re-check against your chain.
 
 **How the pattern maps onto common hosts.** This is a design mapping: the reference repository contains the Midnight implementation, and the rows below show how each host expresses the same two checks.
@@ -884,7 +884,7 @@ flowchart LR
 
 On Midnight, the secret is a zero-knowledge witness: it never leaves the prover, and the transaction carries only the zk proof and the next commitment to the chain.
 
-**Test it the Q-VITRN way on your chain:** reproduce the three vectors, implement the five refusals as failing tests, run one register-issue-transfer cycle on your testnet, and publish the evidence file in the III.3 shape.
+**Test it the Q-VITRN way on your chain:** reproduce the three vectors, implement the five refusals as failing tests, run one register-issue-transfer cycle on your chain's test environment, and publish the evidence file in the III.3 shape.
 
 ---
 
@@ -903,7 +903,7 @@ On Midnight, the secret is a zero-knowledge witness: it never leaves the prover,
 | `compact compile --version` isn't 0.37.0 | another compiler is the default | `compact update 0.37.0` |
 | `npm install` mentions install scripts for `classic-level` or `msgpackr-extract` | an npm 11 notice | nothing to do. Verification steps don't use them |
 | `compile:mode1:keys` is killed or very slow | not enough memory | close other programs or add swap. It needs several GB |
-| The first `npm run test:circuits` on a fresh clone reports 1 or 2 failures (`sft-et-1-vectors`, sometimes `step5-replay`; observed 53/52/1, 52/50/2 and 51/49/2) | `managed/` is git-ignored and starts empty, so tests race while the compiled output is first written | run `npm run test:circuits` once more in the same clone (observed: 56 tests, 56 pass on every run once `managed/` is filled) |
+| An initial `npm run test:circuits` on a fresh clone reports 1 or 2 failures (`sft-et-1-vectors`, sometimes `step5-replay`; observed 53/52/1, 52/50/2 and 51/49/2) | `managed/` is git-ignored and starts empty, so tests race while the compiled output is being written for the initial time | run `npm run test:circuits` once more in the same clone (observed: 56 tests, 56 pass on every run once `managed/` is filled) |
 | `check-evidence` shows `missing` above 0 | the indexer didn't answer for some lookups | rerun |
 | `read-preview` shows different balances | someone spent on Preview since this was written | expected: the rules still apply |
 | the faucet rejects your address | a shielded or Dust address was pasted | paste the unshielded `mn_addr_preview1…` address. The faucet has a captcha, so use a browser |
@@ -925,13 +925,13 @@ Q-VITRN is live on Midnight Preview, with 111 verifiable on-chain records and th
 | Milestone | What it brings | Groundwork already in place |
 |---|---|---|
 | **External audit** | an independent security review of the circuits, custody library and tooling | audit scope (`docs/audit-scope.md`), bounty scope (`docs/bounty-scope.md`), repository audit (`docs/AUDIT.md`), threat model (`docs/threat-model.md`) and the 118-test suite |
-| **Pilot** | a first pilot deployment using the standard end to end | locked-rule contracts (Grade 2, hybrid-6), store-first custody, sealed backups and the evidence checker |
+| **Pilot** | a pilot deployment using the standard end to end | locked-rule contracts (Grade 2, hybrid-6), store-first custody, sealed backups and the evidence checker |
 | **Preprod** | the profiles running on Midnight's pre-production network | `npm run preprod:qualify`, and network guards that are configured per environment |
 | **Mainnet** | live assets protected by the post-quantum hybrid shield | the versioning rule, so every mainnet profile ships as a fixed, evidence-backed contract |
 | **Grade 2 dual control** | each officer's approval built and submitted by a separate party, so the two officers act independently | Grade 2's two-officer mint and committee lock, governance-1's two-officer upgrade circuits, and the Grade 2s profile |
 | **Receipt v1 encoding rule** | a written rule for how a 32-byte contract id is written in receipt JSON, so every porter encodes it the same way | receipt v1 (`scripts/refclient/receipt.mjs`, `docs/ENVELOPE-OPS.md`) accepts 32 raw bytes or a text name padded to 32 bytes; its fixtures use text names such as `contract-token` |
 | **Phone wallet** | holding and moving Q-VITRN assets from a phone | the desktop custody library (store-first, OS keychain support, AES-256-GCM sealed backups, `custody:restore`) and the desk interface |
-| **Reference EVM contract** | a reference contract on an EVM testnet with the same rotating hash lock | `keyOf` and the intent already reproduce byte for byte in Solidity (Part III, section III.2) |
+| **Reference EVM contract** | a reference contract on an EVM test environment with the same rotating hash lock | `keyOf` and the intent already reproduce byte for byte in Solidity (Part III, section III.2) |
 
 The standard itself grows by new profiles. When Midnight's proving stack gains a native post-quantum verification path, a native-PQ profile joins the family as a new row with its own evidence, without disturbing any deployed contract.
 

@@ -28,7 +28,9 @@ function render(md, { ids = true } = {}) {
       const n = seen.get(s) ?? 0;
       seen.set(s, n + 1);
       if (n) s = s + "-" + n;
-      return "<h" + depth + ' id="' + s + '">' + inner + "</h" + depth + ">\n";
+      // Earlier links to II.4 used its former heading text; keep that anchor working.
+      const alias = s.startsWith("ii4-from-wallet-to-a-transfer-of-your-own") ? '<span id="ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting"></span>' : "";
+      return "<h" + depth + ' id="' + s + '">' + alias + inner + "</h" + depth + ">\n";
     },
     code({ text, lang }) {
       if (lang === "mermaid") {

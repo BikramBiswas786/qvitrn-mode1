@@ -43,8 +43,8 @@ if (nav && walletBtn && walletView) {
   section.append(article);
   article.append(
     el("h2", { text: "Connect wallet" }),
-    el("p", { text: "This screen checks what is available in your browser and on your computer. It reads only each wallet's name, icon and version, and it connects to nothing yet." }),
-    el("p", { class: "trust-inline" }, el("strong", { text: "This app never asks for a seed phrase, secret or key." })),
+    el("p", { text: "This screen checks what is ready in your browser and on your computer. It reads each wallet's name, icon and version." }),
+    el("p", { class: "trust-inline" }, el("strong", { text: "This app never asks for your recovery phrase or keys. Your wallet keeps them." })),
     el("h3", { text: "1. Your wallet" }),
     walletBox,
     el("h3", { text: "2. Your local proof server" }),
@@ -64,62 +64,74 @@ if (nav && walletBtn && walletView) {
     const res = detectWallets(window);
     walletBox.replaceChildren();
     if (res.state === "none") {
-      const again = el("button", { type: "button", text: "Check again" });
+      const again = el("button", { type: "button", class: "btn btn--secondary", text: "I've installed it" });
       again.addEventListener("click", renderWallets);
+      const install = el("a", { class: "btn btn--primary", href: "https://www.lace.io/", target: "_blank", rel: "noopener noreferrer", text: "Install Lace" });
       walletBox.append(
-        el("p", {}, el("strong", { text: "No wallet found in this browser yet." })),
-        el("p", { class: "small" }, "A wallet extension adds itself to the page when the browser loads it. Need one? ", link("Get a Lace wallet on Preview", "wallet"), ". Installed one already? Reload this page, then check again."),
-        again,
+        el("p", {}, el("strong", { text: "Lace not found in this browser." })),
+        el("p", { class: "small" }, "Install Lace, then press I've installed it. Need help? ", link("Get a Lace wallet on Preview", "wallet"), "."),
+        el("div", { class: "btn-row" }, install, again),
       );
     } else if (res.state === "unsupported") {
-      const again = el("button", { type: "button", text: "Check again" });
+      const again = el("button", { type: "button", class: "btn btn--secondary", text: "Check again" });
       again.addEventListener("click", renderWallets);
+      const name = res.wallets[0]?.name || "Lace";
       walletBox.append(
-        el("p", {}, el("strong", { text: "A wallet was found, and its connector version isn't supported here yet." })),
-        el("p", { class: "small", text: "This guide works with wallet connector version 4. Updating the wallet extension to its latest version usually fixes this." }),
+        el("p", {}, el("strong", { text: name + " was found." })),
+        el("p", { class: "small", text: "This guide works with connector version 4. Update " + name + ", then press Check again." }),
         ...res.wallets.map((w) => el("p", { class: "small", text: w.name + " · version " + (w.apiVersion || "unknown") })),
         again,
       );
     } else {
       const w = res.wallet;
-      const connect = el("button", { type: "button", text: "Connect", "aria-disabled": "true" });
-      connect.style.opacity = "0.6";
-      connect.style.cursor = "not-allowed";
+      const connect = el("button", { type: "button", class: "btn btn--primary", text: "Connect", "aria-disabled": "true" });
       connect.addEventListener("click", (e) => e.preventDefault());
       const head = el("p", {});
       if (w.icon) head.append(el("img", { src: w.icon, alt: "", width: 24, height: 24 }), " ");
-      head.append(el("strong", { text: w.name || "Wallet" }), " · connector version " + w.apiVersion);
+      head.append(el("strong", { text: (w.name || "Wallet") + " found. Connect it." }), " · connector version " + w.apiVersion);
       walletBox.append(
-        el("p", {}, el("span", { class: "badge ok", text: "Wallet found" })),
         head,
+        el("p", { class: "small", text: "Connecting shares your wallet's public address with this page. It can't move funds without your approval in " + (w.name || "your wallet") + "." }),
         connect,
         el("p", { class: "small", text: "Connecting opens in the next step." }),
       );
     }
   }
 
+  const CHIP_ICON = {
+    running: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    starting: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    notfound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>',
+  };
+  const chip = (kind, text) => {
+    const c = el("span", { class: "chip chip--" + kind, role: "status" });
+    c.insertAdjacentHTML("afterbegin", CHIP_ICON[kind]);
+    c.append(el("span", { class: "chip__text", text }));
+    return el("p", {}, c);
+  };
+
   async function renderProof() {
-    proofBox.replaceChildren(el("p", { class: "small", text: "Checking for a proof server on 127.0.0.1:6300…" }));
+    proofBox.replaceChildren(chip("starting", "Proof server: checking"));
     const res = await checkProofServer((u, o) => fetch(u, o));
     proofBox.replaceChildren();
-    const again = el("button", { type: "button", text: "Check again" });
+    const again = el("button", { type: "button", class: "btn btn--secondary", text: "Check again" });
     again.addEventListener("click", renderProof);
     if (res.state === "running") {
       proofBox.append(
-        el("p", {}, el("span", { class: "badge ok", text: "Proof server running" })),
+        chip("running", "Proof server: running"),
         el("p", { class: "small", text: res.version ? "Version " + res.version + (res.expected ? "." : ". This guide is tested with " + PROOF_SERVER_VERSION + ".") : "It answered." }),
         again,
       );
       dockerBox.hidden = true;
     } else {
       proofBox.append(
-        el("p", {}, el("strong", { text: "No proof server found on this computer yet." })),
-        el("p", { class: "small", text: "That is normal until you start one. With Advanced on, the command to start it appears below." }),
+        chip("notfound", "Proof server: not found yet"),
+        el("p", { class: "small", text: "It's a one-time helper on your computer. Press Check again once it's running. With Advanced on, the command to start it appears below." }),
         el("details", {},
           el("summary", { text: "Started one and still see this?" }),
           el("p", { class: "small", text: "Your browser may be keeping this page away from your own computer, and it can't tell this page which reason applies:" }),
           el("ul", {},
-            el("li", { class: "small", text: "Local-network permission: recent Chrome asks before a website may reach 127.0.0.1. Allow it for this site, then check again." }),
+            el("li", { class: "small", text: "Local-network permission: recent browser versions ask before a website may reach 127.0.0.1. Allow it for this site, then check again." }),
             el("li", { class: "small", text: "CORS: the proof server has to say that this website may read its answer. If it doesn't, the browser hides the answer." }),
             el("li", { class: "small", text: "Mixed content: this page is on https and the proof server speaks plain http. Browsers allow that for 127.0.0.1 but not for other addresses." }),
             el("li", { class: "small", text: "Not started yet, or a different port: check that nothing else uses port 6300." }),
@@ -134,7 +146,7 @@ if (nav && walletBtn && walletView) {
 
   const adv = document.getElementById("advanced");
   function syncAdvanced() {
-    dockerBox.hidden = !(adv && adv.checked) || proofBox.textContent.includes("Proof server running");
+    dockerBox.hidden = !(adv && adv.checked) || proofBox.textContent.includes("Proof server: running");
   }
   adv?.addEventListener("change", syncAdvanced);
 
