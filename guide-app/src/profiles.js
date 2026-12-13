@@ -19,7 +19,7 @@ export const PROFILES = [
     use: "Kept as a compile-only profile; its deploy gate demonstrates a refusal." },
   { id: "hybrid4s", name: "hybrid-4s", tag: "qvitrn-hybrid-4s", file: "qvitrn-hybrid-4s.compact", circuits: "register, spend", hash: "Keccak-256", ed25519: "yes",
     compile: "npm run compile:hybrid4s", preview: "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39", preview2: "36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a", status: "live on Preview",
-    use: "Accounts derived from the first secret, with no stored names and the scheme word ed25519 on the account." },
+    use: "Accounts derived from the initial secret, with no stored names and the scheme word ed25519 on the account." },
   { id: "hybrid5", name: "hybrid-5", tag: "qvitrn-hybrid-5", file: "qvitrn-hybrid-5.compact", circuits: "register, spend", hash: "Keccak-256", ed25519: "yes",
     compile: "npm run compile:hybrid5", preview: "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e", status: "live on Preview (legacy)",
     use: "The account-from-secret line with seed-only recovery measurements." },

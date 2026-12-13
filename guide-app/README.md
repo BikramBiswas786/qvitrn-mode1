@@ -1,6 +1,6 @@
 # Q-VITRN guide app
 
-A static, read-only web app for Q-VITRN, the post-quantum hybrid token and asset standard on Midnight Preview (testnet). It renders the guide book, checks evidence receipts on the public Midnight Preview indexer, recomputes the published vectors in the browser and shows each profile's build and porting facts.
+A static, read-only web app for Q-VITRN, the post-quantum hybrid token and asset standard on Midnight Preview. It renders the guide book, checks evidence receipts on the public Midnight Preview indexer, recomputes the published vectors in the browser and shows each profile's build and porting facts.
 
 **This app never asks for a seed phrase, secret or key.** It has no wallet connection, sends no transaction and stores nothing in the browser. Its only network calls are read-only GraphQL queries to `https://indexer.preview.midnight.network/api/v4/graphql`, which allows cross-origin requests, so no server-side proxy is needed.
 
