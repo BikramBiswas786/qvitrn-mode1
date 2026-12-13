@@ -78,7 +78,7 @@ if (input) {
 const result = $("#lookupResult");
 if (result) {
   new MutationObserver(() => {
-    const card = result.querySelector(".found, .warn, p");
+    const card = result.querySelector(".verdict, .state, .found, .warn, p");
     if (!card || card.textContent.startsWith("Asking")) return;
     card.setAttribute("tabindex", "-1");
     card.focus({ preventScroll: false });
