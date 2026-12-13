@@ -84,7 +84,7 @@
 
   <h2 id="lookup">Check a transaction</h2>
   <div class="card card--lookup">
-    <p class="small">Paste a public transaction identifier from <code>runs.json</code> (33 bytes, starts with <code>00</code>) or an indexer transaction hash (32 bytes) from EVIDENCE. The page asks the public Midnight Preview indexer directly. Public values only.</p>
+    <p class="small">Paste a public transaction identifier from <code>runs.json</code> (33 bytes, starts with <code>00</code>) or an indexer transaction hash (32 bytes) from EVIDENCE. The page asks the public Midnight Preview indexer directly, using public values./p>
     <form id="lookupForm" class="row" autocomplete="off">
       <label for="lookupInput" class="field__label">Transaction identifier or hash</label>
       <div class="input-group">
@@ -223,7 +223,7 @@ python check.py</code></pre></div>
       <button type="button" class="filter active" data-ed="all">All profiles</button>
       <button type="button" class="filter" data-ed="yes">Ed25519 verified in the circuit</button>
       <button type="button" class="filter" data-ed="word">Verifier word ed25519 in the binding</button>
-      <button type="button" class="filter" data-ed="none">Hash lock only</button>
+      <button type="button" class="filter" data-ed="none">Hash lock</button>
     </p>
   </div>
   <div id="profiles"></div>
@@ -252,8 +252,8 @@ npm run proof-server:check        # expected: PASS proof server 9.0.2 at http://
       <li>The network is <code>preview</code>.</li>
       <li>The proof server is version 9.0.2 on 127.0.0.1, on this computer.</li>
       <li>The machine has enough memory for proving.</li>
-      <li>The next secret is stored and sealed first (store-first), before any proof starts.</li>
-      <li>For a new contract: deploy → seal the deploy key → lock the committee to empty → read the lock back → only then create assets.</li>
+      <li>The next secret is stored and sealed before any proof starts (store-first).</li>
+      <li>For a new contract: deploy → seal the deploy key → lock the committee to empty → read the lock back → then create assets.</li>
     </ul>
     <p>The full run is in the guide, <a href="#ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting" data-goto="ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting">step II.4</a>.</p>
   </article>
