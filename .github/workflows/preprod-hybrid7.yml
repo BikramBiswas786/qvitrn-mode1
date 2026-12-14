@@ -1,0 +1,78 @@
+name: hybrid-7 rehearsal (Midnight Preprod, manual)
+# Fresh deploy of the existing hybrid-7 circuit on Midnight Preprod.
+# The circuit literal stays midnight-preview. That word is the profile noun.
+# Creates a new fee wallet in the job, prints only the public address, and waits for tNIGHT.
+# Does not print the seed. Does not use the Preview fee wallet. Does not weaken Preview guards.
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: Type "preprod" to confirm.
+        required: true
+        default: ""
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    if: ${{ inputs.network == 'preprod' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install
+        run: npm ci
+      - name: create preprod fee wallet
+        run: |
+          set +x
+          umask 077
+          mkdir -p "$HOME/.qvitrn"
+          node --input-type=module << 'JS'
+          import { randomBytes } from "node:crypto";
+          import { chmodSync, writeFileSync } from "node:fs";
+          import { homedir } from "node:os";
+          import { join } from "node:path";
+          import * as sdk from "@midnightntwrk/wallet-sdk";
+          const seed = randomBytes(32).toString("hex");
+          const path = join(homedir(), ".qvitrn", "preprod-wallet.json");
+          writeFileSync(path, JSON.stringify({ network: "preprod", seed }));
+          chmodSync(path, 0o600);
+          const seeds = sdk.WalletSeeds.fromMasterSeed(Buffer.from(seed, "hex"));
+          const address = sdk.createKeystore({ kind: "schnorr", secret: seeds.unshielded }, "preprod").getBech32Address().toString();
+          if (!address.startsWith("mn_addr_preprod1")) throw new Error("address is not a Preprod unshielded address");
+          console.log(`PREPROD_ADDRESS ${address}`);
+          console.log("Fund that address with tNIGHT at https://midnight-tmnight-preprod.nethermind.dev/");
+          JS
+      - name: swap
+        run: |
+          sudo fallocate -l 8G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          free -h
+      - name: proof server 9.0.2
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
+          curl -sf http://127.0.0.1:6300/version
+      - name: compact 0.37.0 and hybrid-7 keys
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl:$PATH"
+          compact update 0.37.0 || true
+          compact --version || true
+          test -x "$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl/zkir-v3"
+          sh scripts/hybrid7/compile-keys.sh contracts/qvitrn-hybrid-7.compact managed/hybrid7
+          sh scripts/hybrid7/compile-keys.sh contracts/qvitrn-hybrid-7b.compact managed/hybrid7b
+          find managed/hybrid7 managed/hybrid7b \( -name '*.bzkir' -o -name '*.verifier' \) | sort
+      - name: rehearse on Preprod
+        run: node scripts/preprod/run-hybrid7.mjs
+      - name: upload public evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preprod-hybrid7
+          path: evidence/preprod-hybrid7.json
+          if-no-files-found: ignore
