@@ -13,6 +13,7 @@ import * as ledger from "@midnightntwrk/ledger-v9";
 import * as rx from "rxjs";
 import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 import { createUnprovenDeployTx, submitCallTx, submitTxAsync } from "@midnightntwrk/midnight-js-contracts";
+import { ContractState } from "@midnight-ntwrk/compact-runtime";
 import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-provider";
 import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-proof-provider";
 import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
@@ -408,10 +409,44 @@ function signedUpdate(address, updates, counter, signers) {
   for (const signer of signers) update = update.addSignature(BigInt(signer.index), ledger.signData(signer.signingKey, payload));
   return update;
 }
+function frames(error) {
+  const stack = typeof error?.stack === "string" ? error.stack : "";
+  return stack
+    .split("\n")
+    .slice(1, 5)
+    .map((line) => line.trim().replace(/\/home\/[^/]+/g, "~"))
+    .join(" | ")
+    .slice(0, 240);
+}
+function ledgerData(read) {
+  if (!read) return null;
+  try {
+    if (typeof read.contractState?.deserialize === "function") {
+      return read.contractState.deserialize({ v9: ContractState }).data ?? null;
+    }
+    return read.data ?? null;
+  } catch (error) {
+    log(`state decode unread ${safeError(error, secrets).slice(0, 160)}`);
+    return null;
+  }
+}
 async function appOf(providers, mod, address, accounts) {
-  const state = await providers.publicDataProvider.queryContractState(address);
-  if (!state) return null;
-  const view = mod.ledger(state.data);
+  let read = null;
+  try {
+    read = await providers.publicDataProvider.queryContractState(address);
+  } catch (error) {
+    log(`contract state unread ${safeError(error, secrets).slice(0, 160)}`);
+    return null;
+  }
+  const raw = ledgerData(read);
+  if (!raw) return null;
+  let view;
+  try {
+    view = mod.ledger(raw);
+  } catch (error) {
+    log(`ledger view unread ${safeError(error, secrets).slice(0, 160)}`);
+    return null;
+  }
   const rows = accounts.map((account) => ({
     id: hexOf(account),
     registered: Boolean(view.keyHash.member(account)),
@@ -511,7 +546,7 @@ async function main() {
   }
   async function refreshCursor(address) {
     const before = hexOf(lastCursor);
-    const deadline = Date.now() + 180_000;
+    const deadline = Date.now() + 360_000;
     while (Date.now() < deadline) {
       const view = await appOf(providers, original, address, [minterAccount, holderAccount]);
       const cursor = view?.accounts?.[0]?.cursor;
@@ -831,6 +866,8 @@ async function main() {
 main().catch((error) => {
   const reason = safeError(error, secrets).slice(0, 500);
   log(`rehearsal stopped: ${reason}`);
+  const where = frames(error);
+  if (where) log(`at ${where}`);
   const unfunded = reason.includes("unfunded preprod fee wallet");
   try {
     writeRecord({
