@@ -12,6 +12,7 @@ on:
         default: ""
 permissions:
   contents: read
+  issues: write
 jobs:
   rehearse:
     if: ${{ inputs.network == 'preprod' }}
@@ -44,7 +45,12 @@ jobs:
           if (!address.startsWith("mn_addr_preprod1")) throw new Error("address is not a Preprod unshielded address");
           console.log(`PREPROD_ADDRESS ${address}`);
           console.log("Fund that address with tNIGHT at https://midnight-tmnight-preprod.nethermind.dev/");
+          writeFileSync("/tmp/preprod-address.txt", address);
           JS
+          ADDR=$(cat /tmp/preprod-address.txt)
+          gh issue create --title "Preprod fee address" --body "Fund \`$ADDR\` with tNIGHT at https://midnight-tmnight-preprod.nethermind.dev/ . Unshielded address only. The seed stays on the runner."
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: swap
         run: |
           sudo fallocate -l 8G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
