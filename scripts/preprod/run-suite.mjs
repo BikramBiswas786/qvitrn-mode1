@@ -508,6 +508,7 @@ async function main() {
       log(`${name} fail ${detail.slice(0, 220)}`);
     }
     writeEvidence(record);
+    await sleep(3_000);
   }
   const failed = record.profiles.filter((row) => row.status !== "pass");
   record.status = failed.length ? "partial" : "pass";

@@ -47,16 +47,18 @@ jobs:
           writeFileSync("/tmp/preprod-address.txt", address);
           JS
           ADDR=$(cat /tmp/preprod-address.txt)
-          gh issue create --title "Preprod suite fee address (one drop)" --body "Send **one** tNIGHT drop to \`$ADDR\` at https://midnight-tmnight-preprod.nethermind.dev/ . This wallet deploys the remaining profiles in this job. Do not fund the older hybrid-7 addresses again. The seed stays on the runner."
+          gh issue create --title "Preprod suite fee address (one drop)" --body "Send **one** tNIGHT drop to \`$ADDR\` at https://midnight-tmnight-preprod.nethermind.dev/ . This is the live fee address for this job. Do not fund any older Preprod address: the previous suite runner died and its address is unspendable. The seed stays on the runner."
         env:
           GH_TOKEN: ${{ github.token }}
       - name: swap
         run: |
-          sudo fallocate -l 8G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          sudo fallocate -l 16G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          sudo sysctl -w vm.swappiness=40
           free -h
       - name: proof server 9.0.2
         run: |
-          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+          docker run -d --name proof-server --memory=2560m --memory-swap=4g \
+            -p 127.0.0.1:6300:6300 \
             -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
             midnightntwrk/proof-server:9.0.2
           for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
@@ -76,8 +78,18 @@ jobs:
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-token-1.compact managed/token1 register issue
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-nft-1.compact managed/nft1 register createCollection
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-sft-et-1.compact managed/sftet1 register
+          sync
+          echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null || true
+          free -h
       - name: deploy remaining profiles
-        run: node scripts/preprod/run-suite.mjs
+        env:
+          NODE_OPTIONS: --max-old-space-size=2048
+        run: |
+          set -euo pipefail
+          (while true; do date -u +%H:%M:%S; free -h | head -2; sleep 45; done) &
+          HB=$!
+          trap 'kill $HB 2>/dev/null || true' EXIT
+          node scripts/preprod/run-suite.mjs
       - name: upload public evidence
         if: always()
         uses: actions/upload-artifact@v4
