@@ -1,0 +1,52 @@
+{
+  "network": "preprod",
+  "proof": "elliptic-curve zk-SNARK",
+  "mlDsaOnChain": false,
+  "endToEndPostQuantum": false,
+  "mainnet": false,
+  "hybrid7": "4118b4ae33b7092e817143d19490154e5f6f893f31ba1b0fc2c0dcdc0a446d4d",
+  "publicClaim": "Hybrid asset standard and a verifier-replacement shield on Midnight Preprod. Not ML-DSA. Not end-to-end post-quantum. Not mainnet.",
+  "profiles": [
+    {
+      "profile": "grade2",
+      "status": "pass",
+      "address": "7f08387a390a1627fc79934901f8608d572a99be0e00c8b20e05bda48e6fcf61",
+      "deployTx": "006960add8e1babf964b76ddca72083d23070c3d1de342298cb436d777adc109dc",
+      "registerTx": "008cbaeac0131865897888b9238c900d436eb39f9e6ae781241e81542d068361d0",
+      "registerBTx": "005bf521ca34cbcb9217c4bc9a4683b813d5f489735a8cd4d2f1b659bb31355a56",
+      "issueTx": "00c2a318274eafb8812afa4e5367be2e4571338b558f550828d128e1e72bdb9eae",
+      "indexed": true
+    },
+    {
+      "profile": "token-1",
+      "status": "pass",
+      "address": "4c021cbe3f1fc434e4248673a591c66cdf87ff00760e6648b626b6def6d1bf70",
+      "deployTx": "001222a4a9bf46e4ac25a1c7d16d32b9ffac5803c8cdd267e981cc3d575f4cf9bd",
+      "registerTx": "00fcdd01650b1bdbc3e266d55ff66a4183256f8c8c3b14ff785432be372b9ce79f",
+      "issueTx": "0081ac2e53f0af8692cb4f99b08163b73db609fc32807e68a0fce05834a7ea8dee",
+      "indexed": true,
+      "chainLiteral": "preview"
+    },
+    {
+      "profile": "nft-1",
+      "status": "pass",
+      "address": "16097fa2f5e81de5552602cef758ea74a2d12e20dc938481f8260f925fa9b057",
+      "deployTx": "00007c2acba9c197bebaa88ce02776ca0d49b66b4f6dd8ef862eae1b6d93954e2d",
+      "registerTx": "0053a68eb96aa61aec11b847607cfdd2c235b6ef19ef845accf4bc593d8e60d5b7",
+      "createTx": "006ea1b242fdd4b2e4481af218d9da6954ca90429a7458b3de7ce217628cb2c142",
+      "indexed": true,
+      "chainLiteral": "preview"
+    },
+    {
+      "profile": "sft-et-1",
+      "status": "pass",
+      "address": "90dcac97cb8bda6b8f4447562cb3f3a1f08099e21b3ac5ce554b3ce33ff9896d",
+      "deployTx": "00904e18e12e4d346a8fe512c1dd944cec3bea6a483c480f2559c2dfa94d858389",
+      "registerTx": "00a02cb3d1c9f3630dbeb7ee67abc3c6ba46ab44d8ec29e8e15dc47012e9fc6263",
+      "indexed": true
+    }
+  ],
+  "secrets": "none",
+  "feeAddress": "mn_addr_preprod1kdgvfxpmz30t7qhk5tmaqkqz9eqn3sg8mfq4gjgeqc3uquevy42s6x2qzq",
+  "status": "pass"
+}
