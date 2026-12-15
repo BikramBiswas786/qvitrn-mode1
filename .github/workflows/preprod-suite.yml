@@ -57,7 +57,7 @@ jobs:
           free -h
       - name: proof server 9.0.2
         run: |
-          docker run -d --name proof-server --memory=4g --memory-swap=4g \
+          docker run -d --name proof-server \
             -p 127.0.0.1:6300:6300 \
             -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
             midnightntwrk/proof-server:9.0.2
@@ -82,15 +82,21 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=2048
           SUITE_ONLY: grade2,token-1,nft-1,sft-et-1
         run: |
-          set -euo pipefail
-          (while true; do date -u +%H:%M:%S; free -h | head -2; sleep 45; done) &
+          set +e
+          (while true; do date -u +%H:%M:%S; free -h | head -2; docker inspect -f '{{.State.Status}} oom={{.State.OOMKilled}}' proof-server; sleep 45; done) &
           HB=$!
-          trap 'kill $HB 2>/dev/null || true' EXIT
           node scripts/preprod/run-suite.mjs
+          code=$?
+          kill $HB 2>/dev/null || true
+          docker logs --tail 160 proof-server > proof-server.tail 2>&1 || true
+          docker inspect proof-server --format 'status={{.State.Status}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}' >> proof-server.tail || true
+          exit $code
       - name: upload public evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: preprod-suite
-          path: evidence/preprod-suite.json
+          path: |
+            evidence/preprod-suite.json
+            proof-server.tail
           if-no-files-found: ignore

@@ -63,5 +63,18 @@
     "ML-DSA on chain",
     "end-to-end post-quantum",
     "mainnet"
-  ]
+  ],
+  "run49589337017": {
+    "sha": "e4eb8d1",
+    "conclusion": "failure",
+    "deploy": "2026-12-15T16:39:10Z to 2026-12-15T17:07:33Z",
+    "processExited": true,
+    "keysCompiled": true,
+    "nightSeen": "5000000000",
+    "dustRegistrationLogged": "00d7664fde28a8b763",
+    "grade2": "deployed 1466357525dab6eff32d79c77a8f37d8b33e0aada99d88b1c4dc1404e3447236 at block 3855079, two calls at 3855093 and 3855105, mint proof rejected",
+    "proofError": "Proof Server request failed url=http://127.0.0.1:6300/prove while the server was capped at 4g",
+    "tokenNftSft": "failed immediately after the proof server stopped answering",
+    "next": "remove the 4g cap, the setting that already rejected proofs, and keep process.exit"
+  }
 }
