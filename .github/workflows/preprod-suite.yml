@@ -57,7 +57,7 @@ jobs:
           free -h
       - name: proof server 9.0.2
         run: |
-          docker run -d --name proof-server --memory=2560m --memory-swap=4g \
+          docker run -d --name proof-server \
             -p 127.0.0.1:6300:6300 \
             -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
             midnightntwrk/proof-server:9.0.2

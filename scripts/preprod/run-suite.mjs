@@ -228,7 +228,7 @@ function providersFor(handle, config) {
     }),
     publicDataProvider: indexerPublicDataProvider(config.indexer, config.indexerWs),
     zkConfigProvider,
-    proofProvider: httpClientProofProvider({ url: config.proofServer, zkConfigProvider, timeout: 900_000 }),
+    proofProvider: httpClientProofProvider({ url: config.proofServer, zkConfigProvider, timeout: 600_000 }),
     walletProvider,
     midnightProvider,
     config: { networkId: "preprod", ttlSeconds: 3600 },
@@ -239,8 +239,16 @@ function providersFor(handle, config) {
 function bind(providers, config, dir) {
   const zkConfigProvider = new NodeZkConfigProvider(dir, { verify: "off" });
   providers.zkConfigProvider = zkConfigProvider;
-  providers.proofProvider = httpClientProofProvider({ url: config.proofServer, zkConfigProvider, timeout: 900_000 });
+  providers.proofProvider = httpClientProofProvider({ url: config.proofServer, zkConfigProvider, timeout: 600_000 });
 }
+
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)),
+  ]);
+}
+const PROOF_MS = 12 * 60_000;
 async function untilIndexed(indexer, tx) {
   const deadline = Date.now() + 8 * 60_000;
   while (Date.now() < deadline) {
@@ -259,12 +267,12 @@ async function waitAuthority(indexer, address) {
   throw new Error("deploy is not on the indexer");
 }
 async function deploy(providers, config, built, args, stateId) {
-  const made = await createUnprovenDeployTx(providers, {
+  const made = await withTimeout(createUnprovenDeployTx(providers, {
     compiledContract: built,
     privateStateId: stateId,
     initialPrivateState: {},
     args,
-  });
+  }), PROOF_MS, "deploy proof");
   const address = made.public.contractAddress;
   if (made.private.signingKey) await providers.privateStateProvider.setSigningKey(address, made.private.signingKey);
   const tx = idOf(await submitTxAsync(providers, { unprovenTx: made.private.unprovenTx }));
@@ -276,13 +284,13 @@ async function deploy(providers, config, built, args, stateId) {
 }
 async function call(providers, config, built, address, stateId, circuitId, args) {
   await assertLocalProofServer(config.proofServer);
-  const tx = idOf(await submitCallTx(providers, {
+  const tx = idOf(await withTimeout(submitCallTx(providers, {
     compiledContract: built,
     contractAddress: address,
     privateStateId: stateId,
     circuitId,
     args,
-  }));
+  }), PROOF_MS, `${circuitId} proof`));
   const indexed = await untilIndexed(config.indexer, tx);
   return { tx, indexed };
 }
