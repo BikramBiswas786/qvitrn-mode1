@@ -134,12 +134,27 @@ async function openFeeWallet(config) {
   if (!(proto >= 2_000_000)) throw new Error(`refusing to submit below ledger 9 (protocol ${proto})`);
   let night = synced.unshielded.balances?.[NIGHT] ?? 0n;
   log(`night ${night}`);
-  const fundDeadline = Date.now() + 90 * 60_000;
+  const fundDeadline = Date.now() + 180 * 60_000;
   while (night <= 0n && Date.now() < fundDeadline) {
     log(`unfunded. One drop to ${feeAddress}`);
-    await sleep(30_000);
-    const again = await wallet.waitForSyncedState().catch(() => null);
-    night = again?.unshielded?.balances?.[NIGHT] ?? 0n;
+    await sleep(20_000);
+    let nightNow = 0n;
+    try {
+      const live = await Promise.race([
+        rx.firstValueFrom(wallet.unshielded.state),
+        sleep(8_000).then(() => null),
+      ]);
+      const direct = live?.balances?.[NIGHT];
+      if (typeof direct === "bigint") nightNow = direct;
+    } catch {
+      nightNow = 0n;
+    }
+    if (nightNow <= 0n) {
+      const again = await wallet.waitForSyncedState().catch(() => null);
+      const fallback = again?.unshielded?.balances?.[NIGHT];
+      if (typeof fallback === "bigint") nightNow = fallback;
+    }
+    night = nightNow;
     log(`night ${night}`);
   }
   if (night <= 0n) throw new Error(`unfunded preprod fee wallet ${feeAddress}`);
