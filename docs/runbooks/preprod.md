@@ -1,26 +1,19 @@
-# Preprod, read-only
+# Preprod
 
-Not ready for a transaction. No Preprod transaction was sent. No Cardano indexer was used.
+Hybrid-7 is indexed on Midnight Preprod. It is not end-to-end post-quantum and not mainnet.
 
-Midnight's network page, published 2026-12-05, says the Midnight-hosted Preprod hosts `rpc.preprod.midnight.network` and `indexer.preprod.midnight.network` were retired at 22:00 UTC on 9 October 2026, the RPC shut down on 18 November 2026, and Blockfrost is the public Preprod indexer and node RPC. Every Blockfrost request needs a Midnight Preprod project token. Local proving docs (8 December 2026) say public networks do not provide a proof server. The local proof server for ledger 9 is `midnightntwrk/proof-server:9.0.2`.
-
-Checked from this environment, read-only, no token:
-
-| Endpoint | Result |
+| Item | Value |
 |---|---|
-| `https://rpc.midnight-preprod.blockfrost.io` | HTTP 403 `{"error":"Forbidden","message":"Missing project token. Please include project_id in your request.","status_code":403}` |
-| `https://midnight-preprod.blockfrost.io/api/v0` | HTTP 403, same message |
-| `https://rpc.preprod.midnight.network` | HTTP 410 `ENDPOINT_DECOMMISSIONED`, points at Blockfrost |
-| `https://indexer.preprod.midnight.network/api/v4/graphql` | HTTP 410, decommissioned 2026-10-09 |
-| `https://indexer.preprod.midnight.network/api/v3/graphql` | HTTP 410, decommissioned 2026-10-09 |
-| `https://lace-proof-pub.preprod.midnight.network/version` | DNS failure (curl exit 6) |
+| Run | 49395278106 |
+| Contract | `4118b4ae33b7092e817143d19490154e5f6f893f31ba1b0fc2c0dcdc0a446d4d` |
+| Deploy | `00f6e0a93b5c02ca8ffdd786c06e3bd7e15c45b0571052e9f516897ac4e065583b` block 3844461 |
+| Replace | `00c05531c19de8d91b96f183578a9fbd32bc8a16f64502e5c16d527fb5922f6d0d` |
+| Rollback | `0048151041223955643bfb68c925a7449e0b42e24b98a0ca5599932a719e4724dd` |
+| Evidence | `evidence/preprod-hybrid7.json` |
+| Hosts | `wss://rpc.preprod.shielded.tools`, `https://indexer.preprod.shielded.tools/api/v4/graphql` |
+| Proof | elliptic-curve zk-SNARK, proof server `midnightntwrk/proof-server:9.0.2` |
+| Circuit literal | `midnight-preview` (profile noun, not the network name) |
 
-Older notes that still list `lace-proof-pub.preprod` or `indexer.preprod` `/api/v3` are stale.
+Other profiles are not Preprod evidence until their own indexed transactions exist. The suite workflow uses one fee wallet for those deploys. Do not send another 5000 tNIGHT to an address whose runner has already exited.
 
-`scripts/preprod/qualify.mjs` refuses a Preview URL and a mainnet URL. It does not send a transaction. Do not weaken it.
-
-## Blocker
-
-End-to-end Preprod waits on the owner: a Blockfrost Midnight Preprod project token, and an explicit authorization before any Preprod transaction. Until both exist, Preprod evidence is this page. It is not an indexed transaction set.
-
-Do not point a Preview wallet at these hosts. Do not use a mainnet host.
+Not ML-DSA. Not an accepted MIP. Not mainnet.

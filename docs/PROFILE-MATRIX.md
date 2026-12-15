@@ -8,7 +8,7 @@ Source of the contract text: `BikramBiswas786/qvitrn-mode1`, branch `agent/61-hy
 
 - Historical means the source and the published Preview evidence stay as they are. Do not edit the contract to add a later feature.
 - Experimental means it compiles or has local vectors. It is not chain evidence.
-- A deployment address is Preview unless the row says otherwise. No row is Preprod. No row is mainnet.
+- A deployment address is Preview unless the row says Preprod. No row is mainnet.
 
 ## Matrix
 
@@ -23,7 +23,7 @@ Source of the contract text: `BikramBiswas786/qvitrn-mode1`, branch `agent/61-hy
 | hybrid-4s | legacy measurement | `contracts/qvitrn-hybrid-4s.compact` | account from secret0 | keccak account seed; scheme word `ed25519` | same proof system | one-key committee, not replaced | does not edit hybrid-3 | none extra | Preview `ca9d320d…`, `36b1f29b…` | register and issue only | Not the current profile |
 | hybrid-5 | legacy | `contracts/qvitrn-hybrid-5.compact` | fungible, NFT, SFT, data | hybrid-4s account; scheme on the intent | same proof system | immutable empty committee | circuit not edited | none | Preview `8b6b569d…` | deployment only | same-account move not refused; self `sft-move` can increase a lot |
 | hybrid-6 | active, locked | `contracts/qvitrn-hybrid-6.compact` | fungible, NFT, SFT, data | hybrid-6 key, register, intent domains | same proof system | immutable empty committee | a hybrid-6 commitment does not open hybrid-7 | none | Preview `58cd0ce8…` | register and issue 25 | Cannot be re-keyed |
-| Hybrid-7 | current verifier-agility | `contracts/qvitrn-hybrid-7.compact` and `qvitrn-hybrid-7b.compact` | fungible, NFT, SFT, data | hybrid-4s account formula; hybrid-7 domains; Ed25519 gate | Compact 0.37.0; no `mlDsa65Verify`; proof is an elliptic-curve zk-SNARK | 2-of-3 governed replace and rollback | not an edit of hybrid-6; holder state preserved across replace | secrets not in the evidence | Preview, disposable per run | Step 1 closed: run 48933665960, contract `0e088405…` | Not Preprod, not ML-DSA, not an accepted MIP |
+| Hybrid-7 | current verifier-agility | `contracts/qvitrn-hybrid-7.compact` and `qvitrn-hybrid-7b.compact` | fungible, NFT, SFT, data | hybrid-4s account formula; hybrid-7 domains; Ed25519 gate | Compact 0.37.0; no `mlDsa65Verify`; proof is an elliptic-curve zk-SNARK | 2-of-3 governed replace and rollback | not an edit of hybrid-6; holder state preserved across replace | secrets not in the evidence | Preprod `4118b4ae…` run 49395278106, block 3844461. Preview Step 1 contract `0e088405…` stays the Preview record | replace `00c05531…`, rollback `00481510…`, evidence `evidence/preprod-hybrid7.json` | Not ML-DSA. Not end-to-end post-quantum. Circuit literal stays `midnight-preview`. Not mainnet |
 | token-1 | versioned proposal | `contracts/qvitrn-token-1.compact`, `docs/qvitrn-token-1.md` | namespaced under the profile | profile id and version bound in the constructor | same proof system where compiled | profile downgrade refused | migration authorization does not move balances | not specified here | not deployed | compiles; vectors refuse missing, unknown, or downgraded profile | Not a replacement for Mode 1, Mode 2, or Grade 2 |
 | governance-1 | experimental | `contracts/qvitrn-governance-1.compact` | balances not written by upgrade | two officer preimages | same proof system | every officer, higher version, unlocked committee | does not modify Mode 1 | none | not deployed | local only | Two keys are not two institutions |
 | Local asset models | experimental | `qvitrn-fungible-1`, `qvitrn-nft-1`, `qvitrn-nft-auth-1`, `qvitrn-sft-et-1` | one family each | local | local vectors | none | none | none | not deployed | `npm run test:circuits` only | Not chain evidence |
@@ -34,7 +34,8 @@ Source of the contract text: `BikramBiswas786/qvitrn-mode1`, branch `agent/61-hy
 - Do not call the Hybrid-7 approval registry a verifier replacement. It records a hash. `enforcesVerifierKey` is false.
 - Do not call a Hybrid-7 Preview run Preprod evidence, Grade 2 evidence, or token-1 evidence.
 - Do not give token-1 the READY status of any deployed profile. It is a versioned specification and a compiling contract.
-- Preprod, institutional pilot, and mainnet are not READY on any row.
+- Preprod is indexed for Hybrid-7 only. A result on that row does not make another profile Preprod evidence. Institutional pilot and mainnet are not READY.
+- Do not describe Hybrid-7 as end-to-end post-quantum. The migration shield replaces the elliptic-curve verifier keys. It does not put ML-DSA on chain.
 - No mainnet without accepted-protocol status and an explicit deployment authorization.
 
 ## What this matrix does not decide

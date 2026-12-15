@@ -1,0 +1,87 @@
+name: remaining profiles (Midnight Preprod, one fee wallet)
+# One new fee wallet. One tNIGHT drop. Deploys Mode 1, Mode 2, Grade 2,
+# hybrid-4s, hybrid-5, hybrid-6, token-1, nft-1, and sft-et-1.
+# Does not redeploy hybrid-7. Does not edit Mode 1 or hybrid-6 source.
+# Does not print the seed.
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: Type "preprod" to confirm.
+        required: true
+        default: ""
+permissions:
+  contents: read
+  issues: write
+jobs:
+  suite:
+    if: ${{ inputs.network == 'preprod' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install
+        run: npm ci
+      - name: create one preprod fee wallet
+        run: |
+          set +x
+          umask 077
+          mkdir -p "$HOME/.qvitrn"
+          node --input-type=module << 'JS'
+          import { randomBytes } from "node:crypto";
+          import { chmodSync, writeFileSync } from "node:fs";
+          import { homedir } from "node:os";
+          import { join } from "node:path";
+          import * as sdk from "@midnightntwrk/wallet-sdk";
+          const seed = randomBytes(32).toString("hex");
+          const path = join(homedir(), ".qvitrn", "preprod-wallet.json");
+          writeFileSync(path, JSON.stringify({ network: "preprod", seed }));
+          chmodSync(path, 0o600);
+          const seeds = sdk.WalletSeeds.fromMasterSeed(Buffer.from(seed, "hex"));
+          const address = sdk.createKeystore({ kind: "schnorr", secret: seeds.unshielded }, "preprod").getBech32Address().toString();
+          if (!address.startsWith("mn_addr_preprod1")) throw new Error("address is not a Preprod unshielded address");
+          console.log(`PREPROD_ADDRESS ${address}`);
+          writeFileSync("/tmp/preprod-address.txt", address);
+          JS
+          ADDR=$(cat /tmp/preprod-address.txt)
+          gh issue create --title "Preprod suite fee address (one drop)" --body "Send **one** tNIGHT drop to \`$ADDR\` at https://midnight-tmnight-preprod.nethermind.dev/ . This wallet deploys the remaining profiles in this job. Do not fund the older hybrid-7 addresses again. The seed stays on the runner."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: swap
+        run: |
+          sudo fallocate -l 8G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          free -h
+      - name: proof server 9.0.2
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
+          curl -sf http://127.0.0.1:6300/version
+      - name: compact 0.37.0 and profile keys
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl:$PATH"
+          compact update 0.37.0 || true
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-hybrid-3.compact managed/mode1 register spend
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-rev-3.compact managed/mode2 register spend
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-grade2.compact managed/grade2 register mint
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-hybrid-4s.compact managed/hybrid4s register spend
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-hybrid-5.compact managed/hybrid5 register spend
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-hybrid-6.compact managed/hybrid6 register spend
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-token-1.compact managed/token1 register issue
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-nft-1.compact managed/nft1 register createCollection
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-sft-et-1.compact managed/sftet1 register
+      - name: deploy remaining profiles
+        run: node scripts/preprod/run-suite.mjs
+      - name: upload public evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preprod-suite
+          path: evidence/preprod-suite.json
+          if-no-files-found: ignore
