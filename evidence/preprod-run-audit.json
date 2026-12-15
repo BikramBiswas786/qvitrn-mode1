@@ -1,0 +1,67 @@
+{
+  "question": "Why did the suite runs sit for about three hours?",
+  "answer": "The profiles had already finished. Node did not exit because the wallet connection stayed open, and the job timeout is 360 minutes. It was not a proof running for three hours.",
+  "runs": [
+    {
+      "id": 49490209384,
+      "conclusion": "cancelled",
+      "deployStep": "2026-12-15T07:56:23Z to 2026-12-15T10:40:39Z",
+      "workFinished": "2026-12-15T08:17:45Z",
+      "idleAfterWorkMinutes": 143,
+      "results": {
+        "mode1": "fail proveTx rejected spend. Proof server was capped at 2.5G on this run.",
+        "mode2": "fail balanceTx rejected",
+        "hybrid-4s": "fail balanceTx rejected",
+        "hybrid-5": "fail balanceTx rejected",
+        "hybrid-6": "fail balanceTx rejected",
+        "grade2": "fail missing managed/grade2/keys/spend.verifier",
+        "token-1": "fail missing managed/token1/keys/selfOf.verifier",
+        "nft-1": "fail missing managed/nft1/keys/selfOf.verifier",
+        "sft-et-1": "fail missing managed/sftet1/keys/selfOf.verifier"
+      }
+    },
+    {
+      "id": 49521041943,
+      "conclusion": "cancelled",
+      "deployStep": "2026-12-15T11:01:09Z to 2026-12-15T13:50:02Z",
+      "workFinished": "2026-12-15T11:51:44Z",
+      "idleAfterWorkMinutes": 118,
+      "memoryAtCancel": "11Gi used of 15Gi, process still alive, no new transaction after 11:51Z",
+      "results": {
+        "mode1": "pass 004de3872468443cbd7b765e7f97a5c52f740e380c1f21e085ac33bdb52c3a46",
+        "mode2": "pass 5c7954465595ea75435fba3a661ae0ba33f40144c463df3e9f7938fc1b5839f8",
+        "hybrid-4s": "pass 2e26cadd6e3ba081afddd0af7ecf6b3ac71efd113af9c79960e5b8aba18c1a9b",
+        "hybrid-5": "pass ba5b4e85cc939bc7ac9e04f64e9b7826f32358ab53fcf6e9dcb92636aee3dae5",
+        "hybrid-6": "pass 9b3c3d64fa735998a8f01bae2df27f1d33c6491a6fa68c77685d50f7241f1572",
+        "grade2": "fail missing managed/grade2/keys/allow.verifier",
+        "token-1": "fail missing managed/token1/keys/selfOf.verifier",
+        "nft-1": "fail missing managed/nft1/keys/selfOf.verifier",
+        "sft-et-1": "fail missing managed/sftet1/keys/selfOf.verifier"
+      }
+    },
+    {
+      "id": 49395278106,
+      "conclusion": "success",
+      "totalMinutes": 55,
+      "note": "hybrid-7. Sync printed shielded and dust counters and finished in about 23 minutes. The process then exited."
+    },
+    {
+      "id": 49555342921,
+      "conclusion": "in_progress at audit time 2026-12-15T16:23Z",
+      "deployStarted": "2026-12-15T13:55:05Z",
+      "drop": "07ea6dc67c17465231d4d9ce672cef3c76734cea54aa8865a65c8db52fa4d2ad block 3853555 at 14:18:54Z",
+      "coinSpent": false,
+      "note": "Still inside the 150-minute wallet sync. Every run that did spend its coin saw the balance within about 25 minutes of sync start. This one has not."
+    }
+  ],
+  "fixes": [
+    "process.exit after the profile loop so a finished suite cannot hold the runner",
+    "compile every circuit key for grade2, token-1, nft-1, and sft-et-1, including allow and selfOf",
+    "70 minute limit on the deploy step"
+  ],
+  "notClaimed": [
+    "ML-DSA on chain",
+    "end-to-end post-quantum",
+    "mainnet"
+  ]
+}

@@ -19,6 +19,13 @@ if [ -z "$ZKIR" ]; then
 fi
 if [ -z "$ZKIR" ]; then ZKIR=$(command -v zkir-v3); fi
 mkdir -p "$OUT/keys" "$OUT/zkir"
+if [ "${1:-}" = "ALL" ]; then
+  set --
+  for z in "$OUT"/zkir/*.zkir; do
+    [ -f "$z" ] || continue
+    set -- "$@" "$(basename "$z" .zkir)"
+  done
+fi
 for circuit in "$@"; do
   test -f "$OUT/zkir/$circuit.zkir"
   tmp=$(mktemp -d)

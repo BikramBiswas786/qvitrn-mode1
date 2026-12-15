@@ -69,14 +69,15 @@ jobs:
           curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
           export PATH="$HOME/.local/bin:$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl:$PATH"
           compact update 0.37.0 || true
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-grade2.compact managed/grade2 register mint
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-token-1.compact managed/token1 register issue
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-nft-1.compact managed/nft1 register createCollection
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-sft-et-1.compact managed/sftet1 register
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-grade2.compact managed/grade2 ALL
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-token-1.compact managed/token1 ALL
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-nft-1.compact managed/nft1 ALL
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-sft-et-1.compact managed/sftet1 ALL
           sync
           echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null || true
           free -h
       - name: deploy remaining profiles
+        timeout-minutes: 70
         env:
           NODE_OPTIONS: --max-old-space-size=2048
           SUITE_ONLY: grade2,token-1,nft-1,sft-et-1

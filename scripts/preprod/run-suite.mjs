@@ -523,7 +523,7 @@ async function main() {
   const failed = record.profiles.filter((row) => row.status !== "pass");
   record.status = failed.length ? "partial" : "pass";
   writeEvidence(record);
-  if (failed.length) process.exitCode = 1;
+  process.exit(failed.length ? 1 : 0);
 }
 
 main().catch((error) => {
