@@ -503,8 +503,10 @@ async function main() {
     async () => runSft(providers, config),
   ];
   const names = ["mode1", "mode2", "hybrid-4s", "hybrid-5", "hybrid-6", "grade2", "token-1", "nft-1", "sft-et-1"];
+  const only = new Set(String(process.env.SUITE_ONLY || "").split(",").map((s) => s.trim()).filter(Boolean));
   for (let i = 0; i < jobs.length; i += 1) {
     const name = names[i];
+    if (only.size && !only.has(name)) continue;
     log(`profile ${name}`);
     try {
       const result = await jobs[i]();

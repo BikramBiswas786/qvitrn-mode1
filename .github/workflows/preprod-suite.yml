@@ -47,17 +47,17 @@ jobs:
           writeFileSync("/tmp/preprod-address.txt", address);
           JS
           ADDR=$(cat /tmp/preprod-address.txt)
-          gh issue create --title "Preprod suite fee address (one drop)" --body "Send **one** tNIGHT drop to \`$ADDR\` at https://midnight-tmnight-preprod.nethermind.dev/ . This is the live fee address for this job. Do not fund any older Preprod address: the previous suite runner died and its address is unspendable. The seed stays on the runner."
+          gh issue create --title "Preprod suite fee address (one drop)" --body "Send **one** tNIGHT drop to \`$ADDR\` at https://midnight-tmnight-preprod.nethermind.dev/ . This drop is only for Grade 2, token-1, nft-1, and sft-et-1. Mode 1, Mode 2, and hybrid-4s/5/6 are already indexed. Do not fund any older address. The seed stays on the runner."
         env:
           GH_TOKEN: ${{ github.token }}
       - name: swap
         run: |
-          sudo fallocate -l 16G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          sudo fallocate -l 8G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
           sudo sysctl -w vm.swappiness=40
           free -h
       - name: proof server 9.0.2
         run: |
-          docker run -d --name proof-server \
+          docker run -d --name proof-server --memory=4g --memory-swap=4g \
             -p 127.0.0.1:6300:6300 \
             -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
             midnightntwrk/proof-server:9.0.2
@@ -69,12 +69,7 @@ jobs:
           curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
           export PATH="$HOME/.local/bin:$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl:$PATH"
           compact update 0.37.0 || true
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-hybrid-3.compact managed/mode1 register spend
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-rev-3.compact managed/mode2 register spend
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-grade2.compact managed/grade2 register mint
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-hybrid-4s.compact managed/hybrid4s register spend
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-hybrid-5.compact managed/hybrid5 register spend
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-hybrid-6.compact managed/hybrid6 register spend
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-token-1.compact managed/token1 register issue
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-nft-1.compact managed/nft1 register createCollection
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-sft-et-1.compact managed/sftet1 register
@@ -84,6 +79,7 @@ jobs:
       - name: deploy remaining profiles
         env:
           NODE_OPTIONS: --max-old-space-size=2048
+          SUITE_ONLY: grade2,token-1,nft-1,sft-et-1
         run: |
           set -euo pipefail
           (while true; do date -u +%H:%M:%S; free -h | head -2; sleep 45; done) &

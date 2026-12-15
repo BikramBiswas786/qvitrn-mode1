@@ -1,0 +1,64 @@
+{
+  "network": "preprod",
+  "run": 49521041943,
+  "status": "partial",
+  "stoppedAfter": "hybrid-6",
+  "note": "Five profiles indexed. The runner then went silent on Grade 2 and produced no further transaction. Not ML-DSA. Not end-to-end post-quantum. Not mainnet. Circuit word remains midnight-preview.",
+  "mlDsaOnChain": false,
+  "endToEndPostQuantum": false,
+  "mainnet": false,
+  "hybrid7": "4118b4ae33b7092e817143d19490154e5f6f893f31ba1b0fc2c0dcdc0a446d4d",
+  "profiles": [
+    {
+      "profile": "mode1",
+      "status": "pass",
+      "address": "004de3872468443cbd7b765e7f97a5c52f740e380c1f21e085ac33bdb52c3a46",
+      "deployTx": "08c2947d18b2b3e50d8b2ff1e855f1e4b2af658a61ebcc94477462d1629c8214",
+      "registerTx": "9d654e351fceb09c7b4a00a05a3dc3683c017996a98904177c9cee752cb0ff8e",
+      "issueTx": "16f861f5c7228e3442c6b02ab0532b5cc1832f9901ff34edaf257d5762ffa8d9",
+      "block": 3851968
+    },
+    {
+      "profile": "mode2",
+      "status": "pass",
+      "address": "5c7954465595ea75435fba3a661ae0ba33f40144c463df3e9f7938fc1b5839f8",
+      "deployTx": "f66978258e2b646427b0647e738a6aef6bde09854d381af5acaa6f41f6e13f07",
+      "registerTx": "974b88db55e1cbf599e548176e0ee4b151ce540331549e92db38f95247ff6d40",
+      "issueTx": "3f56a4caa017f0a5f6f80acd791661bde64f90831771ecadfee50cdbc4dbe33d",
+      "block": 3852012
+    },
+    {
+      "profile": "hybrid-4s",
+      "status": "pass",
+      "address": "2e26cadd6e3ba081afddd0af7ecf6b3ac71efd113af9c79960e5b8aba18c1a9b",
+      "deployTx": "b97401e5445be2717d3186dafd0f7dccb4332ecedbee596a4c84e48633cc1a62",
+      "registerTx": "3c1f83fedc95f82e25d06e778b750adf7ab47ec2702678a43c94a8b3ef76b724",
+      "issueTx": "1adfefe27296e76b52aea85c9d0a32d6d513857253e12d5709e8867291cfcba1",
+      "block": 3852051
+    },
+    {
+      "profile": "hybrid-5",
+      "status": "pass",
+      "address": "ba5b4e85cc939bc7ac9e04f64e9b7826f32358ab53fcf6e9dcb92636aee3dae5",
+      "deployTx": "ccdc7ccd4076da7b12af2162fc6aa6b3e6daab68787bf46ad18f4e13bbcd95c3",
+      "registerTx": "c3d0228d14d32868701fe8f22992c48b8b1a50e7463392b8b997dc7da5e3f756",
+      "issueTx": "a949aa140fccabc2352df1072291c0207d2c2ffe6f3fb0813b4ad78d9dc678e4",
+      "block": 3852102
+    },
+    {
+      "profile": "hybrid-6",
+      "status": "pass",
+      "address": "9b3c3d64fa735998a8f01bae2df27f1d33c6491a6fa68c77685d50f7241f1572",
+      "deployTx": "bae58c05e123f4d10a975fcc905c30c9cbadd3d7bd6a65a96675cc445091948a",
+      "registerTx": "8709e34664f874ff43d0632e507a7effaa066331b183dfdfa9a84829590d54f3",
+      "issueTx": "e26634055fa710329aa7a6370ea04505754f0fc66ed2d6e08ad2adc2ab52cc34",
+      "block": 3852152
+    }
+  ],
+  "notIndexed": [
+    "grade2",
+    "token-1",
+    "nft-1",
+    "sft-et-1"
+  ]
+}
