@@ -335,3 +335,17 @@ Committee length 0, threshold 1, counter 1. Locked before any issue. Register an
 | issue 25 | ContractCall `spend` | 467734 | `002b6f1b350c12de05158d1e2c0a53649bdf1d93ac706c3806b41796d53d498fa2` | `4f96e43ebd7db73f2307e428871b8259e6ee7e9f2ea19a6e3a2cbf5da0ba68f4` |
 
 Run [48319799409](https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48319799409). The script stored the indexer hash; the identifier is the last segment. A self `sft-move` is refused by the circuit (L3). It was not submitted.
+
+## Cross-chain L1 recovery (not a Midnight indexer row)
+
+This section is not in `evidence/runs.json`. `npm run check-evidence` still expects `found 111, missing 0`. The Cardano check is Koios indexer-attested. No Midnight transaction was submitted. Frozen contracts were not edited.
+
+| Field | Value |
+|---|---|
+| Schema | `receipt-v1` |
+| Cardano lock | `75819d8447ff02e3966e9c88db18975fc8dddc5388ce5325c4295f6413f0986d` |
+| Cardano recover | `02b499a70d0cf236868052aab0477d49c4038c2f920fe10a698b7b94c64b4919` |
+| midnightBound / Word 9 | `08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4` |
+| Packed intent hash | `3666b1506686d6fa29fb9afdb8fa170ff7fa0c621b60b6ecef26b6ffa4c5d6ba` |
+| Mode 1 contract | `f125cd8d…` untouched |
+| Receipt | [evidence/unified-crosschain-receipt.json](evidence/unified-crosschain-receipt.json) |
