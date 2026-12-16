@@ -1,0 +1,33 @@
+{
+  "system": "hash-only FRI over Keccak-256",
+  "field": "Goldilocks 0xFFFFFFFF00000001",
+  "elliptic_curves": 0,
+  "pairings": 0,
+  "trusted_setup": false,
+  "trace_rows": 32,
+  "lde_domain": 256,
+  "width": 9600,
+  "keccak_f_rounds": 24,
+  "queries": 8,
+  "fri_fold": "256 to 4",
+  "fri_layers_per_poly": 6,
+  "degree_bound": 128,
+  "soundness": "at most (128/256)^8 = 2^-8",
+  "soundness_bits_at_most": 8,
+  "key_of": "a319c66610e25cc2e7501f7ed535e134b892d8fe9a6662ba7e53b48b665773a0",
+  "row_root": "28f910a1fc27f56659cd58c3cb43e256c1d6e260bf91622cbf615c8dbcbd2caf",
+  "p_root": "346f8280e8e4f4f8da6435081b1f9db50251b91d4bd7190b1d7cfe1b76aab02c",
+  "q_root": "fd0c881ca13f826bb9d7097ea9b25b96824ef3098829160dfc08adfb68c8f9f3",
+  "proof_bytes": 1242256,
+  "prove_ms": 1104,
+  "verify_ms": 63,
+  "wrong_key_refused": true,
+  "statement": "keccak256(domain || contract || account || secret) == key_of",
+  "not": [
+    "128-bit soundness",
+    "a Compact proving key",
+    "a replacement for Midnight's elliptic-curve SNARK",
+    "ML-DSA",
+    "an accepted MIP"
+  ]
+}

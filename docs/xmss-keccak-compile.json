@@ -1,0 +1,17 @@
+{
+  "compiler": "0.37.0",
+  "compiler_commit": "60d8bf03033698ffcad47d905f861fcfae639859",
+  "language": "0.29.0",
+  "circuit": "spend",
+  "profile": "xmss-keccak",
+  "height": 10,
+  "w": 16,
+  "chains": 67,
+  "ed25519_ops": 0,
+  "keccak256_ops": 1026,
+  "instructions": 7402,
+  "zkir_sha256": "1171794d1527dbf401f2da0f51263c05cab4bd812af81beb05b7f0256c553aee",
+  "zkir_bytes": 785968,
+  "keys": "not generated in this run; compact compile --skip-zk",
+  "proof_system": "elliptic-curve SNARK (Compact). The signature check itself is Keccak-256 Winternitz plus a height-10 Merkle path."
+}

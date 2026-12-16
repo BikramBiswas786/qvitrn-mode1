@@ -1,0 +1,10 @@
+[package]
+name = "pq-zk-ligero"
+version = "0.1.0"
+edition = "2021"
+description = "Hash-only Keccak-256 AIR proof. No elliptic curves and no pairings."
+
+[dependencies]
+digest = "0.10"
+hex = "0.4"
+sha3 = "0.10"

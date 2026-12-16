@@ -1,0 +1,15 @@
+{
+  "attest.prover": {
+    "bytes": 22025274,
+    "sha256": "984f0b7cf9e1578866dcd544ea91416bb4a53f2cca95155cdd806163dcf5320f"
+  },
+  "attest.verifier": {
+    "bytes": 2073,
+    "sha256": "5d30d6e26ae4688a79f9c539ce15dbf2f29b6c2838cf12d27fbc52552c3d79df"
+  },
+  "compiler": "0.37.0",
+  "circuit": "attest",
+  "keccak256_ops": 1,
+  "zkir_bytes": 3063,
+  "note": "Full compact compile, proving keys generated. This key checks journal equality. It does not check a STARK or a Praos VRF. The proof system is still an elliptic-curve SNARK."
+}
