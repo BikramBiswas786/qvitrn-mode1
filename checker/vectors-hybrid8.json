@@ -1,0 +1,34 @@
+{
+  "profile": "qvitrn-hybrid-8",
+  "status": "source only",
+  "not": [
+    "compiled",
+    "deployed",
+    "a replacement for Mode 1 f125cd8d"
+  ],
+  "domains": {
+    "commitment": "qvitrn-h8-cm",
+    "nullifier": "qvitrn-h8-nf"
+  },
+  "midnightBound": "08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4",
+  "vectors": [
+    {
+      "name": "commitment-25",
+      "hex": "83de3fcbe2858f01a2a062782075f4fcc5f843cae988e83585b1d5a568077ef6"
+    },
+    {
+      "name": "nullifier",
+      "hex": "9fdfc869e5d80c8f33dba48c8b72e35d3f2d4e105195d50d73d7cb0fb12d08ee"
+    },
+    {
+      "name": "other-contract",
+      "hex": "3e5ea08d3b954f7f04348af6badd7c1b7fcbc5b18f3223e163d66643f067b23f",
+      "refuses": "wrong contract"
+    }
+  ],
+  "refusals": [
+    "double-spent nullifier",
+    "reused secret with a stored nullifier",
+    "wrong contract"
+  ]
+}

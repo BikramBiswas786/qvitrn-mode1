@@ -1,0 +1,11 @@
+{
+  "name": "@quantum-shield/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hash helpers shared by Keel and Q-VITRN. Not a token bridge. Not an on-chain lattice verifier.",
+  "exports": "./index.js",
+  "dependencies": {
+    "@noble/hashes": "^2.0.1"
+  }
+}

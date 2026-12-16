@@ -44,7 +44,9 @@
     "compile:hybrid6": "compact compile --skip-zk contracts/qvitrn-hybrid-6.compact managed/hybrid6",
     "compile:hybrid7": "compact compile --skip-zk contracts/qvitrn-hybrid-7.compact managed/hybrid7",
     "hybrid4:deploy-gate": "node scripts/hybrid4-deploy-gate.mjs",
-    "compile:approval7": "compact compile --skip-zk contracts/qvitrn-approval-7.compact managed/approval7"
+    "compile:approval7": "compact compile --skip-zk contracts/qvitrn-approval-7.compact managed/approval7",
+    "verify:shield": "node scripts/verify-shield.mjs",
+    "hybrid8:vectors": "node fuzz/make-hybrid8-vectors.mjs"
   },
   "dependencies": {
     "@midnight-ntwrk/compact-runtime": "0.22.0",

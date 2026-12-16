@@ -1,0 +1,29 @@
+theory QuantumMigrationShield
+begin
+
+builtins: hashing
+
+/*
+  Model of the hash bind only.
+  The quantum oracle breaks Ed25519 and the SNARK. It does not break keccak.
+  This file is a Tamarin theory. It is not a proof until tamarin-prover runs it.
+  Compact has no lattice verify. The Midnight proof is still an elliptic-curve zk-SNARK.
+*/
+
+rule Bind:
+  [ Fr(~digest) ]
+  --[ Bound(~digest) ]->
+  [ !Vault($firewall, ~digest), Out(h(<$firewall, ~digest>)) ]
+
+rule QuantumBreaksEd25519:
+  [ In(sig) ]
+  --[ ClassicalBroken(sig) ]->
+  [ Out(sig) ]
+
+lemma HashBindAgrees:
+  "All d #i #j. Bound(d) @ i & Bound(d) @ j ==> i = j"
+
+lemma ClassicalBreakDoesNotOpenTheBind:
+  "All s d #i #j. ClassicalBroken(s) @ i & Bound(d) @ j ==> not (s = d)"
+
+end

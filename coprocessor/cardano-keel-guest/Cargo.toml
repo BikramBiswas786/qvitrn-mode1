@@ -1,0 +1,10 @@
+[package]
+name = "cardano-keel-guest"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+blake2 = "0.10"
+sha3 = "0.10"
+hex = "0.4"
+digest = "0.10"
