@@ -1,0 +1,171 @@
+{
+  "network": "preprod",
+  "run": 49734027026,
+  "commit": "78e2fb4d121a1e9bf9a1c63af1ec99e35d847de8",
+  "proof": "elliptic-curve zk-SNARK",
+  "mlDsaOnChain": false,
+  "endToEndPostQuantum": false,
+  "mainnet": false,
+  "note": "Re-read from the Preprod indexer on 2026-12-16. txId is the 33-byte wallet identifier. hash is the 32-byte indexer transaction hash. Lookup txId with transactions(offset: { identifier }).",
+  "fee": {
+    "address": "mn_addr_preprod14aq38p96zhx5pz4vjmrng8mc8qd8ruuunyvrelgvwa00vduc5m5qdtlkt2",
+    "hash": "844727e46e232ad1832310f0690b85be8774f00cc3524dd653d8d2e94e647c51",
+    "block": 3862684,
+    "value": "5000000000",
+    "nightUtxoSpent": false
+  },
+  "profiles": [
+    {
+      "profile": "token-1",
+      "chainLiteral": "preprod",
+      "address": "b1a55cdbff20953288bc3cb927b28a61e2c4d734233f019cffc98496301028df",
+      "actions": [
+        {
+          "entry": "deploy",
+          "block": 3862689,
+          "hash": "60dd279feece915a3f0df2731a7cc7e29612d9da60012d2c8cf9bebb9102ed59",
+          "txId": "00fd468ef8c598f8cb44cc7f6dc28db72852ba25334b370e33023898ada651522d"
+        },
+        {
+          "entry": "register",
+          "block": 3862694,
+          "hash": "dd76469c29ae34c188ce5018e33a380f6df07f688dbacbf05e58f4a8760727b5"
+        },
+        {
+          "entry": "issue",
+          "block": 3862702,
+          "hash": "b1cbac39c63ef4aec7f3d58159178856855b86859877f63e1e481a6c1b10304b"
+        },
+        {
+          "entry": "burn",
+          "block": 3862708,
+          "hash": "4496387db85470f6c2591a36a6e9125e1985332fa271d5faed9b456b51c955dd",
+          "txId": "00da46fca36615c907e37832038a0ec30c5815c365018df89c70cfd81dceb50e87"
+        }
+      ]
+    },
+    {
+      "profile": "nft-1",
+      "chainLiteral": "preprod",
+      "address": "eafe1b44287827b94a68909fa4f19879bc037cc2e6611759b25d0f8ad95659b4",
+      "actions": [
+        {
+          "entry": "deploy",
+          "block": 3862712,
+          "hash": "aa212f80f8506e2250c655e37be551c2042577e8f8785da89eb0a66a3a8efb8a"
+        },
+        {
+          "entry": "register",
+          "block": 3862716,
+          "hash": "fda9cca8a6286576fe5c048c6f5958b3bfc205c9d9c3e7d3c0f63d50a0a4c629"
+        },
+        {
+          "entry": "createCollection",
+          "block": 3862720,
+          "hash": "d18a51c43054c19a1c92150fc56fb56f99447bea59838d569bd241f8ccd8e84a"
+        }
+      ]
+    },
+    {
+      "profile": "sft-et-1",
+      "chainLiteral": "preprod",
+      "address": "2956a31a0df764f1ce9c64a85f19f1df30143028553de4cadac7b79dc4e6b3af",
+      "actions": [
+        {
+          "entry": "deploy",
+          "block": 3862724,
+          "hash": "a1afe202d95a8d0202674beff39f86265a7a74d9b07fd86eeab85ed05ddd7364"
+        },
+        {
+          "entry": "register",
+          "block": 3862728,
+          "hash": "1fb92162b5688f2daa299bee0678025516c2fcd5feea92fce9f3ebc33225de3b"
+        },
+        {
+          "entry": "register",
+          "block": 3862731,
+          "hash": "d1a660b067f0544b94887997a8d0be0cd04aabce441e736de800906bed69ec39"
+        },
+        {
+          "entry": "mintLot",
+          "block": 3862736,
+          "hash": "6e8fd40057c2f03f536b40553b36c82c64653f1efa44f735669ebb7cfab418bd"
+        }
+      ]
+    },
+    {
+      "profile": "fungible-1",
+      "address": "acd5bc201aba161215af26cc0b3e864c7c811fe06f1715d5c765dc918ea3f6bd",
+      "actions": [
+        {
+          "entry": "deploy",
+          "block": 3862739,
+          "hash": "33164726668f60d47e3c3aa68179136b7fbb67f18a10d9417e31517f70ec921c"
+        },
+        {
+          "entry": "register",
+          "block": 3862743,
+          "hash": "f761c5febdca718d51eac2c3e1c64e48ad728b3bb7dc60cd93404ef4169bb1e1"
+        },
+        {
+          "entry": "issue",
+          "block": 3862749,
+          "hash": "54a1311d0a7cc2fa925345ce26f3b6890c95de5348b7b2ea90d428166b6a8790"
+        },
+        {
+          "entry": "burn",
+          "block": 3862754,
+          "hash": "9336adf6400abbd3191f634adcc0f267f3f2df883d58d10bc3901fdd67f1e1f2"
+        }
+      ]
+    },
+    {
+      "profile": "nft-auth-1",
+      "address": "74c7bd3ea7523a9d61e1eed607e770da74cca98c5944f8986ed85b9009d32ebe",
+      "actions": [
+        {
+          "entry": "deploy",
+          "block": 3862757,
+          "hash": "8b821ac206f78f471d6a7fe4bdaa3a9c325cfb1d190be66b0fb1892b8d831772"
+        },
+        {
+          "entry": "register",
+          "block": 3862761,
+          "hash": "b38c5d2bff659ca6e7c900d9343eb9e1632fbc3c90977257086e4d33f7883946"
+        },
+        {
+          "entry": "register",
+          "block": 3862765,
+          "hash": "67ff1d6cc5d83b6fd11483d87e22c1b8625141f5a0c78f189621ed43a6b03f2f"
+        },
+        {
+          "entry": "grant",
+          "block": 3862769,
+          "hash": "daa0d8e6c28466a0e0a53d182dc8917ccf01365b77a2fc7f3a57ca30257f618c"
+        }
+      ]
+    },
+    {
+      "profile": "governance-1",
+      "address": "2b463b81c7a16eb4bcc14a874fb5b26c6e50c73755c2809e3218a979dc7775a2",
+      "actions": [
+        {
+          "entry": "deploy",
+          "block": 3862773,
+          "hash": "e2a70625ef2d6d761265790ef360709c5bb300c14f4cde74b4f2f7994e7a289b"
+        },
+        {
+          "entry": "enroll",
+          "block": 3862777,
+          "hash": "545ada0e4c27378d578209eaa42522232fe692dab1d3a89034e24784528ed422"
+        },
+        {
+          "entry": "lock",
+          "block": 3862781,
+          "hash": "7a226d23b0aac6c8c5ff14976f3025b3973a0448a54f1c42ddbf63d8d126c3bd"
+        }
+      ]
+    }
+  ],
+  "status": "pass"
+}
