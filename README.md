@@ -19,6 +19,14 @@ This repo is for review. It has the contracts, an independent `keyOf` checker at
 
 The proposal text is MIP pull request [midnightntwrk/midnight-improvement-proposals#462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462) (open, not accepted).
 
+## Cross-Chain L1 Vault Integration (Keel)
+
+A Cardano recovery does not spend a Midnight contract. The link is one hash in Word 9 of the 13-word Mode 1 intent. Word 9 is the `data` field.
+
+`midnightBound = keccak256(pad32(firewallHash) || keelDigest)`.
+
+The live preprod recovery is `02b499a70d0cf236868052aab0477d49c4038c2f920fe10a698b7b94c64b4919`. Its `midnightBound` is `08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4`. Koios confirmed the lock and the recovery. The packed intent hash is `3666b1506686d6fa29fb9afdb8fa170ff7fa0c621b60b6ecef26b6ffa4c5d6ba`. It was not submitted. Mode 1 `f125cd8d…` was not edited. The Cardano check is indexer-attested, not a trustless light client. Receipt: [evidence/unified-crosschain-receipt.json](evidence/unified-crosschain-receipt.json). `npm run check-evidence` stays `found 111, missing 0`.
+
 ## Deployed on Midnight Preview
 
 | Profile | Contract | Source | Indexer reading on 2026-12-06 (IST) |
