@@ -12,7 +12,7 @@ if (!existsSync(new URL("../managed/nft1/contract/index.js", import.meta.url))) 
 const { Contract, pureCircuits, ledger } = await import("../managed/nft1/contract/index.js");
 const secret = pad("nft-secret");
 const minter = pad("minter-a");
-const env = (self) => [pad("qvitrn"), minter, pad("preview"), self, pad("ed25519"), pad("nft"), 1n];
+const env = (self) => [pad("qvitrn"), minter, pad("preprod"), self, pad("ed25519"), pad("nft"), 1n];
 
 async function boot() {
   const session = await start(Contract, { minterSecret: witness(secret) }, [minter]);

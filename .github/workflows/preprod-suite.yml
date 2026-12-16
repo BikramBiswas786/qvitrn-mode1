@@ -47,7 +47,7 @@ jobs:
           writeFileSync("/tmp/preprod-address.txt", address);
           JS
           ADDR=$(cat /tmp/preprod-address.txt)
-          gh issue create --title "Preprod suite fee address (one drop)" --body "Send **one** tNIGHT drop to \`$ADDR\` at https://midnight-tmnight-preprod.nethermind.dev/ . This drop is only for Grade 2, token-1, nft-1, and sft-et-1. Mode 1, Mode 2, and hybrid-4s/5/6 are already indexed. Do not fund any older address. The seed stays on the runner."
+          gh issue create --title "Preprod suite fee address (one drop)" --body "Send **one** tNIGHT drop to \`$ADDR\` at https://midnight-tmnight-preprod.nethermind.dev/ . This drop is for a fresh token-1 (with burn), nft-1, sft-et-1 (with mint), fungible-1, nft-auth-1, and governance-1. Chain word on the new token, nft, and sft contracts is preprod. Do not fund any older address. The seed stays on the runner."
         env:
           GH_TOKEN: ${{ github.token }}
       - name: swap
@@ -69,18 +69,20 @@ jobs:
           curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
           export PATH="$HOME/.local/bin:$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl:$PATH"
           compact update 0.37.0 || true
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-grade2.compact managed/grade2 ALL
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-token-1.compact managed/token1 ALL
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-nft-1.compact managed/nft1 ALL
           sh scripts/preprod/compile-circuits.sh contracts/qvitrn-sft-et-1.compact managed/sftet1 ALL
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-fungible-1.compact managed/fungible1 ALL
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-nft-auth-1.compact managed/nftauth1 ALL
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-governance-1.compact managed/gov1 ALL
           sync
           echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null || true
           free -h
       - name: deploy remaining profiles
-        timeout-minutes: 100
+        timeout-minutes: 180
         env:
           NODE_OPTIONS: --max-old-space-size=2048
-          SUITE_ONLY: grade2,token-1,nft-1,sft-et-1
+          SUITE_ONLY: token-1,nft-1,sft-et-1,fungible-1,nft-auth-1,governance-1
         run: |
           set +e
           (while true; do date -u +%H:%M:%S; free -h | head -2; docker inspect -f '{{.State.Status}} oom={{.State.OOMKilled}}' proof-server; sleep 45; done) &

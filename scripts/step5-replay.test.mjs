@@ -112,7 +112,7 @@ test("a copied authorization does not replay across profiles or families", async
   const nonceWord = token.pureCircuits.wordOf(0n);
   const versionWord = token.pureCircuits.wordOf(1n);
   const shared = (profile, family, contractId) => [
-    pad(profile), versionWord, pad("preview"), contractId, pad("issuer-a"), pad(family),
+    pad(profile), versionWord, pad("preprod"), contractId, pad("issuer-a"), pad(family),
     pad("alpha"), pad(""), pad(""), token.pureCircuits.wordOf(0n), minter, previous, nonceWord, pad("ed25519"),
   ];
   const fungibleReceipt = token.pureCircuits.receiptOf(...shared("qvitrn-token-1", "fungible", tokenSession.self));
@@ -128,21 +128,21 @@ test("a copied authorization does not replay across profiles or families", async
   const beforeToken = tokenSnap(tokenCtx, minter);
   await assert.rejects(
     () => tokenSession.contract.circuits.issue(
-      tokenCtx, pad("alpha"), 1n, 10n, pad("issuer-a"), pad("preview"), tokenSession.self, pad("ed25519"), pad("nft"), 1n, tokenCursor(), tokenNonce(),
+      tokenCtx, pad("alpha"), 1n, 10n, pad("issuer-a"), pad("preprod"), tokenSession.self, pad("ed25519"), pad("nft"), 1n, tokenCursor(), tokenNonce(),
     ),
     /family/,
   );
   assert.deepEqual(tokenSnap(tokenCtx, minter), beforeToken);
   await assert.rejects(
     () => tokenSession.contract.circuits.issue(
-      tokenCtx, pad("alpha"), 1n, 10n, pad("issuer-a"), pad("preview"), nftSession.self, pad("ed25519"), pad("fungible"), 1n, tokenCursor(), tokenNonce(),
+      tokenCtx, pad("alpha"), 1n, 10n, pad("issuer-a"), pad("preprod"), nftSession.self, pad("ed25519"), pad("fungible"), 1n, tokenCursor(), tokenNonce(),
     ),
     /contract/,
   );
   assert.deepEqual(tokenSnap(tokenCtx, minter), beforeToken);
   await assert.rejects(
     () => tokenSession.contract.circuits.issue(
-      tokenCtx, pad("alpha"), 1n, 10n, minter, pad("preview"), tokenSession.self, pad("ed25519"), pad("fungible"), 1n, tokenCursor(), tokenNonce(),
+      tokenCtx, pad("alpha"), 1n, 10n, minter, pad("preprod"), tokenSession.self, pad("ed25519"), pad("fungible"), 1n, tokenCursor(), tokenNonce(),
     ),
     /issuer/,
   );
@@ -150,7 +150,7 @@ test("a copied authorization does not replay across profiles or families", async
 
   tokenCtx = (
     await tokenSession.contract.circuits.issue(
-      tokenCtx, pad("alpha"), 1n, 10n, pad("issuer-a"), pad("preview"), tokenSession.self, pad("ed25519"), pad("fungible"), 1n, tokenCursor(), tokenNonce(),
+      tokenCtx, pad("alpha"), 1n, 10n, pad("issuer-a"), pad("preprod"), tokenSession.self, pad("ed25519"), pad("fungible"), 1n, tokenCursor(), tokenNonce(),
     )
   ).context;
   const issued = tokenSnap(tokenCtx, minter);
@@ -158,7 +158,7 @@ test("a copied authorization does not replay across profiles or families", async
   assert.equal(issued.nonce, 1n);
   await assert.rejects(
     () => tokenSession.contract.circuits.issue(
-      tokenCtx, pad("alpha"), 1n, 10n, pad("issuer-a"), pad("preview"), tokenSession.self, pad("ed25519"), pad("fungible"), 1n, previous, 0n,
+      tokenCtx, pad("alpha"), 1n, 10n, pad("issuer-a"), pad("preprod"), tokenSession.self, pad("ed25519"), pad("fungible"), 1n, previous, 0n,
     ),
     /replay|stale/,
   );
@@ -170,27 +170,27 @@ test("a copied authorization does not replay across profiles or families", async
   const nftNonce = () => view(nft.ledger, nftCtx).nonceOf.lookup(minter);
   await assert.rejects(
     () => nftSession.contract.circuits.createCollection(
-      nftCtx, pad("col-a"), 2n, previous, 0n, pad("qvitrn"), pad("issuer-a"), pad("preview"), tokenSession.self, pad("ed25519"), pad("fungible"), 1n,
+      nftCtx, pad("col-a"), 2n, previous, 0n, pad("qvitrn"), pad("issuer-a"), pad("preprod"), tokenSession.self, pad("ed25519"), pad("fungible"), 1n,
     ),
     /contract/,
   );
   assert.deepEqual(nftSnap(nftCtx, minter), beforeNft);
   await assert.rejects(
     () => nftSession.contract.circuits.createCollection(
-      nftCtx, pad("col-a"), 2n, previous, 0n, pad("qvitrn"), minter, pad("preview"), nftSession.self, pad("ed25519"), pad("fungible"), 1n,
+      nftCtx, pad("col-a"), 2n, previous, 0n, pad("qvitrn"), minter, pad("preprod"), nftSession.self, pad("ed25519"), pad("fungible"), 1n,
     ),
     /family/,
   );
   assert.deepEqual(nftSnap(nftCtx, minter), beforeNft);
   await assert.rejects(
     () => nftSession.contract.circuits.createCollection(
-      nftCtx, pad("col-a"), 2n, previous, 0n, pad("qvitrn"), pad("issuer-a"), pad("preview"), nftSession.self, pad("ed25519"), pad("nft"), 1n,
+      nftCtx, pad("col-a"), 2n, previous, 0n, pad("qvitrn"), pad("issuer-a"), pad("preprod"), nftSession.self, pad("ed25519"), pad("nft"), 1n,
     ),
     /issuer/,
   );
   assert.deepEqual(nftSnap(nftCtx, minter), beforeNft);
   nftCtx = (
-    await nftSession.contract.circuits.createCollection(nftCtx, pad("col-a"), 2n, nftCursor(), nftNonce(), pad("qvitrn"), minter, pad("preview"), nftSession.self, pad("ed25519"), pad("nft"), 1n)
+    await nftSession.contract.circuits.createCollection(nftCtx, pad("col-a"), 2n, nftCursor(), nftNonce(), pad("qvitrn"), minter, pad("preprod"), nftSession.self, pad("ed25519"), pad("nft"), 1n)
   ).context;
   assert.equal(nftSnap(nftCtx, minter).collection, true);
   assert.equal(nftSnap(nftCtx, minter).nonce, 1n);
@@ -199,21 +199,21 @@ test("a copied authorization does not replay across profiles or families", async
   const beforeSft = sftSnap(sftCtx, registrar);
   await assert.rejects(
     () => sftSession.contract.circuits.mintLot(
-      sftCtx, pad("col-a"), 1n, registrar, 5n, previous, 0n, pad("qvitrn"), registrar, pad("preview"), tokenSession.self, pad("ed25519"), pad("sft"), 1n,
+      sftCtx, pad("col-a"), 1n, registrar, 5n, previous, 0n, pad("qvitrn"), registrar, pad("preprod"), tokenSession.self, pad("ed25519"), pad("sft"), 1n,
     ),
     /contract/,
   );
   assert.deepEqual(sftSnap(sftCtx, registrar), beforeSft);
   await assert.rejects(
     () => sftSession.contract.circuits.mintLot(
-      sftCtx, pad("col-a"), 1n, registrar, 5n, previous, 0n, pad("qvitrn"), registrar, pad("preview"), sftSession.self, pad("ed25519"), pad("et"), 1n,
+      sftCtx, pad("col-a"), 1n, registrar, 5n, previous, 0n, pad("qvitrn"), registrar, pad("preprod"), sftSession.self, pad("ed25519"), pad("et"), 1n,
     ),
     /family/,
   );
   assert.deepEqual(sftSnap(sftCtx, registrar), beforeSft);
   await assert.rejects(
     () => sftSession.contract.circuits.registerType(
-      sftCtx, pad("deed"), 1n, previous, 0n, pad(""), pad("qvitrn"), registrar, pad("preview"), sftSession.self, pad("ed25519"), pad("sft"), 1n,
+      sftCtx, pad("deed"), 1n, previous, 0n, pad(""), pad("qvitrn"), registrar, pad("preprod"), sftSession.self, pad("ed25519"), pad("sft"), 1n,
     ),
     /family/,
   );
@@ -232,7 +232,7 @@ test("ET stays unregistered, then active, then retired, and is not deleted", asy
   ).context;
   const cursor = () => view(sft.ledger, ctx).stateOf.lookup(registrar);
   const nonce = () => view(sft.ledger, ctx).nonceOf.lookup(registrar);
-  const et = () => [pad(""), pad("qvitrn"), registrar, pad("preview"), session.self, pad("ed25519"), pad("et"), 1n];
+  const et = () => [pad(""), pad("qvitrn"), registrar, pad("preprod"), session.self, pad("ed25519"), pad("et"), 1n];
   const id = sft.pureCircuits.recordKey(pad("deed"), pad("rec-1"));
   assert.equal(view(sft.ledger, ctx).types.member(pad("deed")), false);
   assert.equal(view(sft.ledger, ctx).lifecycle.member(id), false);
@@ -240,7 +240,7 @@ test("ET stays unregistered, then active, then retired, and is not deleted", asy
   const beforeWrite = sftSnap(ctx, registrar);
   await assert.rejects(
     () => session.contract.circuits.putRecord(
-      ctx, pad("deed"), 1n, pad("rec-1"), pad("meta-1"), cursor(), nonce(), pad(""), pad("qvitrn"), registrar, pad("preview"), session.self, pad("ed25519"), pad("sft"), 1n,
+      ctx, pad("deed"), 1n, pad("rec-1"), pad("meta-1"), cursor(), nonce(), pad(""), pad("qvitrn"), registrar, pad("preprod"), session.self, pad("ed25519"), pad("sft"), 1n,
     ),
     /family/,
   );

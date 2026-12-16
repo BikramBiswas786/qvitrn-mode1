@@ -4,7 +4,7 @@ import CompactStandardLibrary;
 
 // Profile qvitrn-token-1, version 1. Mode 1 is not modified.
 // A balance key is the asset id and the account. Two assets do not share a number.
-// The chain word checked here is the literal "preview", not a kernel chain id.
+// The chain word checked here is the literal "preprod", not a kernel chain id.
 // The verifier word is ed25519. This file does not check a lattice signature.
 // Not deployed.
 
@@ -156,7 +156,7 @@ circuit authorize(
   const here = disclose(kernel.self().bytes);
   assert(profileId == profileOf(), "profile");
   assert(disclose(version) == profileVersion, "version");
-  assert(disclose(chain) == pad(32, "preview"), "chain");
+  assert(disclose(chain) == pad(32, "preprod"), "chain");
   assert(disclose(contractIn) == here, "contract");
   assert(disclose(verifier) == pad(32, "ed25519"), "verifier");
   assert(disclose(family) == pad(32, "fungible"), "family");

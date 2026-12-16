@@ -33,7 +33,7 @@ Source: `contracts/qvitrn-token-1.compact`. Compile: `npm run compile:token1`. N
 | Nonce or cursor check | Yes. `cursor` stores the state root. `nonceOf` stores the next nonce |
 | Stale-state refusal | Yes |
 | Replay refusal | Yes |
-| Wrong chain, contract, issuer, family, or verifier word | Yes. The chain word is the literal `preview`. The verifier word is `ed25519`. Neither is a kernel chain id or a lattice check |
+| Wrong chain, contract, issuer, family, or verifier word | Yes. The chain word is the literal `preprod`. Indexed contracts compiled before this change still checked `preview`. The verifier word is `ed25519`. Neither is a kernel chain id or a lattice check |
 | Supply isolation and burn | Yes, in the local vector. Burning one asset does not change the other. A larger issue than the remaining cap is refused. A second cap is refused |
 | Profile downgrade | Yes. `authorizeMigration` refuses the current version and a different profile. A higher version sets the flag only |
 | NFT mint or transfer | No. Use `qvitrn-nft-1` and `qvitrn-nft-auth-1`. Those are local models |

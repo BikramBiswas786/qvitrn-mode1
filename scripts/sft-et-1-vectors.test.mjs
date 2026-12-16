@@ -13,8 +13,8 @@ const { Contract, pureCircuits, ledger } = await import("../managed/sftet1/contr
 const secret = pad("sft-secret");
 const registrar = pad("registrar");
 const user = pad("user-a");
-const lotEnv = (self) => [pad("qvitrn"), registrar, pad("preview"), self, pad("ed25519"), pad("sft"), 1n];
-const etEnv = (self) => [pad(""), pad("qvitrn"), registrar, pad("preview"), self, pad("ed25519"), pad("et"), 1n];
+const lotEnv = (self) => [pad("qvitrn"), registrar, pad("preprod"), self, pad("ed25519"), pad("sft"), 1n];
+const etEnv = (self) => [pad(""), pad("qvitrn"), registrar, pad("preprod"), self, pad("ed25519"), pad("et"), 1n];
 
 async function boot() {
   const session = await start(Contract, { holderSecret: witness(secret) }, [registrar]);

@@ -117,7 +117,7 @@ circuit bind(
   assert(disclose(protocol) == pad(32, "qvitrn"), "protocol");
   assert(profileId == profileOf(), "profile");
   assert(disclose(version) == profileVersion, "version");
-  assert(disclose(chain) == pad(32, "preview"), "chain");
+  assert(disclose(chain) == pad(32, "preprod"), "chain");
   assert(disclose(contractIn) == here, "contract");
   assert(disclose(verifier) == pad(32, "ed25519"), "verifier");
   assert(disclose(family) == familyOf(), "family");

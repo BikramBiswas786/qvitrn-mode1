@@ -400,7 +400,7 @@ async function runToken(providers, config) {
   const key = mod.pureCircuits.keyOf(here, account, open);
   const registered = await call(providers, config, built, deployed.address, "token1", "register", [account, key]);
   const issued = await call(providers, config, built, deployed.address, "token1", "issue", [
-    pad("alpha"), 1n, 10n, issuer, pad("preview"), here, pad("ed25519"), pad("fungible"), 1n, pad("state-0"), 0n,
+    pad("alpha"), 1n, 10n, issuer, pad("preprod"), here, pad("ed25519"), pad("fungible"), 1n, pad("state-0"), 0n,
   ]);
   const asset = mod.pureCircuits.assetId(pad("qvitrn-token-1"), pad("alpha"));
   const nextNonceWord = mod.pureCircuits.wordOf(1n);
@@ -408,9 +408,10 @@ async function runToken(providers, config) {
     pad("qvitrn-token-1-state"), pad("state-0"), asset, mod.pureCircuits.wordOf(1n), nextNonceWord,
   ]);
   const burned = await call(providers, config, built, deployed.address, "token1", "burn", [
-    account, pad("alpha"), 1n, issuer, pad("preview"), here, pad("ed25519"), pad("fungible"), 1n, nextState, 1n,
-  ]).catch((e) => ({ tx: null, indexed: false, error: String(e).slice(0, 200) }));
-  return { address: deployed.address, deployTx: deployed.tx, registerTx: registered.tx, issueTx: issued.tx, burnTx: burned.tx || null, indexed: Boolean(issued.indexed && burned.indexed !== false), chainLiteral: "preview", burnNote: burned.error || "attempted" };
+    account, pad("alpha"), 1n, issuer, pad("preprod"), here, pad("ed25519"), pad("fungible"), 1n, nextState, 1n,
+  ]);
+  if (!burned.indexed) throw new Error("token-1 burn is not indexed");
+  return { address: deployed.address, deployTx: deployed.tx, registerTx: registered.tx, issueTx: issued.tx, burnTx: burned.tx, indexed: true, chainLiteral: "preprod" };
 }
 
 async function runNft(providers, config) {
@@ -426,9 +427,10 @@ async function runNft(providers, config) {
   const key = mod.pureCircuits.keyOf(here, account, open);
   const registered = await call(providers, config, built, deployed.address, "nft1", "register", [account, key]);
   const created = await call(providers, config, built, deployed.address, "nft1", "createCollection", [
-    pad("collection-a"), 10n, pad("state-0"), 0n, pad("qvitrn"), account, pad("preview"), here, pad("ed25519"), pad("nft"), 1n,
+    pad("collection-a"), 10n, pad("state-0"), 0n, pad("qvitrn"), account, pad("preprod"), here, pad("ed25519"), pad("nft"), 1n,
   ]);
-  return { address: deployed.address, deployTx: deployed.tx, registerTx: registered.tx, createTx: created.tx, indexed: Boolean(created.indexed), chainLiteral: "preview" };
+  if (!created.indexed) throw new Error("nft-1 createCollection is not indexed");
+  return { address: deployed.address, deployTx: deployed.tx, registerTx: registered.tx, createTx: created.tx, indexed: true, chainLiteral: "preprod" };
 }
 
 async function runSft(providers, config) {
@@ -448,9 +450,82 @@ async function runSft(providers, config) {
   await call(providers, config, built, deployed.address, "sftet1", "register", [holder, holderKey]);
   const minted = await call(providers, config, built, deployed.address, "sftet1", "mintLot", [
     pad("collection-a"), 1n, holder, 1n, pad("state-0"), 0n,
-    pad("qvitrn"), account, pad("preview"), here, pad("ed25519"), pad("sft"), 1n,
-  ]).catch((e) => ({ tx: null, indexed: false, error: String(e).slice(0, 200) }));
-  return { address: deployed.address, deployTx: deployed.tx, registerTx: registered.tx, mintTx: minted.tx || null, indexed: Boolean(registered.indexed && minted.indexed !== false), mintNote: minted.error || "attempted" };
+    pad("qvitrn"), account, pad("preprod"), here, pad("ed25519"), pad("sft"), 1n,
+  ]);
+  if (!minted.indexed) throw new Error("sft-et-1 mint is not indexed");
+  return { address: deployed.address, deployTx: deployed.tx, registerTx: registered.tx, mintTx: minted.tx, indexed: true, chainLiteral: "preprod" };
+}
+
+
+async function runFungible(providers, config) {
+  const dir = join(process.cwd(), "managed", "fungible1");
+  const mod = await import(join(dir, "contract", "index.js"));
+  const open = fresh();
+  hide(Buffer.from(open).toString("hex"));
+  const account = pad("minter-a");
+  const built = compiled(mod, dir, { minterSecret: open, holderSecret: open }, "QvitrnFungible1");
+  bind(providers, config, dir);
+  const deployed = await deploy(providers, config, built, [pad("qvitrn-fungible-1"), 1n, pad("issuer-a"), account], "fungible1");
+  const here = hereOf(deployed.address);
+  const key = mod.pureCircuits.keyOf(here, account, open);
+  const registered = await call(providers, config, built, deployed.address, "fungible1", "register", [account, key]);
+  const issued = await call(providers, config, built, deployed.address, "fungible1", "issue", [
+    pad("alpha"), 1n, 10n, pad("state-0"), 0n,
+  ]);
+  const asset = mod.pureCircuits.assetId(pad("alpha"));
+  const nextState = runtime.keccak256(new runtime.CompactTypeVector(5, bytes), [
+    pad("qvitrn-fungible-1-state"), pad("state-0"), asset, mod.pureCircuits.wordOf(1n), mod.pureCircuits.wordOf(1n),
+  ]);
+  const burned = await call(providers, config, built, deployed.address, "fungible1", "burn", [
+    account, pad("alpha"), 1n, nextState, 1n,
+  ]);
+  if (!burned.indexed) throw new Error("fungible-1 burn is not indexed");
+  return { address: deployed.address, deployTx: deployed.tx, registerTx: registered.tx, issueTx: issued.tx, burnTx: burned.tx, indexed: true };
+}
+
+async function runNftAuth(providers, config) {
+  const dir = join(process.cwd(), "managed", "nftauth1");
+  const mod = await import(join(dir, "contract", "index.js"));
+  const open = fresh();
+  const next = fresh();
+  hide(Buffer.from(open).toString("hex"));
+  hide(Buffer.from(next).toString("hex"));
+  const minterEd = edPair();
+  const ownerEd = edPair();
+  const minter = pad("minter-a");
+  const owner = pad("owner-a");
+  const built = compiled(mod, dir, { holderSecret: open, nextSecret: next }, "QvitrnNftAuth1");
+  bind(providers, config, dir);
+  const deployed = await deploy(providers, config, built, [minter], "nftauth1");
+  const here = hereOf(deployed.address);
+  const minterKey = mod.pureCircuits.keyOf(here, minter, open);
+  const ownerKey = mod.pureCircuits.keyOf(here, owner, open);
+  const registered = await call(providers, config, built, deployed.address, "nftauth1", "register", [minter, minterKey, minterEd.pk]);
+  await call(providers, config, built, deployed.address, "nftauth1", "register", [owner, ownerKey, ownerEd.pk]);
+  const granted = await call(providers, config, built, deployed.address, "nftauth1", "grant", [pad("collection-a"), 1n, owner]);
+  if (!granted.indexed) throw new Error("nft-auth-1 grant is not indexed");
+  return { address: deployed.address, deployTx: deployed.tx, registerTx: registered.tx, grantTx: granted.tx, indexed: true };
+}
+
+async function runGovernance(providers, config) {
+  const dir = join(process.cwd(), "managed", "gov1");
+  const mod = await import(join(dir, "contract", "index.js"));
+  const secretA = fresh();
+  const secretB = fresh();
+  hide(Buffer.from(secretA).toString("hex"));
+  hide(Buffer.from(secretB).toString("hex"));
+  const nameA = pad("officer-a");
+  const nameB = pad("officer-b");
+  const built = compiled(mod, dir, { officerASecret: secretA, officerBSecret: secretB }, "QvitrnGovernance1");
+  bind(providers, config, dir);
+  const deployed = await deploy(providers, config, built, [nameA, nameB, pad("asset-a"), 1n], "gov1");
+  const here = hereOf(deployed.address);
+  const keyA = mod.pureCircuits.keyOf(here, nameA, secretA);
+  const keyB = mod.pureCircuits.keyOf(here, nameB, secretB);
+  const enrolled = await call(providers, config, built, deployed.address, "gov1", "enroll", [keyA, keyB]);
+  const locked = await call(providers, config, built, deployed.address, "gov1", "lock", [0n]);
+  if (!locked.indexed) throw new Error("governance-1 lock is not indexed");
+  return { address: deployed.address, deployTx: deployed.tx, enrollTx: enrolled.tx, lockTx: locked.tx, indexed: true };
 }
 
 const NAMED = [
@@ -516,8 +591,11 @@ async function main() {
     async () => runToken(providers, config),
     async () => runNft(providers, config),
     async () => runSft(providers, config),
+    async () => runFungible(providers, config),
+    async () => runNftAuth(providers, config),
+    async () => runGovernance(providers, config),
   ];
-  const names = ["mode1", "mode2", "hybrid-4s", "hybrid-5", "hybrid-6", "grade2", "token-1", "nft-1", "sft-et-1"];
+  const names = ["mode1", "mode2", "hybrid-4s", "hybrid-5", "hybrid-6", "grade2", "token-1", "nft-1", "sft-et-1", "fungible-1", "nft-auth-1", "governance-1"];
   const only = new Set(String(process.env.SUITE_ONLY || "").split(",").map((s) => s.trim()).filter(Boolean));
   for (let i = 0; i < jobs.length; i += 1) {
     const name = names[i];

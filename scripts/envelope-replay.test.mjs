@@ -26,7 +26,7 @@ function fields(overrides = {}) {
   return {
     profile: pad("qvitrn-token-1"),
     versionWord,
-    chain: pad("preview"),
+    chain: pad("preprod"),
     contractId: pad("contract-a"),
     issuer: pad("issuer-a"),
     family: pad("fungible"),
@@ -82,14 +82,14 @@ test("an NFT call refuses a fungible family and leaves the owner", async () => {
   let ctx = (await session.contract.circuits.register(session.ctx, minter, nft.pureCircuits.keyOf(session.self, minter, secret))).context;
   const owner = pad("owner-a");
   ctx = (await session.contract.circuits.register(ctx, owner, nft.pureCircuits.keyOf(session.self, owner, secret))).context;
-  const tail = [pad("qvitrn"), minter, pad("preview"), session.self, pad("ed25519"), pad("nft"), 1n];
+  const tail = [pad("qvitrn"), minter, pad("preprod"), session.self, pad("ed25519"), pad("nft"), 1n];
   const state = () => view(nft.ledger, ctx).stateOf.lookup(minter);
   const nonce = () => view(nft.ledger, ctx).nonceOf.lookup(minter);
   ctx = (await session.contract.circuits.createCollection(ctx, pad("col-a"), 2n, state(), nonce(), ...tail)).context;
   ctx = (await session.contract.circuits.mint(ctx, pad("col-a"), 1n, owner, state(), nonce(), ...tail)).context;
   const key = nft.pureCircuits.tokenKey(pad("col-a"), 1n);
   const before = hex(view(nft.ledger, ctx).owners.lookup(key));
-  const badFamily = [pad("qvitrn"), minter, pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n];
+  const badFamily = [pad("qvitrn"), minter, pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n];
   await assert.rejects(
     () => session.contract.circuits.transfer(ctx, owner, minter, pad("col-a"), 1n, view(nft.ledger, ctx).stateOf.lookup(owner), view(nft.ledger, ctx).nonceOf.lookup(owner), ...badFamily),
     /family/,
@@ -105,25 +105,25 @@ test("an SFT call refuses another chain word and an ET call refuses a collection
   let ctx = session.ctx;
   ctx = (await session.contract.circuits.register(ctx, registrar, sft.pureCircuits.keyOf(session.self, registrar, secret))).context;
   ctx = (await session.contract.circuits.register(ctx, user, sft.pureCircuits.keyOf(session.self, user, secret))).context;
-  const lots = [pad("qvitrn"), registrar, pad("preview"), session.self, pad("ed25519"), pad("sft"), 1n];
+  const lots = [pad("qvitrn"), registrar, pad("preprod"), session.self, pad("ed25519"), pad("sft"), 1n];
   const state = () => view(sft.ledger, ctx).stateOf.lookup(registrar);
   const nonce = () => view(sft.ledger, ctx).nonceOf.lookup(registrar);
   ctx = (await session.contract.circuits.mintLot(ctx, pad("col-a"), 1n, registrar, 5n, state(), nonce(), ...lots)).context;
   const before = view(sft.ledger, ctx).lots.lookup(sft.pureCircuits.lotKey(registrar, pad("col-a"), 1n));
-  const preprod = [pad("qvitrn"), registrar, pad("preprod"), session.self, pad("ed25519"), pad("sft"), 1n];
+  const wrongChain = [pad("qvitrn"), registrar, pad("preview"), session.self, pad("ed25519"), pad("sft"), 1n];
   await assert.rejects(
-    () => session.contract.circuits.transferLot(ctx, registrar, user, pad("col-a"), 1n, 1n, state(), nonce(), ...preprod),
+    () => session.contract.circuits.transferLot(ctx, registrar, user, pad("col-a"), 1n, 1n, state(), nonce(), ...wrongChain),
     /chain/,
   );
   assert.equal(view(sft.ledger, ctx).lots.lookup(sft.pureCircuits.lotKey(registrar, pad("col-a"), 1n)), before);
-  const et = [pad(""), pad("qvitrn"), registrar, pad("preview"), session.self, pad("ed25519"), pad("et"), 1n];
-  const asLot = [pad("col-a"), pad("qvitrn"), registrar, pad("preview"), session.self, pad("ed25519"), pad("et"), 1n];
+  const et = [pad(""), pad("qvitrn"), registrar, pad("preprod"), session.self, pad("ed25519"), pad("et"), 1n];
+  const asLot = [pad("col-a"), pad("qvitrn"), registrar, pad("preprod"), session.self, pad("ed25519"), pad("et"), 1n];
   await assert.rejects(
     () => session.contract.circuits.registerType(ctx, pad("deed"), 1n, state(), nonce(), ...asLot),
     /collection/,
   );
   ctx = (await session.contract.circuits.registerType(ctx, pad("deed"), 1n, state(), nonce(), ...et)).context;
-  const fungibleFamily = [pad(""), pad("qvitrn"), registrar, pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n];
+  const fungibleFamily = [pad(""), pad("qvitrn"), registrar, pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n];
   await assert.rejects(
     () => session.contract.circuits.putRecord(ctx, pad("deed"), 1n, pad("rec-1"), pad("meta-1"), state(), nonce(), ...fungibleFamily),
     /family/,

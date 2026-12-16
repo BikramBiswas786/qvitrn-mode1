@@ -87,7 +87,7 @@ test("issue isolates assets and a refusal leaves the balances unchanged", async 
   const user = pad("user-a");
   let ctx = (await session.contract.circuits.register(session.ctx, minter, pureCircuits.keyOf(session.self, minter, secret))).context;
   ctx = (await session.contract.circuits.register(ctx, user, pureCircuits.keyOf(session.self, user, secret))).context;
-  const base = [pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n];
+  const base = [pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n];
   const call = (name, amount, cap, previous, nonce, replace = {}) => {
     const fields = {
       issuer: base[0],
@@ -121,7 +121,7 @@ test("issue isolates assets and a refusal leaves the balances unchanged", async 
     const book = view(ledger, ctx).balances;
     return book.member(slot) ? book.lookup(slot) : 0n;
   };
-  await assert.rejects(() => call("alpha", 1n, 10n, pad("state-0"), 0n, { chain: pad("preprod") }), /chain/);
+  await assert.rejects(() => call("alpha", 1n, 10n, pad("state-0"), 0n, { chain: pad("preview") }), /chain/);
   await assert.rejects(() => call("alpha", 1n, 10n, pad("state-0"), 0n, { family: pad("nft") }), /family/);
   await assert.rejects(() => call("alpha", 1n, 10n, pad("state-0"), 0n, { issuer: pad("issuer-b") }), /issuer/);
   await assert.rejects(() => call("alpha", 1n, 10n, pad("state-0"), 0n, { version: 0n }), /version/);
@@ -139,7 +139,7 @@ test("issue isolates assets and a refusal leaves the balances unchanged", async 
   assert.equal(held(minter, "beta"), 7n);
   ctx = (await session.contract.circuits.transfer(
     ctx, minter, user, pad("alpha"), 1n,
-    pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n,
+    pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n,
     previous(), nonce(),
   )).context;
   assert.equal(held(minter, "alpha"), 3n);
@@ -149,7 +149,7 @@ test("issue isolates assets and a refusal leaves the balances unchanged", async 
     () =>
       session.contract.circuits.transfer(
         ctx, user, minter, pad("beta"), 1n,
-        pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n,
+        pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n,
         view(ledger, ctx).cursor.lookup(user), view(ledger, ctx).nonceOf.lookup(user),
       ),
     /underflow/,
@@ -158,7 +158,7 @@ test("issue isolates assets and a refusal leaves the balances unchanged", async 
   ctx = (
     await session.contract.circuits.burn(
       ctx, minter, pad("alpha"), 1n,
-      pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n,
+      pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n,
       previous(), nonce(),
     )
   ).context;
@@ -208,7 +208,7 @@ test("rejected token-1 operations leave balances, supply, cursor, and nonce unch
   ctx = (await session.contract.circuits.register(ctx, user, pureCircuits.keyOf(session.self, user, secret))).context;
   const alpha = pureCircuits.assetId(pad("qvitrn-token-1"), pad("alpha"));
   const fields = () => [
-    pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n,
+    pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n,
     view(ledger, ctx).cursor.lookup(minter), view(ledger, ctx).nonceOf.lookup(minter),
   ];
   const held = (account, name) => {
@@ -247,7 +247,7 @@ test("rejected token-1 operations leave balances, supply, cursor, and nonce unch
   await unchanged(() => session.contract.circuits.issue(ctx, pad("alpha"), 1n, 0n, ...fields()), /cap/);
   ctx = (await session.contract.circuits.issue(ctx, pad("alpha"), 4n, 10n, ...fields())).context;
   ctx = (await session.contract.circuits.issue(ctx, pad("beta"), 7n, 8n, ...fields())).context;
-  const auth = (cursor, nonce) => [pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n, cursor, nonce];
+  const auth = (cursor, nonce) => [pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n, cursor, nonce];
   const minterCursor = () => view(ledger, ctx).cursor.lookup(minter);
   const minterNonce = () => view(ledger, ctx).nonceOf.lookup(minter);
   const userCursor = () => view(ledger, ctx).cursor.lookup(user);
@@ -275,42 +275,42 @@ test("rejected token-1 operations leave balances, supply, cursor, and nonce unch
   await unchanged(
     () => session.contract.circuits.transfer(
       ctx, minter, user, pad("alpha"), 1n,
-      pad("issuer-b"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n, minterCursor(), minterNonce(),
+      pad("issuer-b"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n, minterCursor(), minterNonce(),
     ),
     /issuer/,
   );
   await unchanged(
     () => session.contract.circuits.burn(
       ctx, minter, pad("alpha"), 1n,
-      pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n, minterCursor(), minterNonce(),
+      pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 1n, minterCursor(), minterNonce(),
     ),
     /chain/,
   );
   await unchanged(
     () => session.contract.circuits.burn(
       ctx, minter, pad("alpha"), 1n,
-      pad("issuer-a"), pad("preview"), session.self, pad("ml-dsa-65"), pad("fungible"), 1n, minterCursor(), minterNonce(),
+      pad("issuer-a"), pad("preprod"), session.self, pad("ml-dsa-65"), pad("fungible"), 1n, minterCursor(), minterNonce(),
     ),
     /verifier/,
   );
   await unchanged(
     () => session.contract.circuits.transfer(
       ctx, minter, user, pad("alpha"), 1n,
-      pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("nft"), 1n, minterCursor(), minterNonce(),
+      pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("nft"), 1n, minterCursor(), minterNonce(),
     ),
     /family/,
   );
   await unchanged(
     () => session.contract.circuits.transfer(
       ctx, minter, user, pad("alpha"), 1n,
-      pad("issuer-a"), pad("preview"), session.self, pad("ed25519"), pad("fungible"), 0n, minterCursor(), minterNonce(),
+      pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 0n, minterCursor(), minterNonce(),
     ),
     /version/,
   );
   await unchanged(
     () => session.contract.circuits.transfer(
       ctx, minter, user, pad("alpha"), 1n,
-      pad("issuer-a"), pad("preview"), pad("other-contract"), pad("ed25519"), pad("fungible"), 1n, minterCursor(), minterNonce(),
+      pad("issuer-a"), pad("preprod"), pad("other-contract"), pad("ed25519"), pad("fungible"), 1n, minterCursor(), minterNonce(),
     ),
     /contract/,
   );
