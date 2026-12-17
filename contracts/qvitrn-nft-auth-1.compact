@@ -13,6 +13,8 @@ witness nextSecret(): Bytes<32>;
 
 export ledger profileId: Bytes<32>;
 export ledger minterAccount: Bytes<32>;
+export ledger minterPk: Curve25519Point;
+export ledger networkName: Bytes<32>;
 export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
 export ledger edPk: Map<Bytes<32>, Curve25519Point>;
 export ledger nonceOf: Map<Bytes<32>, Uint<64>>;
@@ -20,11 +22,15 @@ export ledger stateOf: Map<Bytes<32>, Bytes<32>>;
 export ledger owners: Map<Bytes<32>, Bytes<32>>;
 export ledger attached: Map<Bytes<32>, Bytes<32>>;
 
-constructor(minter: Bytes<32>) {
+constructor(minter: Bytes<32>, minterKey: Curve25519Point, network: Bytes<32>) {
   const minterPublic = disclose(minter);
+  const networkPublic = disclose(network);
   assert(minterPublic != pad(32, ""), "minter");
+  assert(networkPublic != pad(32, ""), "network");
   profileId = pad(32, "qvitrn-nft-auth-1");
   minterAccount = minterPublic;
+  minterPk = disclose(minterKey);
+  networkName = networkPublic;
 }
 
 export pure circuit tokenKey(collection: Bytes<32>, tokenId: Uint<64>): Bytes<32> {
@@ -81,13 +87,21 @@ export circuit selfOf(): Bytes<32> {
   return disclose(kernel.self().bytes);
 }
 
-export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>, pk: Curve25519Point): [] {
+export pure circuit registerMessage(contractId: Bytes<32>, account: Bytes<32>, keyHashIn: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-nft-auth-1-reg"), contractId, account, keyHashIn]);
+}
+
+export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>, sig: Ed25519Signature, pk: Curve25519Point): [] {
   const accountPublic = disclose(account);
   const keyPublic = disclose(keyHashIn);
   const here = disclose(kernel.self().bytes);
   assert(accountPublic != pad(32, ""), "account");
   assert(!keyHash.member(accountPublic), "registered");
   assert(keyOf(here, accountPublic, holderSecret()) == keyPublic, "auth");
+  assert(ed25519Verify<32>(registerMessage(here, accountPublic, keyPublic), sig, pk), "signature");
+  if (accountPublic == minterAccount) {
+    assert(pk == minterPk, "minter key");
+  }
   keyHash.insert(accountPublic, keyPublic);
   edPk.insert(accountPublic, disclose(pk));
   nonceOf.insert(accountPublic, 0);

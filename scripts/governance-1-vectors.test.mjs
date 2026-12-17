@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import * as runtime from "@midnight-ntwrk/compact-runtime";
 import { pad, start, view, witness } from "./lib/circuit-session.mjs";
+import { pinPoint, signPin } from "./lib/ed25519-pin.mjs";
 
 if (!existsSync(new URL("../managed/gov1/contract/index.js", import.meta.url))) {
   const compiled = spawnSync("compact", ["compile", "--skip-zk", "contracts/qvitrn-governance-1.compact", "managed/gov1"], { stdio: "inherit" });
@@ -16,10 +17,11 @@ const secretB = pad("officer-b");
 const witnesses = { officerASecret: witness(secretA), officerBSecret: witness(secretB) };
 
 async function boot() {
-  const session = await start(Contract, witnesses, [pad("officer-a"), pad("officer-b"), pad("asset-a"), 25n]);
+  const session = await start(Contract, witnesses, [pad("officer-a"), pad("officer-b"), pad("asset-a"), 25n, pinPoint(), pinPoint(), pad("preprod")]);
   const keyA = pureCircuits.keyOf(session.self, pad("officer-a"), secretA);
   const keyB = pureCircuits.keyOf(session.self, pad("officer-b"), secretB);
-  const ctx = (await session.contract.circuits.enroll(session.ctx, keyA, keyB)).context;
+  const msg = pureCircuits.enrollMessage(session.self, keyA, keyB);
+  const ctx = (await session.contract.circuits.enroll(session.ctx, keyA, keyB, signPin(msg), signPin(msg), pinPoint(), pinPoint())).context;
   return { ...session, ctx };
 }
 

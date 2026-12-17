@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { pad, start, view, witness } from "./lib/circuit-session.mjs";
+import { pinPoint, registerArgs } from "./lib/ed25519-pin.mjs";
 import * as runtime from "@midnight-ntwrk/compact-runtime";
 
 if (!existsSync(new URL("../managed/fungible1/contract/index.js", import.meta.url))) {
@@ -17,11 +18,9 @@ const witnesses = { minterSecret: witness(secret), holderSecret: witness(secret)
 const wrong = { minterSecret: witness(pad("wrong-secret")), holderSecret: witness(pad("wrong-secret")) };
 
 async function registered() {
-  const session = await start(Contract, witnesses, [pad("qvitrn-fungible-1"), 1n, pad("issuer-a"), pad("minter-a")]);
-  const minterKey = pureCircuits.keyOf(session.self, pad("minter-a"), secret);
-  const userKey = pureCircuits.keyOf(session.self, pad("user-a"), secret);
-  let ctx = (await session.contract.circuits.register(session.ctx, pad("minter-a"), minterKey)).context;
-  ctx = (await session.contract.circuits.register(ctx, pad("user-a"), userKey)).context;
+  const session = await start(Contract, witnesses, [pad("qvitrn-fungible-1"), 1n, pad("issuer-a"), pad("minter-a"), pinPoint(), pad("preprod")]);
+  let ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(pureCircuits, session.self, pad("minter-a"), secret))).context;
+  ctx = (await session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, pad("user-a"), secret))).context;
   return { ...session, ctx };
 }
 

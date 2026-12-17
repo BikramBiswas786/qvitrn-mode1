@@ -231,12 +231,13 @@ export circuit spend(
     lots.insert(lot, disclose((held + amountPublic) as Uint<64>));
   }
   if (opPublic == sftMove) {
-    // Same account is not refused. Credit uses the balance read before the
-    // debit, then writes the same lot, so a self-move increases that lot.
-    // The empty committee cannot take a patched verifier key.
+    // Self-move is refused. A same-account credit that read the balance
+    // before the debit would increase the lot. The empty committee cannot
+    // take a patched verifier key.
     assert(tokenPublic != pad(32, ""), "token");
     assert(amountPublic > 0, "amount");
     assert(recipientPublic != pad(32, ""), "recipient");
+    assert(accountPublic != recipientPublic, "self-move");
     assert(keyHash.member(recipientPublic), "recipient key");
     const lot = lotOf(accountPublic, tokenPublic);
     const held = lots.member(lot) ? lots.lookup(lot) : 0;

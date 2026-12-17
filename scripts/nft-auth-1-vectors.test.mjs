@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { cellWitness, pad, start, view } from "./lib/circuit-session.mjs";
+import { pinPoint, registerArgs } from "./lib/ed25519-pin.mjs";
 
 if (!existsSync(new URL("../managed/nftauth1/contract/index.js", import.meta.url))) {
   const compiled = spawnSync("compact", ["compile", "--skip-zk", "contracts/qvitrn-nft-auth-1.compact", "managed/nftauth1"], { stdio: "inherit" });
@@ -42,10 +43,10 @@ function intent(self, asset, collection, tokenId, source, destination, previous,
 async function boot() {
   const cell = { current: pad("auth-secret"), next: pad("auth-next") };
   const witnesses = { holderSecret: cellWitness(cell, "current"), nextSecret: cellWitness(cell, "next") };
-  const session = await start(Contract, witnesses, [pad("minter-a")]);
+  const session = await start(Contract, witnesses, [pad("minter-a"), pinPoint(), pad("preprod")]);
   let ctx = session.ctx;
   for (const account of ["minter-a", "owner-a", "dest-a"]) {
-    ctx = (await session.contract.circuits.register(ctx, pad(account), pureCircuits.keyOf(session.self, pad(account), cell.current), pk)).context;
+    ctx = (await session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, pad(account), cell.current, pk))).context;
   }
   ctx = (await session.contract.circuits.grant(ctx, pad("col-a"), 1n, pad("owner-a"))).context;
   ctx = (await session.contract.circuits.grant(ctx, pad("col-b"), 1n, pad("owner-a"))).context;

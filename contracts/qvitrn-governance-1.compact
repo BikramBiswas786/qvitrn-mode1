@@ -17,6 +17,9 @@ export ledger threshold: Uint<64>;
 export ledger locked: Boolean;
 export ledger officerA: Bytes<32>;
 export ledger officerB: Bytes<32>;
+export ledger officerAPk: Curve25519Point;
+export ledger officerBPk: Curve25519Point;
+export ledger networkName: Bytes<32>;
 export ledger keyA: Bytes<32>;
 export ledger keyB: Bytes<32>;
 export ledger balances: Map<Bytes<32>, Uint<64>>;
@@ -26,25 +29,33 @@ constructor(
   nameA: Bytes<32>,
   nameB: Bytes<32>,
   assetName: Bytes<32>,
-  openingBalance: Uint<64>
+  openingBalance: Uint<64>,
+  pkA: Curve25519Point,
+  pkB: Curve25519Point,
+  network: Bytes<32>
 ) {
   const a = disclose(nameA);
   const b = disclose(nameB);
   const assetPublic = disclose(assetName);
   const balancePublic = disclose(openingBalance);
+  const networkPublic = disclose(network);
   assert(a != pad(32, ""), "officer");
   assert(b != pad(32, ""), "officer");
   assert(a != b, "same officer");
   assert(assetPublic != pad(32, ""), "asset");
+  assert(networkPublic != pad(32, ""), "network");
   profileVersion = 1;
   verifierVersion = 1;
   threshold = 2;
   locked = false;
   officerA = a;
   officerB = b;
+  officerAPk = disclose(pkA);
+  officerBPk = disclose(pkB);
   keyA = pad(32, "");
   keyB = pad(32, "");
   nonceOf = 0;
+  networkName = networkPublic;
   balances.insert(assetPublic, balancePublic);
 }
 
@@ -61,7 +72,11 @@ export circuit selfOf(): Bytes<32> {
   return disclose(kernel.self().bytes);
 }
 
-export circuit enroll(keyAIn: Bytes<32>, keyBIn: Bytes<32>): [] {
+export pure circuit enrollMessage(contractId: Bytes<32>, a: Bytes<32>, b: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-governance-1-enroll"), contractId, a, b]);
+}
+
+export circuit enroll(keyAIn: Bytes<32>, keyBIn: Bytes<32>, sigA: Ed25519Signature, sigB: Ed25519Signature, pkA: Curve25519Point, pkB: Curve25519Point): [] {
   const a = officerA;
   const b = officerB;
   const here = disclose(kernel.self().bytes);
@@ -71,6 +86,11 @@ export circuit enroll(keyAIn: Bytes<32>, keyBIn: Bytes<32>): [] {
   assert(keyOf(here, a, officerASecret()) == nextA, "auth");
   assert(keyOf(here, b, officerBSecret()) == nextB, "auth");
   assert(nextA != nextB, "same officer");
+  assert(pkA == officerAPk, "officer A key");
+  assert(pkB == officerBPk, "officer B key");
+  const msg = enrollMessage(here, nextA, nextB);
+  assert(ed25519Verify<32>(msg, sigA, pkA), "signature A");
+  assert(ed25519Verify<32>(msg, sigB, pkB), "signature B");
   keyA = nextA;
   keyB = nextB;
 }
