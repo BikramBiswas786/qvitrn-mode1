@@ -47,7 +47,9 @@ On the Koios Preprod fixture the checker accepts 8 blocks, heights 5535988 throu
 
 Koios `block_info` did not return header CBOR, a VRF proof, or a KES signature. Linkage is `parent_hash` plus height and slot direction. A raw BLAKE2b-256 header hash is tested only on bodies this crate hashes itself. At fetch time the tip had 1617 confirmations, which is under `k = 2160`.
 
-There is no SP1 guest and no RISC Zero guest in this repository. Installing either prover on a 4 GB machine, and then proving VRF bytes the indexer did not return, would be a mock. `evidence/ouroboros-check.json` says `stark: false`.
+There is no SP1 proof. Succinct's own table says local SP1 proving wants 8 GB for a mock or network proof and 16 GB for a core proof. This host has 4,024,312 kB and `swapon` is not permitted, so that prover was not started.
+
+A RISC Zero proof was produced. `r0vm` 3.2.0, `RISC0_DEV_MODE=0`, segment limit 2^16. The guest checks the same Koios fixture the native checker checks: eight parent hashes link, heights step by one, slots increase, and the recovery transaction string is in the tip's transaction list. It then commits `keccak256(midnightBound || tip)`. Peak RSS of `r0vm` stayed near 582 MB. A second process loaded the receipt file and `receipt.verify` accepted image id `4945ce5b666115a2df13a3cf4fbf61bd346bd6419f0fbe154189d94d1be20c26`. The journal is `f503313edda9a1a55261a4e9df78b859fc2be4c3643ed6a78b731d0c6bd4000e`. The bincode receipt is 873,104 bytes, sha256 `20b14f83f1f964cd899e66c654264b627f3d28f89ebaec4e803e12c17062b72b`. The seal itself is 218,076 bytes plus the 32-byte journal. It is a STARK of that guest. It is not a Praos VRF check, not a KES check, and not a hash of header CBOR, because Koios did not return those bytes. `qvitrn-zk-bridge` does not verify this receipt. It only checks that the journal equals `keccak256(bound || blockHash)`, which anyone who knows those two public values can satisfy. Source and the receipt are in `receipt-escrow` under `coprocessor/ouroboros-risc0/` and `evidence/risc0-header-receipt.bin`.
 
 ## Pod D — Compact journal gate, keys generated
 
