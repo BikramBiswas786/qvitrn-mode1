@@ -12,6 +12,6 @@
   "instructions": 7402,
   "zkir_sha256": "1171794d1527dbf401f2da0f51263c05cab4bd812af81beb05b7f0256c553aee",
   "zkir_bytes": 785968,
-  "keys": "not generated in this run; compact compile --skip-zk",
+  "keys": "not generated; zkir-v3 compile was killed at 3258656 kB RSS on a 4024312 kB host with no swap. See xmss-keccak-keygen.json",
   "proof_system": "elliptic-curve SNARK (Compact). The signature check itself is Keccak-256 Winternitz plus a height-10 Merkle path."
 }

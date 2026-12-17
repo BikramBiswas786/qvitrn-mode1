@@ -20,7 +20,9 @@ Height 10, Winternitz `w = 16`, 67 chains (64 message nibbles plus 3 checksum ni
 
 1026 is `67 × 15` chain steps, plus 20 Merkle hashes (both orders at each of 10 levels, then a select), plus 1 leaf. The earlier "~550 calls" estimate counted one hash per level and fewer unrolled chain steps. The opcode count is the one that compiled.
 
-A full `compact compile` of this circuit was not run. One thousand Keccak opcodes do not fit a proving-key attempt on this 4 GB machine, and a skip-zk ZKIR is a typecheck, not a proof. The proof system that would wrap this circuit is still the Compact elliptic-curve SNARK. The signature relation is hash-based. The zero-knowledge wrapper is not.
+`zkir-v3 compile` was then run on that ZKIR. On this host (`MemTotal` 4,024,312 kB, `swapon` refused) RSS climbed from 447,068 kB to 3,258,656 kB in 72 seconds, about 38 MiB/s, and was still climbing. The process was killed there. `spend.prover` and `spend.verifier` were still 0 bytes. The circuit typechecks. Its proving key does not fit in 4 GiB, and the finished key size is unknown because keygen never reached a write. The same compiler did finish the 1-Keccak journal gate (prover 22,025,274 bytes). Numbers are in [docs/xmss-keccak-keygen.json](xmss-keccak-keygen.json).
+
+The proof system that would wrap this circuit is still the Compact elliptic-curve SNARK. The signature relation is hash-based. The zero-knowledge wrapper is not. Deployed Preview and Preprod contracts are unchanged and still use Ed25519 plus one preimage. This circuit does not replace them.
 
 ## Pod B — 4096-leaf WOTS accumulator on Cardano
 

@@ -1,0 +1,22 @@
+{
+  "tool": "zkir-v3 compile",
+  "compiler": "0.37.0",
+  "compiler_commit": "60d8bf03033698ffcad47d905f861fcfae639859",
+  "circuit": "spend",
+  "zkir": "/tmp/slh-out/zkir/spend.zkir",
+  "zkir_sha256": "1171794d1527dbf401f2da0f51263c05cab4bd812af81beb05b7f0256c553aee",
+  "keccak256_ops": 1026,
+  "host_mem_total_kb": 4024312,
+  "swap": "swapon failed: Operation not permitted",
+  "sample_seconds": 3,
+  "rss_kb_at_3s": 447068,
+  "rss_kb_at_kill": 3258656,
+  "seconds_to_kill": 72,
+  "growth": "about 38 MiB/s, still climbing",
+  "prover_bytes": 0,
+  "verifier_bytes": 0,
+  "result": "killed before any key bytes were written",
+  "fits_in_4gib": false,
+  "final_key_size": "unknown",
+  "comparison": "the 1-keccak journal gate in qvitrn-zk-bridge did finish keygen: prover 22025274 bytes"
+}
