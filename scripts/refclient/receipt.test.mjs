@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { start, view, witness } from "../lib/circuit-session.mjs";
+import { registerArgs } from "../lib/ed25519-pin.mjs";
 import { canonical, pad32, receiptHash, refusal, serialize, wordOf } from "./receipt.mjs";
 
 function compiled(source, out) {
@@ -100,7 +101,7 @@ test("token-1 refuses the field the reference client names and leaves the balanc
     { pqSecret: witness(secret), nextSecret: witness(pad32("next")) },
     [pad32("qvitrn-token-1"), 1n, pad32("issuer-a"), { x: point.x, y: point.y }, minter],
   );
-  let ctx = (await session.contract.circuits.register(session.ctx, minter, token.pureCircuits.keyOf(session.self, minter, secret))).context;
+  let ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(token.pureCircuits, session.self, minter, secret))).context;
   const book = () => view(token.ledger, ctx);
   const asset = token.pureCircuits.assetId(pad32("qvitrn-token-1"), pad32("alpha"));
   const slot = token.pureCircuits.balanceKey(minter, asset);
@@ -117,7 +118,7 @@ test("token-1 refuses the field the reference client names and leaves the balanc
     protocol: "qvitrn",
     profile: "qvitrn-token-1",
     version: 1,
-    chain: "preview",
+    chain: "preprod",
     contract: session.self,
     issuer: "issuer-a",
     family: "fungible",
@@ -139,7 +140,7 @@ test("token-1 refuses the field the reference client names and leaves the balanc
   const before = snap();
   const faults = [
     ["version", 2, "version", /version/],
-    ["chain", "preprod", "chain", /chain/],
+    ["chain", "preview", "chain", /chain/],
     ["contract", pad32("other-contract"), "contract", /contract/],
     ["verifier", "other", "verifier", /verifier/],
     ["family", "nft", "family", /family/],

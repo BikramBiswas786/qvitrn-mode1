@@ -42,9 +42,9 @@ export circuit spend(contractId: Bytes<32>, amount: Uint<64>): [] {
   const s = secret();
   const b = blinding();
   const here = disclose(contractId);
-  assert(here == kernel.self(), "wrong contract");
+  assert(here == disclose(kernel.self().bytes), "wrong contract");
   const cm = commitment(here, s, amount, b);
-  const nf = nullifier(s, cm);
+  const nf = disclose(nullifier(s, cm));
   assert(nullifiers.member(nf) == false, "spent nullifier");
   nullifiers.insert(nf, pad(32, "spent"));
 }

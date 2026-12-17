@@ -21,7 +21,7 @@ rule QuantumBreaksEd25519:
   [ Out(sig) ]
 
 lemma HashBindAgrees:
-  "All d #i #j. Bound(d) @ i & Bound(d) @ j ==> i = j"
+  "All d #i #j. Bound(d) @ i & Bound(d) @ j ==> #i = #j"
 
 lemma ClassicalBreakDoesNotOpenTheBind:
   "All s d #i #j. ClassicalBroken(s) @ i & Bound(d) @ j ==> not (s = d)"

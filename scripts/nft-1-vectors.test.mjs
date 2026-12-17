@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { pad, start, view, witness } from "./lib/circuit-session.mjs";
+import { pinPoint, registerArgs } from "./lib/ed25519-pin.mjs";
 
 if (!existsSync(new URL("../managed/nft1/contract/index.js", import.meta.url))) {
   const compiled = spawnSync("compact", ["compile", "--skip-zk", "contracts/qvitrn-nft-1.compact", "managed/nft1"], { stdio: "inherit" });
@@ -15,9 +16,8 @@ const minter = pad("minter-a");
 const env = (self) => [pad("qvitrn"), minter, pad("preprod"), self, pad("ed25519"), pad("nft"), 1n];
 
 async function boot() {
-  const session = await start(Contract, { minterSecret: witness(secret) }, [minter]);
-  const key = pureCircuits.keyOf(session.self, minter, secret);
-  const ctx = (await session.contract.circuits.register(session.ctx, minter, key)).context;
+  const session = await start(Contract, { minterSecret: witness(secret) }, [minter, pinPoint()]);
+  const ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(pureCircuits, session.self, minter, secret))).context;
   return { ...session, ctx };
 }
 
@@ -59,8 +59,8 @@ test("a token cannot move across collections and a failed authorization leaves t
   const { contract, self, ctx: initial } = await boot();
   const ownerA = pad("owner-a");
   const ownerB = pad("owner-b");
-  let ctx = (await contract.circuits.register(initial, ownerA, pureCircuits.keyOf(self, ownerA, secret))).context;
-  ctx = (await contract.circuits.register(ctx, ownerB, pureCircuits.keyOf(self, ownerB, secret))).context;
+  let ctx = (await contract.circuits.register(initial, ...registerArgs(pureCircuits, self, ownerA, secret))).context;
+  ctx = (await contract.circuits.register(ctx, ...registerArgs(pureCircuits, self, ownerB, secret))).context;
   ctx = (await contract.circuits.createCollection(ctx, pad("col-a"), 2n, prev(ctx), nonce(ctx), ...env(self))).context;
   ctx = (await contract.circuits.createCollection(ctx, pad("col-b"), 2n, prev(ctx), nonce(ctx), ...env(self))).context;
   assert.equal(view(ledger, ctx).collectionSchema.lookup(pad("col-a")), 1n);

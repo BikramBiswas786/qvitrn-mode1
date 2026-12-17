@@ -398,7 +398,10 @@ async function runToken(providers, config) {
   const deployed = await deploy(providers, config, built, [pad("qvitrn-token-1"), 1n, issuer, ed.pk, account], "token1");
   const here = hereOf(deployed.address);
   const key = mod.pureCircuits.keyOf(here, account, open);
-  const registered = await call(providers, config, built, deployed.address, "token1", "register", [account, key]);
+  const message = mod.pureCircuits.registerMessage(here, account, key);
+  const registered = await call(providers, config, built, deployed.address, "token1", "register", [
+    account, key, sign(message, ed.seed), ed.pk,
+  ]);
   const issued = await call(providers, config, built, deployed.address, "token1", "issue", [
     pad("alpha"), 1n, 10n, issuer, pad("preprod"), here, pad("ed25519"), pad("fungible"), 1n, pad("state-0"), 0n,
   ]);
@@ -419,13 +422,17 @@ async function runNft(providers, config) {
   const mod = await import(join(dir, "contract", "index.js"));
   const open = fresh();
   hide(Buffer.from(open).toString("hex"));
+  const ed = edPair();
   const account = pad("minter-a");
   const built = compiled(mod, dir, { minterSecret: open }, "QvitrnNft1");
   bind(providers, config, dir);
-  const deployed = await deploy(providers, config, built, [account], "nft1");
+  const deployed = await deploy(providers, config, built, [account, ed.pk], "nft1");
   const here = hereOf(deployed.address);
   const key = mod.pureCircuits.keyOf(here, account, open);
-  const registered = await call(providers, config, built, deployed.address, "nft1", "register", [account, key]);
+  const message = mod.pureCircuits.registerMessage(here, account, key);
+  const registered = await call(providers, config, built, deployed.address, "nft1", "register", [
+    account, key, sign(message, ed.seed), ed.pk,
+  ]);
   const created = await call(providers, config, built, deployed.address, "nft1", "createCollection", [
     pad("collection-a"), 10n, pad("state-0"), 0n, pad("qvitrn"), account, pad("preprod"), here, pad("ed25519"), pad("nft"), 1n,
   ]);
@@ -438,16 +445,23 @@ async function runSft(providers, config) {
   const mod = await import(join(dir, "contract", "index.js"));
   const open = fresh();
   hide(Buffer.from(open).toString("hex"));
+  const ed = edPair();
   const account = pad("registrar-a");
   const built = compiled(mod, dir, { holderSecret: open }, "QvitrnSftEt1");
   bind(providers, config, dir);
-  const deployed = await deploy(providers, config, built, [account], "sftet1");
+  const deployed = await deploy(providers, config, built, [account, ed.pk], "sftet1");
   const here = hereOf(deployed.address);
   const key = mod.pureCircuits.keyOf(here, account, open);
-  const registered = await call(providers, config, built, deployed.address, "sftet1", "register", [account, key]);
+  const message = mod.pureCircuits.registerMessage(here, account, key);
+  const registered = await call(providers, config, built, deployed.address, "sftet1", "register", [
+    account, key, sign(message, ed.seed), ed.pk,
+  ]);
   const holder = pad("holder-a");
   const holderKey = mod.pureCircuits.keyOf(here, holder, open);
-  await call(providers, config, built, deployed.address, "sftet1", "register", [holder, holderKey]);
+  const holderMessage = mod.pureCircuits.registerMessage(here, holder, holderKey);
+  await call(providers, config, built, deployed.address, "sftet1", "register", [
+    holder, holderKey, sign(holderMessage, ed.seed), ed.pk,
+  ]);
   const minted = await call(providers, config, built, deployed.address, "sftet1", "mintLot", [
     pad("collection-a"), 1n, holder, 1n, pad("state-0"), 0n,
     pad("qvitrn"), account, pad("preprod"), here, pad("ed25519"), pad("sft"), 1n,

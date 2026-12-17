@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import * as runtime from "@midnight-ntwrk/compact-runtime";
 import { start, view, witness } from "./lib/circuit-session.mjs";
+import { registerArgs, pinPoint, signPin } from "./lib/ed25519-pin.mjs";
 
 if (!existsSync(new URL("../managed/token1/contract/index.js", import.meta.url))) {
   const compiled = spawnSync("compact", ["compile", "--skip-zk", "contracts/qvitrn-token-1.compact", "managed/token1"], { stdio: "inherit" });
@@ -85,8 +86,8 @@ test("issue isolates assets and a refusal leaves the balances unchanged", async 
   const session = await start(Contract, witnesses, [pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a")]);
   const minter = pad("minter-a");
   const user = pad("user-a");
-  let ctx = (await session.contract.circuits.register(session.ctx, minter, pureCircuits.keyOf(session.self, minter, secret))).context;
-  ctx = (await session.contract.circuits.register(ctx, user, pureCircuits.keyOf(session.self, user, secret))).context;
+  let ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(pureCircuits, session.self, minter, secret))).context;
+  ctx = (await session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, user, secret))).context;
   const base = [pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n];
   const call = (name, amount, cap, previous, nonce, replace = {}) => {
     const fields = {
@@ -168,10 +169,10 @@ test("issue isolates assets and a refusal leaves the balances unchanged", async 
   assert.equal(view(ledger, ctx).burned.lookup(pureCircuits.assetId(pad("qvitrn-token-1"), pad("alpha"))), 1n);
   await assert.rejects(() => call("alpha", 9n, 10n, previous(), nonce()), /supply/);
   await assert.rejects(() => call("alpha", 1n, 9n, previous(), nonce()), /cap/);
-  await assert.rejects(() => session.contract.circuits.authorizeMigration(ctx, 1n, pad("qvitrn-token-1")), /downgrade/);
-  await assert.rejects(() => session.contract.circuits.authorizeMigration(ctx, 2n, pad("qvitrn-token-0")), /profile/);
+  await assert.rejects(() => session.contract.circuits.authorizeMigration(ctx, 1n, pad("qvitrn-token-1"), signPin(pureCircuits.migrationMessage(pad("qvitrn-token-1"), 1n)), minterKey), /downgrade/);
+  await assert.rejects(() => session.contract.circuits.authorizeMigration(ctx, 2n, pad("qvitrn-token-0"), signPin(pureCircuits.migrationMessage(pad("qvitrn-token-0"), 2n)), minterKey), /profile/);
   assert.equal(view(ledger, ctx).migrationAuthorized, false);
-  ctx = (await session.contract.circuits.authorizeMigration(ctx, 2n, pad("qvitrn-token-1"))).context;
+  ctx = (await session.contract.circuits.authorizeMigration(ctx, 2n, pad("qvitrn-token-1"), signPin(pureCircuits.migrationMessage(pad("qvitrn-token-1"), 2n)), minterKey)).context;
   assert.equal(view(ledger, ctx).migrationAuthorized, true);
   assert.equal(held(minter, "alpha"), 2n);
   assert.equal(held(minter, "beta"), 7n);
@@ -204,8 +205,8 @@ test("rejected token-1 operations leave balances, supply, cursor, and nonce unch
   const minter = pad("minter-a");
   const user = pad("user-a");
   const stranger = pad("user-b");
-  let ctx = (await session.contract.circuits.register(session.ctx, minter, pureCircuits.keyOf(session.self, minter, secret))).context;
-  ctx = (await session.contract.circuits.register(ctx, user, pureCircuits.keyOf(session.self, user, secret))).context;
+  let ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(pureCircuits, session.self, minter, secret))).context;
+  ctx = (await session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, user, secret))).context;
   const alpha = pureCircuits.assetId(pad("qvitrn-token-1"), pad("alpha"));
   const fields = () => [
     pad("issuer-a"), pad("preprod"), session.self, pad("ed25519"), pad("fungible"), 1n,
@@ -239,7 +240,7 @@ test("rejected token-1 operations leave balances, supply, cursor, and nonce unch
     assert.deepEqual(snap(), before);
   };
   await unchanged(
-    () => session.contract.circuits.register(ctx, minter, pureCircuits.keyOf(session.self, minter, secret)),
+    () => session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, minter, secret)),
     /registered/,
   );
   await unchanged(() => session.contract.circuits.issue(ctx, pad(""), 1n, 10n, ...fields()), /asset/);
@@ -345,8 +346,8 @@ test("rejected token-1 operations leave balances, supply, cursor, and nonce unch
   assert.equal(held(minter, "beta"), 7n);
   await unchanged(() => session.contract.circuits.issue(ctx, pad("alpha"), 7n, 10n, ...fields()), /supply/);
   const beforeMigration = snap();
-  ctx = (await session.contract.circuits.authorizeMigration(ctx, 2n, pad("qvitrn-token-1"))).context;
-  ctx = (await session.contract.circuits.authorizeMigration(ctx, 3n, pad("qvitrn-token-1"))).context;
+  ctx = (await session.contract.circuits.authorizeMigration(ctx, 2n, pad("qvitrn-token-1"), signPin(pureCircuits.migrationMessage(pad("qvitrn-token-1"), 2n)), minterKey)).context;
+  ctx = (await session.contract.circuits.authorizeMigration(ctx, 3n, pad("qvitrn-token-1"), signPin(pureCircuits.migrationMessage(pad("qvitrn-token-1"), 3n)), minterKey)).context;
   const afterMigration = snap();
   assert.equal(afterMigration.migration, true);
   assert.equal(afterMigration.alpha, beforeMigration.alpha);
@@ -356,3 +357,28 @@ test("rejected token-1 operations leave balances, supply, cursor, and nonce unch
   assert.equal(afterMigration.minterNonce, beforeMigration.minterNonce);
   assert.equal(afterMigration.minterCursor, beforeMigration.minterCursor);
 });
+
+test("a stranger key cannot register the minter account or set the migration flag", async () => {
+  const secret = pad("secret");
+  const witnesses = { pqSecret: witness(secret), nextSecret: witness(pad("next")) };
+  const session = await start(Contract, witnesses, [pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a")]);
+  const minter = pad("minter-a");
+  const strangerSeed = new Uint8Array(32).fill(9);
+  const stranger = pinPoint(strangerSeed);
+  const key = pureCircuits.keyOf(session.self, minter, secret);
+  const message = pureCircuits.registerMessage(session.self, minter, key);
+  await assert.rejects(
+    () => session.contract.circuits.register(session.ctx, minter, key, signPin(message, strangerSeed), stranger),
+    /minter key/,
+  );
+  const registered = await session.contract.circuits.register(session.ctx, ...registerArgs(pureCircuits, session.self, minter, secret));
+  await assert.rejects(
+    () => session.contract.circuits.authorizeMigration(
+      registered.context, 2n, pad("qvitrn-token-1"),
+      signPin(pureCircuits.migrationMessage(pad("qvitrn-token-1"), 2n), new Uint8Array(32).fill(9)),
+      stranger,
+    ),
+    /minter key/,
+  );
+});
+

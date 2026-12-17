@@ -5,8 +5,11 @@ import CompactStandardLibrary;
 // Profile qvitrn-token-1, version 1. Mode 1 is not modified.
 // A balance key is the asset id and the account. Two assets do not share a number.
 // The chain word checked here is the literal "preprod", not a kernel chain id.
-// The verifier word is ed25519. This file does not check a lattice signature.
-// Not deployed.
+// register verifies an Ed25519 signature and pins minterPk for the constructor account.
+// issue, transfer, and burn still open with the Keccak preimage only. On those
+// paths the word "ed25519" is a label, not a signature check.
+// Live Preprod 4c021cbe was compiled before this pin. This source is the next deploy.
+// Not a lattice signature. Mode 1 is not modified.
 
 witness pqSecret(): Bytes<32>;
 witness nextSecret(): Bytes<32>;
@@ -186,13 +189,25 @@ circuit advance(account: Bytes<32>, previous: Bytes<32>, asset: Bytes<32>, amoun
   cursor.insert(disclose(account), disclose(nextState));
 }
 
-export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>): [] {
+export pure circuit registerMessage(contractId: Bytes<32>, account: Bytes<32>, keyHashIn: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-token-1-reg"), contractId, account, keyHashIn]);
+}
+
+export pure circuit migrationMessage(profile: Bytes<32>, nextVersion: Uint<64>): Bytes<32> {
+  return keccak256<Vector<3, Bytes<32>>>([pad(32, "qvitrn-token-1-migrate"), profile, wordOf(nextVersion)]);
+}
+
+export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>, sig: Ed25519Signature, pk: Curve25519Point): [] {
   const accountPublic = disclose(account);
   const keyPublic = disclose(keyHashIn);
   const here = disclose(kernel.self().bytes);
   assert(accountPublic != pad(32, ""), "account");
   assert(!keyHash.member(accountPublic), "registered");
   assert(keyOf(here, accountPublic, pqSecret()) == keyPublic, "auth");
+  assert(ed25519Verify<32>(registerMessage(here, accountPublic, keyPublic), sig, pk), "signature");
+  if (accountPublic == minterAccount) {
+    assert(pk == minterPk, "minter key");
+  }
   keyHash.insert(accountPublic, keyPublic);
   nonceOf.insert(accountPublic, 0);
   cursor.insert(accountPublic, disclose(pad(32, "state-0")));
@@ -289,9 +304,11 @@ export circuit burn(
   advance(senderPublic, previous, asset, amountPublic, nonce);
 }
 
-export circuit authorizeMigration(nextVersion: Uint<64>, profile: Bytes<32>): [] {
+export circuit authorizeMigration(nextVersion: Uint<64>, profile: Bytes<32>, sig: Ed25519Signature, pk: Curve25519Point): [] {
   assert(disclose(profile) == profileId, "profile");
   assert(disclose(profile) == profileOf(), "unknown profile");
   assert(disclose(nextVersion) > profileVersion, "downgrade");
+  assert(pk == minterPk, "minter key");
+  assert(ed25519Verify<32>(migrationMessage(profileId, disclose(nextVersion)), sig, pk), "signature");
   migrationAuthorized = true;
 }

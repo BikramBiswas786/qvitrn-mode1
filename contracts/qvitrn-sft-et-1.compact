@@ -15,6 +15,7 @@ export ledger profileId: Bytes<32>;
 export ledger profileVersion: Uint<64>;
 export ledger issuerCommitment: Bytes<32>;
 export ledger registrar: Bytes<32>;
+export ledger registrarPk: Curve25519Point;
 export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
 export ledger nonceOf: Map<Bytes<32>, Uint<64>>;
 export ledger stateOf: Map<Bytes<32>, Bytes<32>>;
@@ -28,10 +29,11 @@ export ledger recordSchema: Map<Bytes<32>, Uint<64>>;
 export ledger lifecycle: Map<Bytes<32>, Uint<64>>;
 export ledger usedCommitment: Map<Bytes<32>, Boolean>;
 
-constructor(registrarIn: Bytes<32>) {
+constructor(registrarIn: Bytes<32>, registrarKey: Curve25519Point) {
   const registrarPublic = disclose(registrarIn);
   assert(registrarPublic != pad(32, ""), "registrar");
   registrar = registrarPublic;
+  registrarPk = disclose(registrarKey);
   profileId = pad(32, "qvitrn-sft-et-1");
   profileVersion = 1;
   issuerCommitment = keccak256<Vector<3, Bytes<32>>>([
@@ -162,13 +164,21 @@ circuit bind(
   assert(bound == issuerCommitment, "issuer");
 }
 
-export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>): [] {
+export pure circuit registerMessage(contractId: Bytes<32>, account: Bytes<32>, keyHashIn: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-sft-et-1-reg"), contractId, account, keyHashIn]);
+}
+
+export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>, sig: Ed25519Signature, pk: Curve25519Point): [] {
   const accountPublic = disclose(account);
   const keyPublic = disclose(keyHashIn);
   const here = disclose(kernel.self().bytes);
   assert(accountPublic != pad(32, ""), "account");
   assert(!keyHash.member(accountPublic), "registered");
   assert(keyOf(here, accountPublic, holderSecret()) == keyPublic, "auth");
+  assert(ed25519Verify<32>(registerMessage(here, accountPublic, keyPublic), sig, pk), "signature");
+  if (accountPublic == registrar) {
+    assert(pk == registrarPk, "registrar key");
+  }
   keyHash.insert(accountPublic, keyPublic);
   nonceOf.insert(accountPublic, 0);
   stateOf.insert(accountPublic, disclose(pad(32, "state-0")));

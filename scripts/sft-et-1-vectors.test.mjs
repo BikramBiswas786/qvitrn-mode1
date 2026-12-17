@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { pad, start, view, witness } from "./lib/circuit-session.mjs";
+import { pinPoint, registerArgs } from "./lib/ed25519-pin.mjs";
 
 if (!existsSync(new URL("../managed/sftet1/contract/index.js", import.meta.url))) {
   const compiled = spawnSync("compact", ["compile", "--skip-zk", "contracts/qvitrn-sft-et-1.compact", "managed/sftet1"], { stdio: "inherit" });
@@ -17,10 +18,10 @@ const lotEnv = (self) => [pad("qvitrn"), registrar, pad("preprod"), self, pad("e
 const etEnv = (self) => [pad(""), pad("qvitrn"), registrar, pad("preprod"), self, pad("ed25519"), pad("et"), 1n];
 
 async function boot() {
-  const session = await start(Contract, { holderSecret: witness(secret) }, [registrar]);
+  const session = await start(Contract, { holderSecret: witness(secret) }, [registrar, pinPoint()]);
   let ctx = session.ctx;
-  ctx = (await session.contract.circuits.register(ctx, registrar, pureCircuits.keyOf(session.self, registrar, secret))).context;
-  ctx = (await session.contract.circuits.register(ctx, user, pureCircuits.keyOf(session.self, user, secret))).context;
+  ctx = (await session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, registrar, secret))).context;
+  ctx = (await session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, user, secret))).context;
   return { ...session, ctx };
 }
 

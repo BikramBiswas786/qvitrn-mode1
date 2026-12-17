@@ -16,7 +16,7 @@ How to test: [docs/testing/README.md](docs/testing/README.md) and [TESTING.md](T
 | hybrid-6 | Deployed. Address `58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df`. Locked empty before issue (run 48310650017). Register and issue 25 are run 48319799409. A self `sft-move` is refused by the circuit (L3). Indexed `register` verifier key matches a local Compact 0.37.0 compile of this source. |
 | Grade 2s | Deployed `949d4b7abd0008f71413d4d95c240e061faa168c69a052a4419fd7d29b42e5b6`. Run 48184541626. Maintenance is still one Schnorr key (length 1, threshold 1, counter 0). Not an immutable lock. The deploy maintenance key was not saved in the public artifact, so this committee cannot be replaced. register, propose, and confirm have not been sent. A mint is two transactions; each circuit is still one proof. The job was cancelled after the address was printed because the process did not exit. The indexer has the deploy. Do not deploy another copy. |
 | Audit | [docs/AUDIT.md](docs/AUDIT.md). Repo audit, not a third-party audit. |
-| Preprod | Not ready. |
+| Preprod | Indexed, not closed. The 16 December suite is on the indexer. The minter-name pin, the Ed25519 check on token-1 / nft-1 / sft-et-1 register, and the single maintenance key are still open on the contracts that are already deployed. Not mainnet. |
 | Institutional pilot | Not ready. Grade 2 `8d15ef41…` is one proof, not dual control. Grade 2s `949d4b7a…` is deployed, one key, not usable for governance. register, propose, and confirm have not been sent. |
 | Mainnet | Not authorized and not performed. |
 

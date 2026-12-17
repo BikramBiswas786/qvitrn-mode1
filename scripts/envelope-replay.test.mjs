@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { pad, start, view, witness } from "./lib/circuit-session.mjs";
 import { receiptOf } from "./lib/receipt.mjs";
+import { pinPoint, registerArgs } from "./lib/ed25519-pin.mjs";
 
 function compiled(source, out) {
   if (!existsSync(new URL(`../${out}/contract/index.js`, import.meta.url))) {
@@ -78,10 +79,10 @@ test("one receipt encoding is shared, and family or profile changes it", () => {
 test("an NFT call refuses a fungible family and leaves the owner", async () => {
   const secret = pad("nft-secret");
   const minter = pad("minter-a");
-  const session = await start(nft.Contract, { minterSecret: witness(secret) }, [minter]);
-  let ctx = (await session.contract.circuits.register(session.ctx, minter, nft.pureCircuits.keyOf(session.self, minter, secret))).context;
+  const session = await start(nft.Contract, { minterSecret: witness(secret) }, [minter, pinPoint()]);
+  let ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(nft.pureCircuits, session.self, minter, secret))).context;
   const owner = pad("owner-a");
-  ctx = (await session.contract.circuits.register(ctx, owner, nft.pureCircuits.keyOf(session.self, owner, secret))).context;
+  ctx = (await session.contract.circuits.register(ctx, ...registerArgs(nft.pureCircuits, session.self, owner, secret))).context;
   const tail = [pad("qvitrn"), minter, pad("preprod"), session.self, pad("ed25519"), pad("nft"), 1n];
   const state = () => view(nft.ledger, ctx).stateOf.lookup(minter);
   const nonce = () => view(nft.ledger, ctx).nonceOf.lookup(minter);
@@ -101,10 +102,10 @@ test("an SFT call refuses another chain word and an ET call refuses a collection
   const secret = pad("sft-secret");
   const registrar = pad("registrar");
   const user = pad("user-a");
-  const session = await start(sft.Contract, { holderSecret: witness(secret) }, [registrar]);
+  const session = await start(sft.Contract, { holderSecret: witness(secret) }, [registrar, pinPoint()]);
   let ctx = session.ctx;
-  ctx = (await session.contract.circuits.register(ctx, registrar, sft.pureCircuits.keyOf(session.self, registrar, secret))).context;
-  ctx = (await session.contract.circuits.register(ctx, user, sft.pureCircuits.keyOf(session.self, user, secret))).context;
+  ctx = (await session.contract.circuits.register(ctx, ...registerArgs(sft.pureCircuits, session.self, registrar, secret))).context;
+  ctx = (await session.contract.circuits.register(ctx, ...registerArgs(sft.pureCircuits, session.self, user, secret))).context;
   const lots = [pad("qvitrn"), registrar, pad("preprod"), session.self, pad("ed25519"), pad("sft"), 1n];
   const state = () => view(sft.ledger, ctx).stateOf.lookup(registrar);
   const nonce = () => view(sft.ledger, ctx).nonceOf.lookup(registrar);

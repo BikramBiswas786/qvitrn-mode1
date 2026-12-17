@@ -6,6 +6,7 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import * as runtime from "@midnight-ntwrk/compact-runtime";
 import { pad, start, view, witness } from "./lib/circuit-session.mjs";
 import { receiptOf } from "./lib/receipt.mjs";
+import { pinPoint, registerArgs } from "./lib/ed25519-pin.mjs";
 
 function compiled(source, out) {
   if (!existsSync(new URL(`../${out}/contract/index.js`, import.meta.url))) {
@@ -83,16 +84,16 @@ test("a copied authorization does not replay across profiles or families", async
     [pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, minter],
   );
   let tokenCtx = (
-    await tokenSession.contract.circuits.register(tokenSession.ctx, minter, token.pureCircuits.keyOf(tokenSession.self, minter, secret))
+    await tokenSession.contract.circuits.register(tokenSession.ctx, ...registerArgs(token.pureCircuits, tokenSession.self, minter, secret))
   ).context;
-  const nftSession = await start(nft.Contract, { minterSecret: witness(secret) }, [minter]);
+  const nftSession = await start(nft.Contract, { minterSecret: witness(secret) }, [minter, pinPoint()]);
   let nftCtx = (
-    await nftSession.contract.circuits.register(nftSession.ctx, minter, nft.pureCircuits.keyOf(nftSession.self, minter, secret))
+    await nftSession.contract.circuits.register(nftSession.ctx, ...registerArgs(nft.pureCircuits, nftSession.self, minter, secret))
   ).context;
   const registrar = pad("registrar");
-  const sftSession = await start(sft.Contract, { holderSecret: witness(secret) }, [registrar]);
+  const sftSession = await start(sft.Contract, { holderSecret: witness(secret) }, [registrar, pinPoint()]);
   let sftCtx = (
-    await sftSession.contract.circuits.register(sftSession.ctx, registrar, sft.pureCircuits.keyOf(sftSession.self, registrar, secret))
+    await sftSession.contract.circuits.register(sftSession.ctx, ...registerArgs(sft.pureCircuits, sftSession.self, registrar, secret))
   ).context;
 
   assert.notEqual(hex(token.pureCircuits.profileOf()), hex(nft.pureCircuits.profileOf()));
@@ -226,9 +227,9 @@ test("a copied authorization does not replay across profiles or families", async
 test("ET stays unregistered, then active, then retired, and is not deleted", async () => {
   const secret = pad("secret");
   const registrar = pad("registrar");
-  const session = await start(sft.Contract, { holderSecret: witness(secret) }, [registrar]);
+  const session = await start(sft.Contract, { holderSecret: witness(secret) }, [registrar, pinPoint()]);
   let ctx = (
-    await session.contract.circuits.register(session.ctx, registrar, sft.pureCircuits.keyOf(session.self, registrar, secret))
+    await session.contract.circuits.register(session.ctx, ...registerArgs(sft.pureCircuits, session.self, registrar, secret))
   ).context;
   const cursor = () => view(sft.ledger, ctx).stateOf.lookup(registrar);
   const nonce = () => view(sft.ledger, ctx).nonceOf.lookup(registrar);
