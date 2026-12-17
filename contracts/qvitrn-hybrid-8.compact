@@ -6,13 +6,17 @@ import CompactStandardLibrary;
 // Does not edit qvitrn-hybrid-3, qvitrn-grade2, or qvitrn-hybrid-6.
 // cm = keccak256(pad32("qvitrn-h8-cm") || contract || secret || wordOf(amount) || blinding)
 // nf = keccak256(pad32("qvitrn-h8-nf") || secret || cm)
+// Note membership + atomic rotation on spend.
 // Not compiled here unless Compact 0.37.0 is present. Not deployed.
 // The Compact proof is still an elliptic-curve zk-SNARK. This is not an on-chain lattice verifier.
 
 witness secret(): Bytes<32>;
 witness blinding(): Bytes<32>;
+witness nextSecret(): Bytes<32>;
+witness nextBlinding(): Bytes<32>;
 
-export ledger nullifiers: Map<Bytes<32>, Bytes<32>>;
+export ledger notes: Set<Bytes<32>>;
+export ledger spent: Set<Bytes<32>>;
 export ledger attestedKeel: Bytes<32>;
 
 export pure circuit wordOf(value: Uint<64>): Bytes<32> {
@@ -38,15 +42,31 @@ export pure circuit nullifier(secretIn: Bytes<32>, cm: Bytes<32>): Bytes<32> {
   return keccak256<Vector<3, Bytes<32>>>([pad(32, "qvitrn-h8-nf"), secretIn, cm]);
 }
 
-export circuit spend(contractId: Bytes<32>, amount: Uint<64>): [] {
+export circuit mintNote(contractId: Bytes<32>, amount: Uint<64>): [] {
   const s = secret();
   const b = blinding();
   const here = disclose(contractId);
   assert(here == disclose(kernel.self().bytes), "wrong contract");
   const cm = commitment(here, s, amount, b);
+  assert(notes.member(cm) == false, "note exists");
+  notes.insert(cm);
+}
+
+export circuit spend(contractId: Bytes<32>, amount: Uint<64>): [] {
+  const s = secret();
+  const b = blinding();
+  const ns = nextSecret();
+  const nb = nextBlinding();
+  const here = disclose(contractId);
+  assert(here == disclose(kernel.self().bytes), "wrong contract");
+  const cm = commitment(here, s, amount, b);
   const nf = disclose(nullifier(s, cm));
-  assert(nullifiers.member(nf) == false, "spent nullifier");
-  nullifiers.insert(nf, pad(32, "spent"));
+  assert(notes.member(cm) && spent.member(nf) == false, "note not fresh");
+  const nextCm = commitment(here, ns, amount, nb);
+  assert(nextCm != cm, "same note");
+  spent.insert(nf);
+  notes.insert(nextCm);
+  // original cm is left; callers may treat spent as the removal
 }
 
 export circuit attestBound(bound: Bytes<32>): [] {
