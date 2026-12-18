@@ -1,10 +1,10 @@
 {
   "network": "preprod",
-  "networkWord": "midnight-preprod",
+  "networkWord": "preprod",
   "unshieldedAddress": "mn_addr_preprod1lvnu0046c3t4cap64cvlc5xcq6xa3j76uj0lr9hs02g5ck05pd7qx4qhgk",
   "faucet": "https://midnight-tmnight-preprod.nethermind.dev/",
   "indexer": "https://indexer.preprod.shielded.tools/api/v4/graphql",
   "rpc": "wss://rpc.preprod.shielded.tools",
-  "funded": false,
-  "note": "Seed is mode 0600 outside git. One faucet drop starts the replacement deploy. Old Preprod contracts are not edited."
+  "funded": true,
+  "note": "Circuit constructor word is pad(\"preprod\"), not midnight-preprod. Seed is mode 0600 outside git. Old Preprod contracts are not edited. See evidence/preprod-network-word.json."
 }

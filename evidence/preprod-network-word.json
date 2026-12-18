@@ -1,0 +1,47 @@
+{
+  "network": "preprod",
+  "networkWord": "preprod",
+  "circuitWord": "preprod",
+  "notTheCircuitWord": "midnight-preprod",
+  "feeAddress": "mn_addr_preprod1lvnu0046c3t4cap64cvlc5xcq6xa3j76uj0lr9hs02g5ck05pd7qx4qhgk",
+  "faucetTx": "00f81a76a22050e9ca36d530caa00d4154168e1d330b1ecdca533c913de302c558",
+  "faucetHash": "5c7412f17ae0d76d16c78f0c5ad6e2afb97575ed9178307f89c89476d3b7a9e3",
+  "faucetBlock": 3894027,
+  "dustRegistrationTx": "0031352322c4d70864538bfc6d1908923ff6512cae3aa123e8813a0bf483182a0f",
+  "dustRegistrationHash": "409bb892163613cfde74e66b867623bb6524f6232ee404d7d74e572cc40e088a",
+  "dustRegistrationBlock": 3896218,
+  "wordOnlyContract": {
+    "address": "2f5e49c99ea2045c40c891abd7ec4f7109560f45361c0c11c0e57baaf0ed2272",
+    "deployTx": "00f913eafc372c3f44c1b33acfb02b5e835673701f68d1ed752d3a2404738b4c88",
+    "deployBlock": 3896316,
+    "deployHash": "d470f992a10fa5735912a9d60c54a55c4f641bb74458f22b6838d67a0f924644",
+    "onChainWord": "preprod",
+    "calls": "not submitted; the minter seed for this copy was not stored"
+  },
+  "address": "fb49dad0c92baf19c0064719ef1bb8bb6999dc8d4f597ed52f286c33de528344",
+  "deployTx": "00fa5d7380e3a8425bbb24e56bf00411520f41fdd59dc6dcc9e67c42bc5b8c59ad",
+  "deployBlock": 3896341,
+  "onChainWord": "preprod",
+  "verifierKeysMatchLocalCompile": true,
+  "verifierKeySha256": {
+    "register": "8aa917581ef314900c0bbea17419b19f40f17b08b147e46a740920d68fcd0ac5",
+    "issue": "415792f66ce62cf0169912a22a64cf37114f977433bab10fb0b97c08494acf5d",
+    "burn": "75613e4da2bf99787ce368c66923e16046a84c3cd8757c912a9147a84537c5d4",
+    "transfer": "46535cb9e7beb8984c14d8e096937c944512f86f5f2927d874fc27b20d8078a5"
+  },
+  "localCircuit": "token1-vectors 9/9 pass; issue with pad(\"preview\") is refused /chain/",
+  "registerProve": "not submitted; proof server OOM-killed at 2.45GB RSS on a 4GB host, wallet not resident",
+  "issueTx": null,
+  "previewSubmitted": false,
+  "oldCopies": "not edited",
+  "not": [
+    "ML-DSA",
+    "end-to-end post-quantum",
+    "mainnet",
+    "edited the old Preprod copies",
+    "FIPS",
+    "three people",
+    "register or issue indexed on the new contracts"
+  ],
+  "deployHash": "5016f1af668c239e881bb0e1f5eec841a1a9488667c2b6297a0bf55b73dff65e"
+}

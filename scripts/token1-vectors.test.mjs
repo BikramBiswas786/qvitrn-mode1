@@ -44,24 +44,28 @@ test("keyOf binds contract, account, and secret", () => {
   assert.notEqual(Buffer.from(key).toString("hex"), Buffer.from(pureCircuits.keyOf(contractId, account, pad("other"))).toString("hex"));
 });
 
-test("constructor accepts only profile qvitrn-token-1 version 1", async () => {
-  const accepted = await contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a"));
+test("constructor accepts only profile qvitrn-token-1 version 1 and a non-empty network word", async () => {
+  const accepted = await contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a"), pad("preprod"));
   assert.ok(accepted);
   await assert.rejects(
-    () => contract.initialState(runtime.createConstructorContext({}), pad(""), 1n, pad("issuer-a"), minterKey, pad("minter-a")),
+    () => contract.initialState(runtime.createConstructorContext({}), pad(""), 1n, pad("issuer-a"), minterKey, pad("minter-a"), pad("preprod")),
     /profile/,
   );
   await assert.rejects(
-    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-0"), 1n, pad("issuer-a"), minterKey, pad("minter-a")),
+    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-0"), 1n, pad("issuer-a"), minterKey, pad("minter-a"), pad("preprod")),
     /profile/,
   );
   await assert.rejects(
-    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-1"), 0n, pad("issuer-a"), minterKey, pad("minter-a")),
+    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-1"), 0n, pad("issuer-a"), minterKey, pad("minter-a"), pad("preprod")),
     /version/,
   );
   await assert.rejects(
-    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-1"), 1n, pad(""), minterKey, pad("minter-a")),
+    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-1"), 1n, pad(""), minterKey, pad("minter-a"), pad("preprod")),
     /issuer/,
+  );
+  await assert.rejects(
+    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a"), pad("")),
+    /network/,
   );
 });
 
@@ -83,7 +87,7 @@ test("two assets do not share a balance key", () => {
 test("issue isolates assets and a refusal leaves the balances unchanged", async () => {
   const secret = pad("secret");
   const witnesses = { pqSecret: witness(secret), nextSecret: witness(pad("next")) };
-  const session = await start(Contract, witnesses, [pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a")]);
+  const session = await start(Contract, witnesses, [pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a"), pad("preprod")]);
   const minter = pad("minter-a");
   const user = pad("user-a");
   let ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(pureCircuits, session.self, minter, secret))).context;
@@ -201,7 +205,7 @@ test("the Step 4 manifest stays a local record", async () => {
 test("rejected token-1 operations leave balances, supply, cursor, and nonce unchanged", async () => {
   const secret = pad("secret");
   const witnesses = { pqSecret: witness(secret), nextSecret: witness(pad("next")) };
-  const session = await start(Contract, witnesses, [pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a")]);
+  const session = await start(Contract, witnesses, [pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a"), pad("preprod")]);
   const minter = pad("minter-a");
   const user = pad("user-a");
   const stranger = pad("user-b");
@@ -361,7 +365,7 @@ test("rejected token-1 operations leave balances, supply, cursor, and nonce unch
 test("a stranger key cannot register the minter account or set the migration flag", async () => {
   const secret = pad("secret");
   const witnesses = { pqSecret: witness(secret), nextSecret: witness(pad("next")) };
-  const session = await start(Contract, witnesses, [pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a")]);
+  const session = await start(Contract, witnesses, [pad("qvitrn-token-1"), 1n, pad("issuer-a"), minterKey, pad("minter-a"), pad("preprod")]);
   const minter = pad("minter-a");
   const strangerSeed = new Uint8Array(32).fill(9);
   const stranger = pinPoint(strangerSeed);
