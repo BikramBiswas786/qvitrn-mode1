@@ -1,0 +1,26 @@
+name: public seats
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/committee/**
+      - .github/workflows/public-seats.yml
+permissions:
+  contents: read
+jobs:
+  seats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: three users, clerk cannot read the keys
+        run: node scripts/committee/public-seats.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: committee-public
+          path: evidence/committee-public.json
+          retention-days: 7

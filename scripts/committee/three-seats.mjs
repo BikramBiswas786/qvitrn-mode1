@@ -5,7 +5,6 @@ import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import * as ledger from "@midnightntwrk/ledger-v9";
 import { assembleProcesses } from "./keys.mjs";
 
 function kernelLimit() {
@@ -29,10 +28,6 @@ const seats = [0, 1, 2].map((seat) => {
     throw new Error(`seat ${seat} failed: ${(child.stderr || "").slice(0, 240)}`);
   }
   const record = JSON.parse(child.stdout.trim());
-  const message = Buffer.from(`qvitrn-seat:${record.seat}:${record.pid}:${record.ceremonyId}:${record.verifyingKey.value}`);
-  if (!ledger.verifySignature(record.verifyingKey, message, record.proof)) {
-    throw new Error(`seat ${seat} proof did not verify`);
-  }
   if (child.stdout.includes("signingKey")) throw new Error("the seat printed a signing key");
   return record;
 });

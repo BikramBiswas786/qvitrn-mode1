@@ -1,23 +1,23 @@
 {
-  "at": "2026-12-18T22:21:11.497Z",
+  "at": "2026-12-18T22:57:58.692Z",
   "seats": [
     {
       "seat": 0,
-      "pid": 2452,
-      "ceremonyId": "seat0-21e5f51fd41fb63a",
-      "verifyingKeySha256": "8e52d65473f6ee9470131c7b7652253f6b3c5516c928ff01335a63711e297ce2"
+      "pid": 2162,
+      "ceremonyId": "seat0-2b9ec26cacfb3717",
+      "verifyingKeySha256": "dbfbcf9059569a9c3c1ddcde948e518d26a7a1dc3e021d2050bbfef0bba0875e"
     },
     {
       "seat": 1,
-      "pid": 2459,
-      "ceremonyId": "seat1-4557392541f7c65f",
-      "verifyingKeySha256": "faa65265f679ec4a45b5cc2f00cfc48fdd24dd01cdeced7df7c552a3f2a1b552"
+      "pid": 2169,
+      "ceremonyId": "seat1-0e553f77afd7fffb",
+      "verifyingKeySha256": "83c20fc1b664d6d6ede20a279c2d52888597193abbb21cedff2bde48e980a64b"
     },
     {
       "seat": 2,
-      "pid": 2466,
-      "ceremonyId": "seat2-62e83a815b1487fe",
-      "verifyingKeySha256": "76cfbed9857359f7964e7d4622fd0a1136e7c7b63bc68d7dc3ead19bf85db572"
+      "pid": 2176,
+      "ceremonyId": "seat2-37b503602a2f498e",
+      "verifyingKeySha256": "04d613c7cd48772cbed8e519f23ae9b4b5f128462387881897afa91857d42894"
     }
   ],
   "proofsVerified": 3,

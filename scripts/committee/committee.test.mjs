@@ -14,6 +14,7 @@ import {
   assertCommittee,
   assembleCommittee,
   assembleSeats,
+  seatMessage,
   committeeKeySha256FromIndexerHex,
   committeeKeySha256FromVerifyingKey,
   generateCommittee,
@@ -50,18 +51,21 @@ test("a tampered share does not restore, and one share does not", () => {
 test("three uids assemble and one uid is refused", () => {
   const seats = [0, 1, 2].map((seat) => {
     const member = generateMember(`uid-seat-${seat}-ceremony`, seat);
-    return {
+    const record = {
       seat,
       uid: 1000 + seat,
+      pid: 2000 + seat,
       ceremonyId: member.ceremonyId,
       verifyingKey: member.verifyingKey,
-      proof: "aa".repeat(32),
     };
+    const proof = ledger.signData(member.signingKey, seatMessage(record));
+    return { ...record, proof: { tag: proof.tag, value: proof.value } };
   });
   assert.equal(assembleSeats(seats), true);
   assert.throws(() => assembleSeats(seats.map((seat) => ({ ...seat, uid: 1000 }))), /three users/);
   assert.throws(() => assembleSeats(seats.map((seat) => ({ ...seat, signingKey: { tag: "schnorr", value: "11".repeat(32) } }))), /signing key/);
   assert.throws(() => assembleSeats(seats.map((seat) => ({ ...seat, uid: 0 }))), /non-root/);
+  assert.throws(() => assembleSeats(seats.map((seat) => ({ ...seat, proof: { tag: "schnorr", value: "ab".repeat(64) } }))), /did not verify/);
 });
 
 test("a single invocation is refused for a production committee", () => {

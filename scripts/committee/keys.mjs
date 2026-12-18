@@ -138,6 +138,25 @@ export function generateMember(ceremonyId, seat) {
  * The assembled record is public. A signing key in it is a refusal, not a convenience.
  * Distinct Unix uids are required. Root is not a seat. One uid is one person, not three.
  */
+export function seatMessage(seat) {
+  return Buffer.from(
+    `qvitrn-seat:${seat.seat}:${seat.uid}:${seat.pid}:${seat.ceremonyId}:${seat.verifyingKey.value}`,
+  );
+}
+
+export function assertSeatProof(seat) {
+  if (!seat?.proof || seat.proof.tag !== "schnorr" || typeof seat.proof.value !== "string" || seat.proof.value.length < 32) {
+    throw new Error("REFUSED: the seat did not prove it holds the key");
+  }
+  let ok = false;
+  try {
+    ok = ledger.verifySignature(seat.verifyingKey, seatMessage(seat), seat.proof);
+  } catch {
+    ok = false;
+  }
+  if (!ok) throw new Error("REFUSED: the seat proof did not verify");
+}
+
 export function assembleSeats(seats) {
   if (!Array.isArray(seats) || seats.length !== 3) {
     throw new Error("REFUSED: three seats are required");
@@ -158,9 +177,6 @@ export function assembleSeats(seats) {
       throw new Error("REFUSED: a seat uid must be a non-root user");
     }
     if (![0, 1, 2].includes(seat.seat)) throw new Error("REFUSED: seat must be 0, 1 or 2");
-    if (typeof seat.proof !== "string" || seat.proof.length < 32) {
-      throw new Error("REFUSED: the seat did not prove it holds the key");
-    }
     ceremonies.add(seat.ceremonyId);
     uids.add(seat.uid);
     keys.add(seat.verifyingKey.value);
@@ -170,6 +186,7 @@ export function assembleSeats(seats) {
   if (uids.size !== 3) throw new Error("REFUSED: three seats must be three users, not one operator");
   if (keys.size !== 3) throw new Error("REFUSED: duplicate committee verifying key");
   if (indexes.size !== 3) throw new Error("REFUSED: the three seats must be 0, 1 and 2");
+  for (const seat of seats) assertSeatProof(seat);
   const authority = new ledger.ContractMaintenanceAuthority(
     seats.map((seat) => seat.verifyingKey),
     2,
@@ -202,9 +219,6 @@ export function assembleProcesses(seats) {
     }
     if (!Number.isInteger(seat.pid) || seat.pid <= 1) throw new Error("REFUSED: seat pid is not a process");
     if (![0, 1, 2].includes(seat.seat)) throw new Error("REFUSED: seat must be 0, 1 or 2");
-    if (!seat.proof || seat.proof.tag !== "schnorr" || typeof seat.proof.value !== "string" || seat.proof.value.length < 32) {
-      throw new Error("REFUSED: the seat did not prove it holds the key");
-    }
     ceremonies.add(seat.ceremonyId);
     pids.add(seat.pid);
     keys.add(seat.verifyingKey.value);
@@ -214,6 +228,7 @@ export function assembleProcesses(seats) {
   if (pids.size !== 3) throw new Error("REFUSED: three seats must be three processes, not one invocation");
   if (keys.size !== 3) throw new Error("REFUSED: duplicate committee verifying key");
   if (indexes.size !== 3) throw new Error("REFUSED: the three seats must be 0, 1 and 2");
+  for (const seat of seats) assertSeatProof(seat);
   const authority = new ledger.ContractMaintenanceAuthority(seats.map((seat) => seat.verifyingKey), 2, 0n);
   if (authority.threshold !== 2 || authority.committee.length !== 3) {
     throw new Error("REFUSED: ledger did not keep a 2-of-3 committee");
