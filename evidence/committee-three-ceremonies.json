@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-18T15:19:25.820Z",
+  "processes": 3,
+  "assembled": true,
+  "singleInvocationRefused": true,
+  "seats": [
+    {
+      "seat": 0,
+      "ceremonyId": "seat0-f973f85ed6db9993",
+      "verifyingKeySha256": "0c3be54b92ff572791d365c4e01fc408d3c1c6367ab6a7e7526f0f4adb47e75d"
+    },
+    {
+      "seat": 1,
+      "ceremonyId": "seat1-fc8bee7f26ef55bc",
+      "verifyingKeySha256": "96dd10acee112cab12e3c8351cb08c4d1f8f882482b294188e92a7159c75bed8"
+    },
+    {
+      "seat": 2,
+      "ceremonyId": "seat2-9ecf4d221c77923a",
+      "verifyingKeySha256": "a4f9376013265a2337df281c4f865fe78374095da492687ab82556f61eb65808"
+    }
+  ],
+  "note": "Three processes, one operator. Signing keys are mode 0600 outside git. This does not rewrite the historical hybrid-7 committee."
+}
