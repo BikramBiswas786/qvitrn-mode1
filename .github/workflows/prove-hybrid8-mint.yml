@@ -1,0 +1,86 @@
+name: prove hybrid-8 mint
+on:
+  workflow_dispatch:
+    inputs:
+      unproven_b64:
+        description: Base64 of the unproven mintNote call. Not a seed.
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: proof server
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 \
+            -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do
+            curl -sf http://127.0.0.1:6300/version && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:6300/version
+      - name: compact and mint key
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl:$PATH"
+          compact update 0.37.0
+          mkdir -p /tmp/h8
+          compact compile --skip-zk contracts/qvitrn-hybrid-8.compact /tmp/h8
+          ZKIR="$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl/zkir-v3"
+          mkdir -p /tmp/h8/keys /tmp/h8/zkir
+          tmp=$(mktemp -d)
+          mkdir -p "$tmp/zkir" "$tmp/keys"
+          cp /tmp/h8/zkir/mintNote.zkir "$tmp/zkir/"
+          "$ZKIR" compile-many "$tmp/zkir" "$tmp/keys"
+          cp "$tmp/keys/mintNote.prover" "$tmp/keys/mintNote.verifier" /tmp/h8/keys/
+          cp "$tmp/zkir/mintNote.bzkir" /tmp/h8/zkir/
+          python3 - << 'PY'
+          import hashlib
+          h = hashlib.sha256(open("/tmp/h8/keys/mintNote.verifier","rb").read()).hexdigest()
+          expect = "0338581eadca84925fd806000a82cffedd1e847d766fc18275cf288345d87e8a"
+          print("verifier", h)
+          if h != expect:
+              raise SystemExit("verifier does not match the deployed hybrid-8")
+          PY
+      - name: prove mintNote
+        env:
+          UNPROVEN_B64: ${{ inputs.unproven_b64 }}
+        run: |
+          npm install --no-save --silent \
+            @midnightntwrk/midnight-js-http-client-proof-provider@6.0.0 \
+            @midnightntwrk/midnight-js-node-zk-config-provider@6.0.0 \
+            @midnightntwrk/midnight-js-types@6.0.0
+          node --input-type=module << 'JS'
+          import { readFileSync, writeFileSync } from "node:fs";
+          const b64 = process.env.UNPROVEN_B64 || "";
+          if (b64.length < 100) throw new Error("unproven payload missing");
+          writeFileSync("unproven.bin", Buffer.from(b64, "base64"));
+          const { httpClientProofProvider } = await import("@midnightntwrk/midnight-js-http-client-proof-provider");
+          const { NodeZkConfigProvider } = await import("@midnightntwrk/midnight-js-node-zk-config-provider");
+          const { LedgerTransaction } = await import("@midnightntwrk/midnight-js-types");
+          const proof = httpClientProofProvider({
+            url: "http://127.0.0.1:6300",
+            zkConfigProvider: new NodeZkConfigProvider("/tmp/h8", { verify: "off" }),
+            timeout: 900_000,
+          });
+          const handle = LedgerTransaction.fromBytes("v9", "Unproven", new Uint8Array(readFileSync("unproven.bin")));
+          const proven = await proof.proveTx(handle);
+          const bytes = proven.serialize();
+          writeFileSync("proven.bin", Buffer.from(bytes));
+          console.log(JSON.stringify({ provenBytes: bytes.length }));
+          JS
+      - name: upload proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: hybrid8-mint-proof
+          path: proven.bin
+          retention-days: 3

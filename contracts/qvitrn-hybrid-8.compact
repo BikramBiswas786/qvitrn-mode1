@@ -48,13 +48,17 @@ export pure circuit nullifier(secretIn: Bytes<32>, cm: Bytes<32>): Bytes<32> {
   return keccak256<Vector<3, Bytes<32>>>([pad(32, "qvitrn-h8-nf"), disclose(secretIn), cm]);
 }
 
+export pure circuit mintMessage(contractId: Bytes<32>, amount: Uint<64>): Bytes<32> {
+  return keccak256<Vector<3, Bytes<32>>>([pad(32, "qvitrn-h8-mint"), contractId, wordOf(amount)]);
+}
+
 export circuit mintNote(contractId: Bytes<32>, amount: Uint<64>, sig: Ed25519Signature, pk: Curve25519Point): [] {
   assert(pk == minterPk, "minter");
   const s = secret();
   const b = blinding();
   const here = disclose(contractId);
   assert(here == disclose(kernel.self().bytes), "wrong contract");
-  const message = keccak256<Vector<3, Bytes<32>>>([pad(32, "qvitrn-h8-mint"), here, wordOf(disclose(amount))]);
+  const message = mintMessage(here, disclose(amount));
   assert(ed25519Verify<32>(message, sig, pk), "signature");
   const cm = commitment(here, s, amount, b);
   assert(notes.member(cm) == false, "note exists");
