@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - name: three users, clerk cannot read the keys
-        run: node scripts/committee/public-seats.mjs
+        run: sudo env PATH="$PATH" node scripts/committee/public-seats.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: committee-public
