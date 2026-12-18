@@ -22,13 +22,23 @@
     "edited the old Preprod copies",
     "FIPS",
     "three people",
-    "issue not yet submitted (local simulation cache)"
+    "ML-DSA",
+    "end-to-end post-quantum",
+    "mainnet",
+    "edited the old Preprod copies",
+    "FIPS",
+    "three people"
   ],
   "address": "fb49dad0c92baf19c0064719ef1bb8bb6999dc8d4f597ed52f286c33de528344",
   "deployTx": "00fa5d7380e3a8425bbb24e56bf00411520f41fdd59dc6dcc9e67c42bc5b8c59ad",
   "deployBlock": 3896341,
   "deployHash": "5016f1af668c239e881bb0e1f5eec841a1a9488667c2b6297a0bf55b73dff65e",
   "onChainWord": "preprod",
-  "registerProve": "submitted and indexed block 3896598 (GitHub runner prove + local dust balance)",
-  "issueStatus": "register indexed; issue unproven build blocked by local simulation cache of public state (on-chain keyHash is present)"
+  "issueTx": "00ad31d2784de81feecf360f865229aa9f274a5f331b1783aadbc0f5d48bf020d3",
+  "issueBlock": 3897533,
+  "issueHash": "287a184b0d10aa604f9c35ac2d050731ee43d30744ffb0d835f997ef935cef3e",
+  "issueStatus": "submitted and indexed block 3897533 (GitHub runner prove + local dust balance)",
+  "previewWordRefused": true,
+  "previewReason": "local circuit vectors refuse pad(\"preview\") with /chain/; on-chain issue with preprod succeeded",
+  "previewSubmitted": false
 }
