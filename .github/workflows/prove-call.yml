@@ -1,0 +1,67 @@
+name: prove one call (no wallet seed)
+# Proves a transaction that was built elsewhere. The wallet seed never
+# arrives. The unproven bytes come from a secret and are not printed.
+# The proven bytes leave as an encrypted artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: register or issue
+        required: true
+        default: register
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install
+        run: npm ci
+      - name: swap
+        run: |
+          sudo fallocate -l 8G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          free -h
+      - name: proof server 9.0.2
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
+          curl -sf http://127.0.0.1:6300/version
+      - name: compact 0.37.0 and token-1 keys
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl:$PATH"
+          compact update 0.37.0 || true
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-token-1.compact managed/token1 register issue burn transfer selfOf authorizeMigration
+          sha256sum managed/token1/keys/register.verifier managed/token1/keys/issue.verifier
+          echo "8aa917581ef314900c0bbea17419b19f40f17b08b147e46a740920d68fcd0ac5  managed/token1/keys/register.verifier" | sha256sum -c -
+          echo "415792f66ce62cf0169912a22a64cf37114f977433bab10fb0b97c08494acf5d  managed/token1/keys/issue.verifier" | sha256sum -c -
+      - name: prove
+        env:
+          UNPROVEN_B64: ${{ secrets.REGISTER_UNPROVEN }}
+          PROVE_PASSPHRASE: ${{ secrets.PROVE_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          set +x
+          umask 077
+          test -n "$UNPROVEN_B64"
+          test -n "$PROVE_PASSPHRASE"
+          printf '%s' "$UNPROVEN_B64" | base64 -d > /tmp/unproven.bin
+          echo "unproven bytes $(wc -c < /tmp/unproven.bin)"
+          node prove-file.mjs /tmp/unproven.bin /tmp/proven.bin
+          openssl enc -aes-256-cbc -salt -pbkdf2 -pass env:PROVE_PASSPHRASE -in /tmp/proven.bin -out "$RUNNER_TEMP/proven.enc"
+          echo "encrypted $(wc -c < "$RUNNER_TEMP/proven.enc")"
+          rm -f /tmp/unproven.bin /tmp/proven.bin
+      - name: upload encrypted proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: proven-enc
+          path: ${{ runner.temp }}/proven.enc
+          retention-days: 1
