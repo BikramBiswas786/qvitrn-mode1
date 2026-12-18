@@ -16,6 +16,7 @@ export ledger profileVersion: Uint<64>;
 export ledger issuerCommitment: Bytes<32>;
 export ledger registrar: Bytes<32>;
 export ledger registrarPk: Curve25519Point;
+export ledger networkName: Bytes<32>;
 export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
 export ledger nonceOf: Map<Bytes<32>, Uint<64>>;
 export ledger stateOf: Map<Bytes<32>, Bytes<32>>;
@@ -29,11 +30,13 @@ export ledger recordSchema: Map<Bytes<32>, Uint<64>>;
 export ledger lifecycle: Map<Bytes<32>, Uint<64>>;
 export ledger usedCommitment: Map<Bytes<32>, Boolean>;
 
-constructor(registrarIn: Bytes<32>, registrarKey: Curve25519Point) {
+constructor(registrarIn: Bytes<32>, registrarKey: Curve25519Point, network: Bytes<32>) {
   const registrarPublic = disclose(registrarIn);
   assert(registrarPublic != pad(32, ""), "registrar");
   registrar = registrarPublic;
   registrarPk = disclose(registrarKey);
+  networkName = disclose(network);
+  assert(networkName != pad(32, ""), "network");
   profileId = pad(32, "qvitrn-sft-et-1");
   profileVersion = 1;
   issuerCommitment = keccak256<Vector<3, Bytes<32>>>([
@@ -152,7 +155,7 @@ circuit bind(
   assert(disclose(protocol) == pad(32, "qvitrn"), "protocol");
   assert(profileId == profileOf(), "profile");
   assert(disclose(version) == profileVersion, "version");
-  assert(disclose(chain) == pad(32, "preprod"), "chain");
+  assert(disclose(chain) == networkName, "chain");
   assert(disclose(contractIn) == here, "contract");
   assert(disclose(verifier) == pad(32, "ed25519"), "verifier");
   assert(disclose(family) == expectFamily, "family");

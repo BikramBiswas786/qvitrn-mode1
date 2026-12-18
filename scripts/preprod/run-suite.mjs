@@ -395,7 +395,7 @@ async function runToken(providers, config) {
   const issuer = pad("issuer-a");
   const built = compiled(mod, dir, { pqSecret: open, nextSecret: next }, "QvitrnToken1");
   bind(providers, config, dir);
-  const deployed = await deploy(providers, config, built, [pad("qvitrn-token-1"), 1n, issuer, ed.pk, account], "token1");
+  const deployed = await deploy(providers, config, built, [pad("qvitrn-token-1"), 1n, issuer, ed.pk, account, pad("preprod")], "token1");
   const here = hereOf(deployed.address);
   const key = mod.pureCircuits.keyOf(here, account, open);
   const message = mod.pureCircuits.registerMessage(here, account, key);
@@ -426,7 +426,7 @@ async function runNft(providers, config) {
   const account = pad("minter-a");
   const built = compiled(mod, dir, { minterSecret: open }, "QvitrnNft1");
   bind(providers, config, dir);
-  const deployed = await deploy(providers, config, built, [account, ed.pk], "nft1");
+  const deployed = await deploy(providers, config, built, [account, ed.pk, pad("preprod")], "nft1");
   const here = hereOf(deployed.address);
   const key = mod.pureCircuits.keyOf(here, account, open);
   const message = mod.pureCircuits.registerMessage(here, account, key);
@@ -449,7 +449,7 @@ async function runSft(providers, config) {
   const account = pad("registrar-a");
   const built = compiled(mod, dir, { holderSecret: open }, "QvitrnSftEt1");
   bind(providers, config, dir);
-  const deployed = await deploy(providers, config, built, [account, ed.pk], "sftet1");
+  const deployed = await deploy(providers, config, built, [account, ed.pk, pad("preprod")], "sftet1");
   const here = hereOf(deployed.address);
   const key = mod.pureCircuits.keyOf(here, account, open);
   const message = mod.pureCircuits.registerMessage(here, account, key);
@@ -477,14 +477,18 @@ async function runFungible(providers, config) {
   const open = fresh();
   hide(Buffer.from(open).toString("hex"));
   const account = pad("minter-a");
+  const ed = edPair();
   const built = compiled(mod, dir, { minterSecret: open, holderSecret: open }, "QvitrnFungible1");
   bind(providers, config, dir);
-  const deployed = await deploy(providers, config, built, [pad("qvitrn-fungible-1"), 1n, pad("issuer-a"), account], "fungible1");
+  const deployed = await deploy(providers, config, built, [pad("qvitrn-fungible-1"), 1n, pad("issuer-a"), account, ed.pk, pad("preprod")], "fungible1");
   const here = hereOf(deployed.address);
   const key = mod.pureCircuits.keyOf(here, account, open);
-  const registered = await call(providers, config, built, deployed.address, "fungible1", "register", [account, key]);
+  const message = mod.pureCircuits.registerMessage(here, account, key);
+  const registered = await call(providers, config, built, deployed.address, "fungible1", "register", [
+    account, key, sign(message, ed.seed), ed.pk,
+  ]);
   const issued = await call(providers, config, built, deployed.address, "fungible1", "issue", [
-    pad("alpha"), 1n, 10n, pad("state-0"), 0n,
+    pad("alpha"), 1n, 10n, pad("state-0"), 0n, pad("preprod"),
   ]);
   const asset = mod.pureCircuits.assetId(pad("alpha"));
   const nextState = runtime.keccak256(new runtime.CompactTypeVector(5, bytes), [
@@ -510,13 +514,21 @@ async function runNftAuth(providers, config) {
   const owner = pad("owner-a");
   const built = compiled(mod, dir, { holderSecret: open, nextSecret: next }, "QvitrnNftAuth1");
   bind(providers, config, dir);
-  const deployed = await deploy(providers, config, built, [minter], "nftauth1");
+  const deployed = await deploy(providers, config, built, [minter, minterEd.pk, pad("preprod")], "nftauth1");
   const here = hereOf(deployed.address);
   const minterKey = mod.pureCircuits.keyOf(here, minter, open);
   const ownerKey = mod.pureCircuits.keyOf(here, owner, open);
-  const registered = await call(providers, config, built, deployed.address, "nftauth1", "register", [minter, minterKey, minterEd.pk]);
-  await call(providers, config, built, deployed.address, "nftauth1", "register", [owner, ownerKey, ownerEd.pk]);
-  const granted = await call(providers, config, built, deployed.address, "nftauth1", "grant", [pad("collection-a"), 1n, owner]);
+  const minterMessage = mod.pureCircuits.registerMessage(here, minter, minterKey);
+  const ownerMessage = mod.pureCircuits.registerMessage(here, owner, ownerKey);
+  const registered = await call(providers, config, built, deployed.address, "nftauth1", "register", [
+    minter, minterKey, sign(minterMessage, minterEd.seed), minterEd.pk,
+  ]);
+  await call(providers, config, built, deployed.address, "nftauth1", "register", [
+    owner, ownerKey, sign(ownerMessage, ownerEd.seed), ownerEd.pk,
+  ]);
+  const granted = await call(providers, config, built, deployed.address, "nftauth1", "grant", [
+    pad("collection-a"), 1n, owner, pad("preprod"),
+  ]);
   if (!granted.indexed) throw new Error("nft-auth-1 grant is not indexed");
   return { address: deployed.address, deployTx: deployed.tx, registerTx: registered.tx, grantTx: granted.tx, indexed: true };
 }
@@ -530,14 +542,19 @@ async function runGovernance(providers, config) {
   hide(Buffer.from(secretB).toString("hex"));
   const nameA = pad("officer-a");
   const nameB = pad("officer-b");
+  const edA = edPair();
+  const edB = edPair();
   const built = compiled(mod, dir, { officerASecret: secretA, officerBSecret: secretB }, "QvitrnGovernance1");
   bind(providers, config, dir);
-  const deployed = await deploy(providers, config, built, [nameA, nameB, pad("asset-a"), 1n], "gov1");
+  const deployed = await deploy(providers, config, built, [nameA, nameB, pad("asset-a"), 1n, edA.pk, edB.pk, pad("preprod")], "gov1");
   const here = hereOf(deployed.address);
   const keyA = mod.pureCircuits.keyOf(here, nameA, secretA);
   const keyB = mod.pureCircuits.keyOf(here, nameB, secretB);
-  const enrolled = await call(providers, config, built, deployed.address, "gov1", "enroll", [keyA, keyB]);
-  const locked = await call(providers, config, built, deployed.address, "gov1", "lock", [0n]);
+  const message = mod.pureCircuits.enrollMessage(here, keyA, keyB);
+  const enrolled = await call(providers, config, built, deployed.address, "gov1", "enroll", [
+    keyA, keyB, sign(message, edA.seed), sign(message, edB.seed), edA.pk, edB.pk,
+  ]);
+  const locked = await call(providers, config, built, deployed.address, "gov1", "lock", [0n, pad("preprod")]);
   if (!locked.indexed) throw new Error("governance-1 lock is not indexed");
   return { address: deployed.address, deployTx: deployed.tx, enrollTx: enrolled.tx, lockTx: locked.tx, indexed: true };
 }

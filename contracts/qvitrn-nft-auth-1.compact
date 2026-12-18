@@ -108,12 +108,13 @@ export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>, sig: Ed25519Si
   stateOf.insert(accountPublic, disclose(pad(32, "state-0")));
 }
 
-export circuit grant(collection: Bytes<32>, tokenId: Uint<64>, owner: Bytes<32>): [] {
+export circuit grant(collection: Bytes<32>, tokenId: Uint<64>, owner: Bytes<32>, chain: Bytes<32>): [] {
   const collectionPublic = disclose(collection);
   const ownerPublic = disclose(owner);
   const id = tokenKey(collectionPublic, disclose(tokenId));
   const here = disclose(kernel.self().bytes);
   assert(collectionPublic != pad(32, ""), "collection");
+  assert(disclose(chain) == networkName, "chain");
   assert(disclose(tokenId) > 0, "token");
   assert(ownerPublic != pad(32, ""), "owner");
   assert(!owners.member(id), "duplicate");

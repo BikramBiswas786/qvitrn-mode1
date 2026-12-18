@@ -112,9 +112,10 @@ export circuit upgrade(nextProfile: Uint<64>, nextVerifier: Uint<64>, nonce: Uin
   nonceOf = checkedAdd(noncePublic, 1);
 }
 
-export circuit lock(nonce: Uint<64>): [] {
+export circuit lock(nonce: Uint<64>, chain: Bytes<32>): [] {
   const noncePublic = disclose(nonce);
   const here = disclose(kernel.self().bytes);
+  assert(disclose(chain) == networkName, "chain");
   assert(locked == false, "lock");
   assert(keyA != pad(32, ""), "enrolled");
   assert(noncePublic == nonceOf, "replay");

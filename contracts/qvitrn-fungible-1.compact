@@ -115,13 +115,15 @@ export circuit issue(
   amount: Uint<64>,
   supplyCap: Uint<64>,
   previous: Bytes<32>,
-  nonce: Uint<64>
+  nonce: Uint<64>,
+  chain: Bytes<32>
 ): [] {
   const namePublic = disclose(assetName);
   const amountPublic = disclose(amount);
   const capPublic = disclose(supplyCap);
   const previousPublic = disclose(previous);
   const noncePublic = disclose(nonce);
+  assert(disclose(chain) == networkName, "chain");
   const accountPublic = minterAccount;
   const here = disclose(kernel.self().bytes);
   assert(profileId == profileOf(), "profile");

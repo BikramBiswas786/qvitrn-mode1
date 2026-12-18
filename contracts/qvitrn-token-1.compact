@@ -4,7 +4,7 @@ import CompactStandardLibrary;
 
 // Profile qvitrn-token-1, version 1. Mode 1 is not modified.
 // A balance key is the asset id and the account. Two assets do not share a number.
-// The chain word checked here is the literal "preprod", not a kernel chain id.
+// The chain word checked here is the constructor network name, not a kernel chain id.
 // register verifies an Ed25519 signature and pins minterPk for the constructor account.
 // issue, transfer, and burn still open with the Keccak preimage only. On those
 // paths the word "ed25519" is a label, not a signature check.
@@ -27,13 +27,15 @@ export ledger maxSupply: Map<Bytes<32>, Uint<64>>;
 export ledger issued: Map<Bytes<32>, Uint<64>>;
 export ledger burned: Map<Bytes<32>, Uint<64>>;
 export ledger migrationAuthorized: Boolean;
+export ledger networkName: Bytes<32>;
 
 constructor(
   profile: Bytes<32>,
   version: Uint<64>,
   issuer: Bytes<32>,
   minterKey: Curve25519Point,
-  minterAccountIn: Bytes<32>
+  minterAccountIn: Bytes<32>,
+  network: Bytes<32>
 ) {
   const profilePublic = disclose(profile);
   const versionPublic = disclose(version);
@@ -52,6 +54,8 @@ constructor(
   ]);
   minterAccount = accountPublic;
   minterPk = disclose(minterKey);
+  networkName = disclose(network);
+  assert(networkName != pad(32, ""), "network");
   migrationAuthorized = false;
 }
 
@@ -159,7 +163,7 @@ circuit authorize(
   const here = disclose(kernel.self().bytes);
   assert(profileId == profileOf(), "profile");
   assert(disclose(version) == profileVersion, "version");
-  assert(disclose(chain) == pad(32, "preprod"), "chain");
+  assert(disclose(chain) == networkName, "chain");
   assert(disclose(contractIn) == here, "contract");
   assert(disclose(verifier) == pad(32, "ed25519"), "verifier");
   assert(disclose(family) == pad(32, "fungible"), "family");
