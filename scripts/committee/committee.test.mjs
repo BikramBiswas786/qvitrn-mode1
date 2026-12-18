@@ -13,6 +13,8 @@ import {
 import {
   assertCommittee,
   assembleCommittee,
+  assembleHolders,
+  holderMessage,
   assembleSeats,
   seatMessage,
   committeeKeySha256FromIndexerHex,
@@ -46,6 +48,25 @@ test("a tampered share does not restore, and one share does not", () => {
   assert.ok(opened && opened.equals(secret));
   opened.fill(0);
   for (const share of shares) share.y.fill(0);
+});
+
+test("three holder ids assemble and one id is refused", () => {
+  const challenge = "coordinator-challenge-01";
+  const tickets = [0, 1, 2].map((seat) => {
+    const member = generateMember(`holder-seat-${seat}-ceremony`, seat);
+    const ticket = {
+      seat,
+      holderId: (10 + seat).toString(16).padStart(32, "0"),
+      ceremonyId: member.ceremonyId,
+      verifyingKey: member.verifyingKey,
+    };
+    const proof = ledger.signData(member.signingKey, holderMessage(ticket, challenge));
+    return { ...ticket, proof: { tag: proof.tag, value: proof.value } };
+  });
+  assert.equal(assembleHolders(tickets, challenge), true);
+  assert.throws(() => assembleHolders(tickets.map((ticket) => ({ ...ticket, holderId: tickets[0].holderId })), challenge), /three ids/);
+  assert.throws(() => assembleHolders(tickets.map((ticket) => ({ ...ticket, signingKey: { tag: "schnorr", value: "11".repeat(32) } })), challenge), /signing key/);
+  assert.throws(() => assembleHolders(tickets, "short"), /challenge/);
 });
 
 test("three uids assemble and one uid is refused", () => {

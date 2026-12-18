@@ -138,6 +138,62 @@ export function generateMember(ceremonyId, seat) {
  * The assembled record is public. A signing key in it is a refusal, not a convenience.
  * Distinct Unix uids are required. Root is not a seat. One uid is one person, not three.
  */
+export function holderMessage(ticket, challenge) {
+  return Buffer.from(
+    `qvitrn-holder:${challenge}:${ticket.seat}:${ticket.holderId}:${ticket.ceremonyId}:${ticket.verifyingKey.value}`,
+  );
+}
+
+/**
+ * Three holders, each on their own machine. The coordinator sees tickets only.
+ * A uid is not a person. A signing key in a ticket is a refusal.
+ */
+export function assembleHolders(tickets, challenge) {
+  if (typeof challenge !== "string" || challenge.length < 16) {
+    throw new Error("REFUSED: the coordinator challenge is missing");
+  }
+  if (!Array.isArray(tickets) || tickets.length !== 3) throw new Error("REFUSED: three holders are required");
+  const holders = new Set();
+  const ceremonies = new Set();
+  const keys = new Set();
+  const indexes = new Set();
+  for (const ticket of tickets) {
+    if (!ticket || Object.prototype.hasOwnProperty.call(ticket, "signingKey")) {
+      throw new Error("REFUSED: a holder ticket must not carry a signing key");
+    }
+    assertVerifyingKey(ticket.verifyingKey);
+    if (typeof ticket.holderId !== "string" || !/^[0-9a-f]{32}$/.test(ticket.holderId)) {
+      throw new Error("REFUSED: each holder needs their own id");
+    }
+    if (typeof ticket.ceremonyId !== "string" || ticket.ceremonyId.length < 8) {
+      throw new Error("REFUSED: each holder needs their own ceremony id");
+    }
+    if (![0, 1, 2].includes(ticket.seat)) throw new Error("REFUSED: seat must be 0, 1 or 2");
+    holders.add(ticket.holderId);
+    ceremonies.add(ticket.ceremonyId);
+    keys.add(ticket.verifyingKey.value);
+    indexes.add(ticket.seat);
+  }
+  if (holders.size !== 3) throw new Error("REFUSED: three holders must be three ids, not one person");
+  if (ceremonies.size !== 3) throw new Error("REFUSED: a production committee needs three ceremony ids");
+  if (keys.size !== 3) throw new Error("REFUSED: duplicate committee verifying key");
+  if (indexes.size !== 3) throw new Error("REFUSED: the three seats must be 0, 1 and 2");
+  for (const ticket of tickets) {
+    let ok = false;
+    try {
+      ok = ledger.verifySignature(ticket.verifyingKey, holderMessage(ticket, challenge), ticket.proof);
+    } catch {
+      ok = false;
+    }
+    if (!ok) throw new Error("REFUSED: the holder proof did not verify");
+  }
+  const authority = new ledger.ContractMaintenanceAuthority(tickets.map((ticket) => ticket.verifyingKey), 2, 0n);
+  if (authority.threshold !== 2 || authority.committee.length !== 3) {
+    throw new Error("REFUSED: ledger did not keep a 2-of-3 committee");
+  }
+  return true;
+}
+
 export function seatMessage(seat) {
   return Buffer.from(
     `qvitrn-seat:${seat.seat}:${seat.uid}:${seat.pid}:${seat.ceremonyId}:${seat.verifyingKey.value}`,

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-18T23:23:30.241Z",
+  "challengeSha256": "bb4b56ccd93d65debefb6e648ce19976ff29b10f1f98e1e33882658240b16980",
+  "holders": [
+    {
+      "seat": 0,
+      "holderId": "d35581fdb3912a5e066317d8f9f3dc2e",
+      "ceremonyId": "holder-0-935e646768b6732b",
+      "verifyingKeySha256": "f3a42f86cc167aa63b02f962ac8d8c3abf1f463b8c9e5cc4abfdb59b2ebf94fa"
+    },
+    {
+      "seat": 1,
+      "holderId": "ae9687f40914c935a0cc569705724318",
+      "ceremonyId": "holder-1-568f9fe06ffdba05",
+      "verifyingKeySha256": "90051a3e25f9504ac3d309ffbef8c9979b82a450581f9109695819f178cb687d"
+    },
+    {
+      "seat": 2,
+      "holderId": "e78c590acf4a4527a74498e21bc6310a",
+      "ceremonyId": "holder-2-823d198b7f1a511f",
+      "verifyingKeySha256": "f0831b2bffe69603716152e24f986255379c1eb8b57b112ec295590ae5733e94"
+    }
+  ],
+  "signingKeysInTickets": false,
+  "note": "Three holder ids. Each signing key stayed in that holder's directory. This run is the ceremony. It is not a claim that three people have already executed it, and it is not FIPS."
+}
