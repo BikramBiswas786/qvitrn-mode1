@@ -134,6 +134,94 @@ export function generateMember(ceremonyId, seat) {
 }
 
 /**
+ * Three seats that already proved they hold their own keys.
+ * The assembled record is public. A signing key in it is a refusal, not a convenience.
+ * Distinct Unix uids are required. Root is not a seat. One uid is one person, not three.
+ */
+export function assembleSeats(seats) {
+  if (!Array.isArray(seats) || seats.length !== 3) {
+    throw new Error("REFUSED: three seats are required");
+  }
+  const ceremonies = new Set();
+  const uids = new Set();
+  const keys = new Set();
+  const indexes = new Set();
+  for (const seat of seats) {
+    if (!seat || Object.prototype.hasOwnProperty.call(seat, "signingKey")) {
+      throw new Error("REFUSED: a seat record must not carry a signing key");
+    }
+    assertVerifyingKey(seat.verifyingKey);
+    if (typeof seat.ceremonyId !== "string" || seat.ceremonyId.length < 8 || seat.ceremonyId === "single-invocation") {
+      throw new Error("REFUSED: each seat needs its own ceremony id");
+    }
+    if (!Number.isInteger(seat.uid) || seat.uid <= 0) {
+      throw new Error("REFUSED: a seat uid must be a non-root user");
+    }
+    if (![0, 1, 2].includes(seat.seat)) throw new Error("REFUSED: seat must be 0, 1 or 2");
+    if (typeof seat.proof !== "string" || seat.proof.length < 32) {
+      throw new Error("REFUSED: the seat did not prove it holds the key");
+    }
+    ceremonies.add(seat.ceremonyId);
+    uids.add(seat.uid);
+    keys.add(seat.verifyingKey.value);
+    indexes.add(seat.seat);
+  }
+  if (ceremonies.size !== 3) throw new Error("REFUSED: a production committee needs three ceremony ids");
+  if (uids.size !== 3) throw new Error("REFUSED: three seats must be three users, not one operator");
+  if (keys.size !== 3) throw new Error("REFUSED: duplicate committee verifying key");
+  if (indexes.size !== 3) throw new Error("REFUSED: the three seats must be 0, 1 and 2");
+  const authority = new ledger.ContractMaintenanceAuthority(
+    seats.map((seat) => seat.verifyingKey),
+    2,
+    0n,
+  );
+  if (authority.threshold !== 2 || authority.committee.length !== 3) {
+    throw new Error("REFUSED: ledger did not keep a 2-of-3 committee");
+  }
+  return true;
+}
+
+/**
+ * Three processes that proved they hold their own keys.
+ * A signing key in the record is refused. One pid is one process, not three.
+ * This is the check that runs when the kernel cannot create a second uid.
+ */
+export function assembleProcesses(seats) {
+  if (!Array.isArray(seats) || seats.length !== 3) throw new Error("REFUSED: three seats are required");
+  const ceremonies = new Set();
+  const pids = new Set();
+  const keys = new Set();
+  const indexes = new Set();
+  for (const seat of seats) {
+    if (!seat || Object.prototype.hasOwnProperty.call(seat, "signingKey")) {
+      throw new Error("REFUSED: a seat record must not carry a signing key");
+    }
+    assertVerifyingKey(seat.verifyingKey);
+    if (typeof seat.ceremonyId !== "string" || seat.ceremonyId.length < 8) {
+      throw new Error("REFUSED: each seat needs its own ceremony id");
+    }
+    if (!Number.isInteger(seat.pid) || seat.pid <= 1) throw new Error("REFUSED: seat pid is not a process");
+    if (![0, 1, 2].includes(seat.seat)) throw new Error("REFUSED: seat must be 0, 1 or 2");
+    if (!seat.proof || seat.proof.tag !== "schnorr" || typeof seat.proof.value !== "string" || seat.proof.value.length < 32) {
+      throw new Error("REFUSED: the seat did not prove it holds the key");
+    }
+    ceremonies.add(seat.ceremonyId);
+    pids.add(seat.pid);
+    keys.add(seat.verifyingKey.value);
+    indexes.add(seat.seat);
+  }
+  if (ceremonies.size !== 3) throw new Error("REFUSED: a production committee needs three ceremony ids");
+  if (pids.size !== 3) throw new Error("REFUSED: three seats must be three processes, not one invocation");
+  if (keys.size !== 3) throw new Error("REFUSED: duplicate committee verifying key");
+  if (indexes.size !== 3) throw new Error("REFUSED: the three seats must be 0, 1 and 2");
+  const authority = new ledger.ContractMaintenanceAuthority(seats.map((seat) => seat.verifyingKey), 2, 0n);
+  if (authority.threshold !== 2 || authority.committee.length !== 3) {
+    throw new Error("REFUSED: ledger did not keep a 2-of-3 committee");
+  }
+  return true;
+}
+
+/**
  * Three members from three ceremony ids. Refuses a single-invocation committee.
  * Distinct keys are necessary and not sufficient: the ceremony ids must differ too.
  */

@@ -13,6 +13,7 @@ import {
 import {
   assertCommittee,
   assembleCommittee,
+  assembleSeats,
   committeeKeySha256FromIndexerHex,
   committeeKeySha256FromVerifyingKey,
   generateCommittee,
@@ -44,6 +45,23 @@ test("a tampered share does not restore, and one share does not", () => {
   assert.ok(opened && opened.equals(secret));
   opened.fill(0);
   for (const share of shares) share.y.fill(0);
+});
+
+test("three uids assemble and one uid is refused", () => {
+  const seats = [0, 1, 2].map((seat) => {
+    const member = generateMember(`uid-seat-${seat}-ceremony`, seat);
+    return {
+      seat,
+      uid: 1000 + seat,
+      ceremonyId: member.ceremonyId,
+      verifyingKey: member.verifyingKey,
+      proof: "aa".repeat(32),
+    };
+  });
+  assert.equal(assembleSeats(seats), true);
+  assert.throws(() => assembleSeats(seats.map((seat) => ({ ...seat, uid: 1000 }))), /three users/);
+  assert.throws(() => assembleSeats(seats.map((seat) => ({ ...seat, signingKey: { tag: "schnorr", value: "11".repeat(32) } }))), /signing key/);
+  assert.throws(() => assembleSeats(seats.map((seat) => ({ ...seat, uid: 0 }))), /non-root/);
 });
 
 test("a single invocation is refused for a production committee", () => {

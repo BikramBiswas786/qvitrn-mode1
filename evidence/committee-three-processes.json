@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-18T22:21:11.497Z",
+  "seats": [
+    {
+      "seat": 0,
+      "pid": 2452,
+      "ceremonyId": "seat0-21e5f51fd41fb63a",
+      "verifyingKeySha256": "8e52d65473f6ee9470131c7b7652253f6b3c5516c928ff01335a63711e297ce2"
+    },
+    {
+      "seat": 1,
+      "pid": 2459,
+      "ceremonyId": "seat1-4557392541f7c65f",
+      "verifyingKeySha256": "faa65265f679ec4a45b5cc2f00cfc48fdd24dd01cdeced7df7c552a3f2a1b552"
+    },
+    {
+      "seat": 2,
+      "pid": 2466,
+      "ceremonyId": "seat2-62e83a815b1487fe",
+      "verifyingKeySha256": "76cfbed9857359f7964e7d4622fd0a1136e7c7b63bc68d7dc3ead19bf85db572"
+    }
+  ],
+  "proofsVerified": 3,
+  "signingKeysInParentRecord": false,
+  "oneProcessRefused": true,
+  "kernel": {
+    "uidMap": "0          0          1",
+    "setresuid": "setpriv: setresuid failed: Invalid argument",
+    "secondUid": false
+  },
+  "note": "Measured: this kernel maps only uid 0, and setresuid of uid 1 fails. Three processes held the keys. The parent got proofs, not signing keys. That is not three Unix users and not three humans.",
+  "not": [
+    "three humans",
+    "three Unix users on this host",
+    "historical hybrid-7 rewritten",
+    "mainnet"
+  ]
+}
