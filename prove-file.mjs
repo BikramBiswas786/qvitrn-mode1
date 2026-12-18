@@ -7,9 +7,11 @@ import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-
 
 const inPath = process.argv[2];
 const outPath = process.argv[3];
-if (!inPath || !outPath) throw new Error("usage: prove-file.mjs in out");
+const keyDir = process.argv[4] || process.env.ZK_DIR;
+if (!inPath || !outPath || !keyDir) throw new Error("usage: prove-file.mjs in out keyDir");
 const log = (m) => console.log(new Date().toISOString(), m);
-const zkConfigProvider = new NodeZkConfigProvider("/tmp/qvitrn-mode1/managed/token1", { verify: "off" });
+log("keys " + keyDir);
+const zkConfigProvider = new NodeZkConfigProvider(keyDir, { verify: "off" });
 const proofProvider = httpClientProofProvider({
   url: "http://127.0.0.1:6300",
   zkConfigProvider,

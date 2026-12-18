@@ -56,7 +56,7 @@ jobs:
           test -n "$UNPROVEN_B64"
           printf '%s' "$UNPROVEN_B64" | base64 -d > /tmp/unproven.bin
           echo "unproven bytes $(wc -c < /tmp/unproven.bin)"
-          node prove-file.mjs /tmp/unproven.bin "$RUNNER_TEMP/proven.bin"
+          node prove-file.mjs /tmp/unproven.bin "$RUNNER_TEMP/proven.bin" managed/token1
           echo "proven $(wc -c < "$RUNNER_TEMP/proven.bin")"
           rm -f /tmp/unproven.bin
       - name: upload proof
