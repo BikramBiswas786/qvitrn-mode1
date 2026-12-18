@@ -1,0 +1,12 @@
+{
+  "schema": "hybrid8-preview-v1",
+  "network": "midnight-preview",
+  "contract": "a23fa62f3ed27ef8be872024d5ee19b5060bfc794a5f51be085a605c16b21591",
+  "deployTx": "00ecef6a4e60cbcc1d8af172ba7281a9a79efe786900a8de25be11d8289e8a8f53",
+  "mintTx": "003630116316f114ec2bc4de83c7971444a56ddc3e08847730631d1c916b127821",
+  "mintBlock": 595849,
+  "pinnedMinter": true,
+  "signatureCheckedInCircuit": true,
+  "amount": 1,
+  "not": ["mainnet", "end-to-end post-quantum", "an on-chain lattice verifier", "three separate operators"]
+}
