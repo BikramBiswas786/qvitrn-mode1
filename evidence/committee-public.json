@@ -1,0 +1,34 @@
+{
+  "at": "2026-12-18T23:06:46.815Z",
+  "publicReady": true,
+  "uidMap": "0          0 4294967295",
+  "clerkUid": 993,
+  "clerkReadSigningKeys": false,
+  "seats": [
+    {
+      "seat": 0,
+      "uid": 999,
+      "ceremonyId": "seat0-c18e730bef23cb14",
+      "verifyingKeySha256": "75458ef6cd9ee2847d1e5234859e0a1b5ee5d0744df8a03e157b13090db34522"
+    },
+    {
+      "seat": 1,
+      "uid": 997,
+      "ceremonyId": "seat1-1b209e3942be0007",
+      "verifyingKeySha256": "d44facd4b7d175fce2d90c34c74fdd4de7340be4be4d7834d05d446ab09283ca"
+    },
+    {
+      "seat": 2,
+      "uid": 994,
+      "ceremonyId": "seat2-48d1f2b7cc7f0ca3",
+      "verifyingKeySha256": "bc803a313d29192c10fb033f2115400b2246db6b9baf15bb918db7b69ef49709"
+    }
+  ],
+  "note": "Three system users. The clerk assembled the public keys and could not read the signing keys. Not three humans. Not the historical hybrid-7 committee.",
+  "not": [
+    "three humans",
+    "historical hybrid-7 rewritten",
+    "mainnet",
+    "FIPS"
+  ]
+}
