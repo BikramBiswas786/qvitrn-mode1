@@ -1,7 +1,6 @@
 name: prove one call (no wallet seed)
-# Proves a transaction that was built elsewhere. The wallet seed never
-# arrives. The unproven bytes come from a secret and are not printed.
-# The proven bytes leave as an encrypted artifact.
+# The wallet seed never arrives. The unproven bytes are a dispatch input
+# and are not printed. Delete the run after the artifact is downloaded.
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +8,10 @@ on:
         description: register or issue
         required: true
         default: register
+      unproven_b64:
+        description: base64 unproven transaction, not a wallet seed
+        required: true
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -39,29 +42,26 @@ jobs:
           curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
           export PATH="$HOME/.local/bin:$HOME/.compact/versions/0.37.0/x86_64-unknown-linux-musl:$PATH"
           compact update 0.37.0 || true
-          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-token-1.compact managed/token1 register issue burn transfer selfOf authorizeMigration
+          sh scripts/preprod/compile-circuits.sh contracts/qvitrn-token-1.compact managed/token1 register issue
           sha256sum managed/token1/keys/register.verifier managed/token1/keys/issue.verifier
           echo "8aa917581ef314900c0bbea17419b19f40f17b08b147e46a740920d68fcd0ac5  managed/token1/keys/register.verifier" | sha256sum -c -
           echo "415792f66ce62cf0169912a22a64cf37114f977433bab10fb0b97c08494acf5d  managed/token1/keys/issue.verifier" | sha256sum -c -
       - name: prove
         env:
-          UNPROVEN_B64: ${{ secrets.REGISTER_UNPROVEN }}
-          PROVE_PASSPHRASE: ${{ secrets.PROVE_PASSPHRASE }}
+          UNPROVEN_B64: ${{ inputs.unproven_b64 }}
         run: |
           set -euo pipefail
           set +x
           umask 077
           test -n "$UNPROVEN_B64"
-          test -n "$PROVE_PASSPHRASE"
           printf '%s' "$UNPROVEN_B64" | base64 -d > /tmp/unproven.bin
           echo "unproven bytes $(wc -c < /tmp/unproven.bin)"
-          node prove-file.mjs /tmp/unproven.bin /tmp/proven.bin
-          openssl enc -aes-256-cbc -salt -pbkdf2 -pass env:PROVE_PASSPHRASE -in /tmp/proven.bin -out "$RUNNER_TEMP/proven.enc"
-          echo "encrypted $(wc -c < "$RUNNER_TEMP/proven.enc")"
-          rm -f /tmp/unproven.bin /tmp/proven.bin
-      - name: upload encrypted proof
+          node prove-file.mjs /tmp/unproven.bin "$RUNNER_TEMP/proven.bin"
+          echo "proven $(wc -c < "$RUNNER_TEMP/proven.bin")"
+          rm -f /tmp/unproven.bin
+      - name: upload proof
         uses: actions/upload-artifact@v4
         with:
-          name: proven-enc
-          path: ${{ runner.temp }}/proven.enc
+          name: proven
+          path: ${{ runner.temp }}/proven.bin
           retention-days: 1
