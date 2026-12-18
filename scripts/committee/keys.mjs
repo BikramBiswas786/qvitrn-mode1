@@ -105,15 +105,47 @@ export function assertCommittee(members) {
   return true;
 }
 
-/** Generate three keys and validate them. No network. */
+/** Generate three keys and validate them. No network.
+ *  One invocation is one operator. A production deploy must not use this.
+ *  Use generateMember three times and assembleCommittee. */
 export function generateCommittee() {
-  const members = [0, 1, 2].map(() => {
+  const ceremonyId = "single-invocation";
+  const members = [0, 1, 2].map((seat) => {
     const signingKey = ledger.sampleSigningKey();
     const verifyingKey = ledger.signatureVerifyingKey(signingKey);
-    return { signingKey, verifyingKey };
+    return { signingKey, verifyingKey, ceremonyId, seat };
   });
   assertCommittee(members);
   return members;
+}
+
+/** One seat, one process. The caller supplies a ceremony id that the other two seats must not reuse. */
+export function generateMember(ceremonyId, seat) {
+  if (typeof ceremonyId !== "string" || ceremonyId.length < 8 || ceremonyId === "single-invocation") {
+    throw new Error("REFUSED: a member ceremony needs its own id");
+  }
+  if (![0, 1, 2].includes(seat)) throw new Error("REFUSED: seat must be 0, 1 or 2");
+  const signingKey = ledger.sampleSigningKey();
+  const verifyingKey = ledger.signatureVerifyingKey(signingKey);
+  const member = { signingKey, verifyingKey, ceremonyId, seat };
+  assertVerifyingKey(member.verifyingKey);
+  assertSigningKey(member.signingKey, member.verifyingKey);
+  return member;
+}
+
+/**
+ * Three members from three ceremony ids. Refuses a single-invocation committee.
+ * Distinct keys are necessary and not sufficient: the ceremony ids must differ too.
+ */
+export function assembleCommittee(members) {
+  assertCommittee(members);
+  const ceremonies = new Set(members.map((member) => member.ceremonyId));
+  if (ceremonies.size !== 3 || ceremonies.has("single-invocation") || ceremonies.has(undefined)) {
+    throw new Error("REFUSED: a production committee needs three ceremony ids, not one script run");
+  }
+  const seats = new Set(members.map((member) => member.seat));
+  if (seats.size !== 3) throw new Error("REFUSED: the three seats must be 0, 1 and 2");
+  return true;
 }
 
 /**

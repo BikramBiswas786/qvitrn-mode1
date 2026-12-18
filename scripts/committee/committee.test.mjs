@@ -12,9 +12,11 @@ import {
 } from "./deploy-final.mjs";
 import {
   assertCommittee,
+  assembleCommittee,
   committeeKeySha256FromIndexerHex,
   committeeKeySha256FromVerifyingKey,
   generateCommittee,
+  generateMember,
   onSecp256k1,
   refuseBadCommitteeBeforeDeploy,
 } from "./keys.mjs";
@@ -42,6 +44,13 @@ test("a tampered share does not restore, and one share does not", () => {
   assert.ok(opened && opened.equals(secret));
   opened.fill(0);
   for (const share of shares) share.y.fill(0);
+});
+
+test("a single invocation is refused for a production committee", () => {
+  const oneRun = generateCommittee();
+  assert.throws(() => assembleCommittee(oneRun), /three ceremony ids/);
+  const members = [0, 1, 2].map((seat) => generateMember(`operator-${seat}-ceremony`, seat));
+  assert.equal(assembleCommittee(members), true);
 });
 
 test("three generated keys are 32-byte curve points and a bad list deploys nothing", () => {
