@@ -4,7 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 if (process.getuid() !== 0) {
   const elevated = spawnSync("sudo", ["-n", "env", `PATH=${process.env.PATH}`, "node", ...process.argv.slice(1)], { stdio: "inherit" });
@@ -40,12 +40,32 @@ const names = ["qvitrn-seat0", "qvitrn-seat1", "qvitrn-seat2"];
 const clerk = "qvitrn-clerk";
 names.forEach(ensure);
 const clerkUid = ensure(clerk);
+function expose(file) {
+  const resolved = spawnSync("readlink", ["-f", file], { encoding: "utf8" }).stdout.trim() || file;
+  const parts = resolved.split("/").filter(Boolean);
+  let cur = "";
+  for (const part of parts.slice(0, -1)) {
+    cur += `/${part}`;
+    spawnSync("chmod", ["a+x", cur]);
+  }
+  spawnSync("chmod", ["a+r", resolved]);
+}
+expose(process.execPath);
+expose(join(process.cwd(), "scripts/committee/seat-worker.mjs"));
+expose(join(process.cwd(), "scripts/committee/keys.mjs"));
+let dir = process.cwd();
+while (dir !== "/") {
+  spawnSync("chmod", ["a+x", dir]);
+  dir = dirname(dir);
+}
+spawnSync("chmod", ["-R", "a+rX", join(process.cwd(), "node_modules")]);
+spawnSync("chmod", ["-R", "a+rX", join(process.cwd(), "scripts")]);
 spawnSync("install", ["-d", "-o", clerk, "-g", clerk, "-m", "0700", "/var/lib/qvitrn-clerk/inbox"]);
 
 const seats = names.map((name, seat) => {
   const ceremonyId = `seat${seat}-${randomBytes(8).toString("hex")}`;
   const keyFile = `/var/lib/${name}/.committee/seat.key`;
-  const child = spawnSync("runuser", ["-u", name, "--", "node", join(process.cwd(), "scripts/committee/seat-worker.mjs")], {
+  const child = spawnSync("runuser", ["--preserve-environment", "-u", name, "--", "node", join(process.cwd(), "scripts/committee/seat-worker.mjs")], {
     encoding: "utf8",
     env: { ...process.env, HOME: `/var/lib/${name}`, SEAT: String(seat), CEREMONY_ID: ceremonyId, SEAT_KEY_FILE: keyFile },
   });
@@ -71,7 +91,7 @@ for (const name of ["qvitrn-seat0", "qvitrn-seat1", "qvitrn-seat2"]) {
 if (blocked !== 3) throw new Error("the clerk could read a signing key");
 console.log(JSON.stringify({ assembled: true, blocked }));
 `;
-const checked = spawnSync("runuser", ["-u", clerk, "--", "node", "--input-type=module", "-e", clerkCode], {
+const checked = spawnSync("runuser", ["--preserve-environment", "-u", clerk, "--", "node", "--input-type=module", "-e", clerkCode], {
   cwd: process.cwd(),
   encoding: "utf8",
   env: { ...process.env, HOME: "/var/lib/qvitrn-clerk" },
