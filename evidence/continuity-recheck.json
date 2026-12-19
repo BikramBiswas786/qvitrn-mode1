@@ -1,0 +1,16 @@
+{
+  "readAt": "2026-12-20",
+  "source": "https://preprod.koios.rest/api/v1/address_info and address_outputs and address_txs",
+  "continuityAddress": "addr_test1wr93lfcfcmakznaf8vjr43ms5tp44nwhzps3nrdjch97uysfwuul6",
+  "paymentCred": "cb1fa709c6fb614fa93b243ac770a2c35acdd71061198db2c5cbee12",
+  "balance": "0",
+  "utxoCount": 0,
+  "outputs": [
+    {"tx": "99e339e1ef05d661b86d0ca02209d55592b9ff94268cf7d6efda61d0bf82cdc5", "height": 5527790, "lovelace": "21000000", "is_spent": true},
+    {"tx": "fb01766b846be849b31e2961eed63fdd2c40dc70f1c8ae9b6d98a111ffa74411", "height": 5535030, "lovelace": "21000000", "is_spent": true},
+    {"tx": "5772a318147716b7cd0acb772dfc26656b8328d3ff21b16089a1f085366de38e", "height": 5535594, "lovelace": "21000000", "is_spent": true}
+  ],
+  "lastTouch": {"tx": "d35a603da1c8e888cdc60aac4001fd2070bc1bac20e7b0a6d6fb68f3fdf735cb", "height": 5543207},
+  "statement": "The three continuity outputs are spent. The script address holds nothing. This does not spend Keel from Midnight.",
+  "compactProbe": "compact compile 0.37.0 of a circuit that calls mithrilVerify fails: unbound identifier mithrilVerify. Midnight's own limit is that a contract cannot verify a proof made by another system."
+}
