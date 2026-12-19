@@ -10,4 +10,6 @@ Keel is continuity under silence, not a substitute for CIP-0206. CIP-0206 (Propo
 
 Not a bridge. Not an on-chain lattice check. Not mainnet. Not CIP-0206.
 
+Preview exit-1 `3f2287d297fd78526404362eefdc186b7805797a5b55f13b9e67e80b38f7afbd` stores this digest in `bindKeel` (block 611045): `faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f`. The exit and the silence vault share those public bytes. Evidence: [evidence/exit1-preview.json](../evidence/exit1-preview.json).
+
 Source: [receipt-escrow](https://github.com/BikramBiswas786/receipt-escrow) `36f6e15`.

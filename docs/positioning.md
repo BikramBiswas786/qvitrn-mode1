@@ -35,7 +35,7 @@ Test on Preview. Deploy with a governed lock (at least three keys, threshold two
 
 ## Roadmap, no dates
 
-1. Now. Preview reviewer release, evidence index, hybrid-6 locked on Preview, hybrid-7 source and local tests.
+1. Now. Preview reviewer release. Hybrid-6 stays the locked exception. Hybrid-7 has a governed Preview pass. exit-1 is deployed on Preview (`3f2287d2…`, 2-of-3) with the Keel digest bound. See `evidence/exit1-preview.json`.
 2. Next. The governed hybrid-7 rehearsal has one Preview pass. A second run and an outside reproduction are still ahead. Preprod is not authorized.
 3. When Midnight ships a post-quantum proof system. Re-key contracts that have a committee. Rotate the authority when a post-quantum authority exists. A profile that pairs the hash lock with a post-quantum signature waits until Compact can verify one.
 4. Later. Retire the classical signature half and mark legacy profiles as legacy.
