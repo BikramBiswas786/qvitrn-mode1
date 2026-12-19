@@ -3,7 +3,7 @@
 //  - the seed comes from wallet-file.mjs (outside the repo), never from source;
 //  - the network config is checked by preview.mjs before anything connects;
 //  - the proof server must be 9.0.2 on loopback (checked before every prove).
-import ws from "ws";
+import "./use-ws.mjs";
 import { inspect } from "node:util";
 import * as sdk from "@midnightntwrk/wallet-sdk";
 import * as ledger from "@midnightntwrk/ledger-v9";
@@ -14,8 +14,6 @@ import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-
 import { levelPrivateStateProvider } from "@midnightntwrk/midnight-js-level-private-state-provider";
 import { assertPreviewNetwork, assertLocalProofServer } from "./preview.mjs";
 import { assertRealSecret } from "../../src/mode1/dummy-guard.ts";
-
-globalThis.WebSocket = ws;
 // NIGHT is the native (system) unshielded token; fees are paid in Dust generated from it.
 export const NIGHT = ledger.nativeToken().raw;
 export const log = (message) => console.log(new Date().toISOString(), message);

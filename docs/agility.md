@@ -49,7 +49,7 @@ Cardano, Midnight, IOG, and the NSA do not endorse Q-VITRN. This page states no 
 
 ## Exit profile: retire the classical gate
 
-`contracts/qvitrn-exit-1.compact` keeps the hybrid-4s account formula and does not call an Ed25519 verify. It is source only. It does not verify ML-DSA or SLH-DSA. A holder exits hybrid-7 with the existing holder-signed exit, then registers the same secret on exit-1. `admit` stores the receipt id. It does not read hybrid-7. The comparison is off-chain. See [docs/runbooks/when-the-curve-retires.md](runbooks/when-the-curve-retires.md).
+`contracts/qvitrn-exit-1.compact` keeps the hybrid-4s account formula and does not call an Ed25519 verify. Preview contract `3f2287d297fd78526404362eefdc186b7805797a5b55f13b9e67e80b38f7afbd` is 2-of-3 and stores the public Keel digest. It does not verify ML-DSA or SLH-DSA. A holder exits hybrid-7 with the existing holder-signed exit, then registers the same secret on exit-1. `admit` stores the receipt id. It does not read hybrid-7. The comparison is off-chain. See [docs/runbooks/when-the-curve-retires.md](runbooks/when-the-curve-retires.md) and [evidence/exit1-preview.json](../evidence/exit1-preview.json).
 
 When Compact or Plutus can verify ML-DSA or SLH-DSA, that check is a further profile. It keeps the same account formula. It is not an edit of exit-1.
 

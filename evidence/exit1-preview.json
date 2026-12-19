@@ -1,0 +1,17 @@
+{
+  "profile": "exit-1",
+  "network": "preview",
+  "contract": "3f2287d297fd78526404362eefdc186b7805797a5b55f13b9e67e80b38f7afbd",
+  "deployTx": "605a3d80670a67ef434a80652987b7950b8b09936a372c594426b59692ee3e10",
+  "handoffTx": "f16ae522720a93a2e04f7c5f4f6d585a3d9978899d33e6483816fc993e357741",
+  "registerTx": "9ab3e40ca350efa30bd7dd2a14d837f4237b9de13144f140fb97f82c3c1eb6d5",
+  "bindTx": "19ca0462868030355abb939bc52ee91887f05b8cddb228524ecd8fc3284b7737",
+  "keelDigest": "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f",
+  "committee": {
+    "length": 3,
+    "threshold": 2
+  },
+  "block": 610915,
+  "bindBlock": 611045,
+  "claims": "hash lock plus a public Keel digest. Not ML-DSA. Not a bridge. Not mainnet."
+}
