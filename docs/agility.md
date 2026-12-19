@@ -49,13 +49,8 @@ Cardano, Midnight, IOG, and the NSA do not endorse Q-VITRN. This page states no 
 
 ## Exit profile: retire the classical gate
 
-When Compact or Plutus can verify ML-DSA or SLH-DSA:
+`contracts/qvitrn-exit-1.compact` keeps the hybrid-4s account formula and does not call an Ed25519 verify. It is source only. It does not verify ML-DSA or SLH-DSA. A holder exits hybrid-7 with the existing holder-signed exit, then registers the same secret on exit-1. `admit` stores the receipt id. It does not read hybrid-7. The comparison is off-chain. See [docs/runbooks/when-the-curve-retires.md](runbooks/when-the-curve-retires.md).
 
-- Keep the hybrid-4s account formula (`qvitrn-account-seed4` / `qvitrn-account4`) and the Keccak-256 key commitment. That is the durable identity.
-- Drop the `ed25519Verify` call. The scheme tag, if present, names the new algorithm.
-- Ship as a new profile, a new contract, and a new address. It is not an edit of Hybrid-7, hybrid-6, or Mode 1.
-- Require a governed maintenance authority (at least three keys, threshold two) so the next proof-system change can still replace verifier keys without moving holder state.
-- Move holder state only through the exit receipt already present on Hybrid-7, or through a fresh register. Balances do not move by rewriting the old contract.
-- Claims stay exact: hash lock + classical gate + upgrade hatch until the host path exists. Not end-to-end post-quantum. Not an on-chain ML-DSA verifier. Not a bridge.
+When Compact or Plutus can verify ML-DSA or SLH-DSA, that check is a further profile. It keeps the same account formula. It is not an edit of exit-1.
 
-Hybrid-6 remains the explicit locked choice: empty committee, cannot be re-keyed. Every other profile meant to survive a proof-system or signature upgrade must ship with the hatch Hybrid-7 already exercised.
+Hybrid-7, exit-1, and token-1 must deploy with three maintenance keys at threshold two. `scripts/surviving-deploy-gate.mjs` refuses anything else. Hybrid-6 remains the explicit locked choice.
