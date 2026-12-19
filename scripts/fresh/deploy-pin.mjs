@@ -9,7 +9,8 @@ import { join } from "node:path";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import * as ledger from "@midnightntwrk/ledger-v9";
 import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
-import { createUnprovenDeployTx, submitCallTx, submitTxAsync } from "@midnightntwrk/midnight-js-contracts";
+import { createUnprovenCallTx, createUnprovenDeployTx, submitCallTx, submitTxAsync } from "@midnightntwrk/midnight-js-contracts";
+import { LedgerTransaction } from "@midnightntwrk/midnight-js-types";
 import { assertVerifyingKey } from "../committee/keys.mjs";
 import { buildReplaceUpdate, committeeAuthority, safeError } from "../committee/handoff.mjs";
 import { REPO_ROOT } from "../tester/wallet-file.mjs";
@@ -20,6 +21,8 @@ import { authorityOf } from "../tester/authority.mjs";
 const HOME = join(homedir(), ".qvitrn", "fresh");
 const WALLET = join(HOME, "preview-wallet.json");
 const PRIVATE = join(HOME, "spend-pin-private.json");
+const UNPROVEN = join(HOME, "spend-unproven.bin");
+const UNBOUND = join(HOME, "spend-unbound.bin");
 const ZK = join(REPO_ROOT, "managed", "spend-pin");
 const PUBLIC = join(REPO_ROOT, "evidence", "spend-pin-preview.json");
 const hidden = [];
@@ -126,7 +129,26 @@ const compiled = CompiledContract.make("QvitrnSpendPin", pin.Contract).pipe(
 );
 
 log("opening fresh preview wallet");
-const fee = await openWallet(seed, config, "fresh preview");
+let fee = null;
+const OPEN_MS = 8 * 60_000;
+for (let attempt = 1; attempt <= 4 && !fee; attempt += 1) {
+  const killer = setTimeout(() => {
+    log(`wallet open attempt ${attempt} hung; exiting so the process can restart`);
+    process.exit(75);
+  }, OPEN_MS);
+  try {
+    fee = await openWallet(seed, config, "fresh preview");
+  } catch (error) {
+    log(`wallet open ${attempt} ${redact(error).slice(0, 220)}`);
+    await sleep(5_000);
+  } finally {
+    clearTimeout(killer);
+  }
+}
+if (!fee) {
+  log("wallet open failed; exiting so the process can restart");
+  process.exit(75);
+}
 const bal = await balances(fee);
 log(`fresh preview ${bal.unshieldedAddress} night ${bal.night} dust ${bal.dust}`);
 if (bal.night === 0n && bal.dust === 0n) throw new Error("fresh preview wallet has no NIGHT and no dust");
@@ -173,6 +195,8 @@ for (let attempt = 1; attempt <= 24 && !seen; attempt += 1) {
 }
 if (!seen) throw new Error(`submitted ${deployTx} but the indexer has not shown the contract`);
 if (deployKey) await providers.privateStateProvider.setSigningKey(address, deployKey);
+const pinState = providers.privateStateProvider.forContract(address);
+if (!(await pinState.get("pin"))) await pinState.set("pin", {});
 
 let handoffTx = saved.handoffTx ?? null;
 if (seen.committee.length === 1 && !handoffTx) {
@@ -224,31 +248,55 @@ if (!registerTx) {
   save(saved);
 }
 let spendTx = saved.spendTx ?? null;
-if (!spendTx) {
-  log("spending with an Ed25519 signature");
+if (!spendTx && existsSync(UNBOUND)) {
+  log("submitting the proved spend");
+  const proven = LedgerTransaction.fromBytes("v9", "Unbound", new Uint8Array(readFileSync(UNBOUND)));
+  const finalized = await providers.walletProvider.balanceTx(proven, new Date(Date.now() + 3_600_000));
+  spendTx = idOf(await providers.midnightProvider.submitTx(finalized));
+  saved.spendTx = spendTx;
+  save(saved);
+} else if (!spendTx) {
+  log("building the unproven spend");
   const message = pin.pureCircuits.spendMessage(here, account, 1n);
-  spendTx = idOf(await submitCallTx(providers, {
+  const made = await createUnprovenCallTx(providers, {
     compiledContract: compiled,
     contractAddress: address,
     privateStateId: "pin",
     circuitId: "spend",
     args: [account, 1n, sign(message, edSeed), pk],
-  }));
-  saved.spendTx = spendTx;
-  save(saved);
+  });
+  writeFileSync(UNPROVEN, Buffer.from(made.private.unprovenTx.serialize()), { mode: 0o600 });
+  chmodSync(UNPROVEN, 0o600);
+  log("unproven spend stored; the wallet is exiting so the prover can use the memory");
+  process.exit(80);
 }
 const deployFound = await indexerLookup(deployTx, config.indexer).catch(() => null);
+const registerFound = await indexerLookup(registerTx, config.indexer).catch(() => null);
+let spendFound = null;
+for (let attempt = 1; attempt <= 18 && !spendFound?.block?.height; attempt += 1) {
+  spendFound = await indexerLookup(spendTx, config.indexer).catch(() => null);
+  if (!spendFound?.block?.height) {
+    log(`spend index read ${attempt} not visible`);
+    await sleep(10_000);
+  }
+}
+if (!spendFound?.block?.height) throw new Error(`spend ${spendTx} was submitted but the indexer has not shown it`);
 const evidence = {
   profile: "spend-pin",
   network: "preview",
   contract: address,
   deployTx,
+  deployHash: deployFound?.hash ?? null,
+  deployBlock: deployFound?.block?.height ?? null,
   handoffTx,
   registerTx,
+  registerHash: registerFound?.hash ?? null,
+  registerBlock: registerFound?.block?.height ?? null,
   spendTx,
+  spendHash: spendFound.hash,
+  spendBlock: spendFound.block.height,
   committee: { length: seen.committee.length, threshold: Number(seen.threshold) },
-  block: deployFound?.block?.height ?? null,
-  claims: "Keccak preimage plus ed25519Verify on this new contract. Not token-1. Not ML-DSA. Not mainnet.",
+  claims: "Keccak preimage plus ed25519Verify on this new contract. Indexed spend. Not token-1. Not ML-DSA. Not mainnet.",
 };
 writeFileSync(PUBLIC, `${JSON.stringify(evidence, null, 2)}\n`);
 log(`recorded ${address.slice(0, 8)}… deploy ${deployTx?.slice(0, 8)}… spend ${spendTx?.slice(0, 8)}…`);

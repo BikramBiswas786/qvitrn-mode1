@@ -6,6 +6,8 @@
 import "./use-ws.mjs";
 import { inspect } from "node:util";
 import * as sdk from "@midnightntwrk/wallet-sdk";
+import * as dustV1 from "@midnightntwrk/wallet-sdk/dust/v1";
+import * as dustV2 from "@midnightntwrk/wallet-sdk/dust/v2";
 import * as ledger from "@midnightntwrk/ledger-v9";
 import { createLedger9MidnightProvider, createLedger9WalletProvider } from "@midnightntwrk/midnight-js-types";
 import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
@@ -30,6 +32,25 @@ const keyText = (value) => {
   return JSON.stringify(value);
 };
 
+// Event replay of the Preview dust timeline is hundreds of thousands of events.
+// Ledger 9 can snapshot the same wallet from the dust Merkle trees instead.
+export function fastDustWallet(configuration) {
+  const { v1, v2, migration } = sdk.dustVariantConfigurations(configuration);
+  const probed = { ...configuration, ...sdk.dustWalletProbes(configuration) };
+  return sdk.CustomForkingDustWallet(
+    probed,
+    { builder: new dustV1.V1Builder().withDefaults(), configuration: v1 },
+    {
+      builder: new dustV2.V2Builder()
+        .withDefaults()
+        .withSync(dustV2.SyncService.makeEventLessSyncService, dustV2.SyncService.makeEventLessSyncCapability)
+        .withStartAuxDefaults()
+        .withMigration(migration),
+      configuration: v2,
+    },
+  );
+}
+
 export async function openWallet(seedHex, config, label = "wallet") {
   assertPreviewNetwork(config);
   assertRealSecret(seedHex, `${label} wallet seed`);
@@ -48,10 +69,10 @@ export async function openWallet(seedHex, config, label = "wallet") {
     },
     shielded: async (resolved) => await sdk.ShieldedWallet(resolved).startWithSeed(seeds.shielded),
     unshielded: async (resolved) => await sdk.UnshieldedWallet(resolved).startWithPublicKey(unshieldedKey),
-    dust: async (resolved) => await sdk.DustWallet(resolved).startWithSeed(seeds.dust),
+    dust: async (resolved) => await fastDustWallet(resolved).startWithSeed(seeds.dust),
   });
   await wallet.start(seeds);
-  const synced = await within(wallet.waitForSyncedState(), 600_000, `${label} sync`);
+  const synced = await within(wallet.waitForSyncedState(), 2_400_000, `${label} sync`);
   const coinPublicKey = keyText(synced.shielded.coinPublicKey?.data ?? synced.shielded.coinPublicKey);
   const encryptionPublicKey = keyText(synced.shielded.encryptionPublicKey?.data ?? synced.shielded.encryptionPublicKey);
   return { wallet, keystore, seeds, coinPublicKey, encryptionPublicKey, label };
@@ -86,7 +107,8 @@ export async function registerForDust(handle, { timeoutMs = 1_800_000 } = {}) {
     await handle.wallet.waitForGeneratedDust(coins, error.fee, { timeoutMs: Math.min(timeoutMs, Number(error.estimate.seconds) * 1000 + 60_000) });
     return register();
   });
-  const tx = await finalizeRecipe(handle, recipe);
+  // registerNightUtxosForDustGeneration already signed the offers. Signing again makes the node reject 192.
+  const tx = await handle.wallet.finalizeRecipe(recipe);
   return handle.wallet.submitTransaction(tx);
 }
 

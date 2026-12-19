@@ -1,6 +1,8 @@
 name: fresh spend-pin (Midnight Preview, manual)
-# Deploys a new spend-pin contract from the fresh Preview wallet.
-# Does not edit Mode 1, Mode 2, hybrid-4s, or hybrid-6.
+# Deploys a new spend-pin contract. Does not edit Mode 1, Mode 2, hybrid-4s, or hybrid-6.
+# The fee seed is the existing Actions secret QVITRN_WALLET_SEED (funded Preview fee wallet).
+# Proving runs here, not on the 4 GB sandbox. ubuntu-latest plus 10 GB swap is the machine
+# that already proved hybrid-5. The seed is never echoed. Private keys stay in the runner home.
 on:
   workflow_dispatch:
     inputs:
@@ -18,28 +20,28 @@ jobs:
     steps:
       - name: secrets preflight
         env:
-          QVITRN_WALLET_SEED: ${{ secrets.FRESH_PREVIEW_SEED }}
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
         run: |
           set +x
           if [ -z "$QVITRN_WALLET_SEED" ]; then
-            echo "Missing repository secret: FRESH_PREVIEW_SEED"
+            echo "Missing repository secret: QVITRN_WALLET_SEED"
             exit 1
           fi
-          echo "FRESH_PREVIEW_SEED is set"
+          echo "QVITRN_WALLET_SEED is set"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: swap
+        run: |
+          sudo fallocate -l 10G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          free -h
       - name: proof server 9.0.2
         run: |
           docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
             -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
             midnightntwrk/proof-server:9.0.2
-          npm run proof-server:check || true
-          for i in 1 2 3 4 5 6 7 8 9 10; do
-            sleep 3
-            curl -sf http://127.0.0.1:6300/version && break
-          done
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
           npm run proof-server:check
       - name: install
         run: npm ci
@@ -50,9 +52,30 @@ jobs:
           compact update 0.37.0
           compact compile contracts/qvitrn-spend-pin.compact managed/spend-pin
           test -f managed/spend-pin/contract/index.js
-      - name: deploy, handoff, register, spend
+      - name: deploy, hand off, and register
+        id: pin
         env:
-          QVITRN_WALLET_SEED: ${{ secrets.FRESH_PREVIEW_SEED }}
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: |
+          set +x
+          set +e
+          node --experimental-strip-types scripts/fresh/deploy-pin.mjs
+          code=$?
+          if [ "$code" -eq 80 ]; then
+            echo "need_proof=true" >> "$GITHUB_OUTPUT"
+            echo "deploy stopped after storing the unproven spend"
+            exit 0
+          fi
+          exit "$code"
+      - name: prove the spend with the wallet closed
+        if: steps.pin.outputs.need_proof == 'true'
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: node --experimental-strip-types scripts/fresh/prove-spend.mjs
+      - name: submit the proved spend
+        if: steps.pin.outputs.need_proof == 'true'
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
         run: node --experimental-strip-types scripts/fresh/deploy-pin.mjs
       - name: upload evidence
         if: always()
