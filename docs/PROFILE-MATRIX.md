@@ -37,10 +37,23 @@ Source of the contract text: `BikramBiswas786/qvitrn-mode1`, branch `agent/61-hy
 - Preprod addresses are in `evidence/preprod-suite.json` (run 49734027026) and `evidence/preprod-suite-49641663774.json` (run 49641663774), plus `evidence/preprod-run-audit.json` (run 49521041943) and Hybrid-7. A pass on one row does not make another row READY. Institutional pilot and mainnet are not READY.
 - Do not describe Hybrid-7 as end-to-end post-quantum. The migration shield replaces the elliptic-curve verifier keys. It does not put ML-DSA on chain.
 - No mainnet without accepted-protocol status and an explicit deployment authorization.
+- Every profile that is meant to survive a proof-system or signature upgrade must ship with a governed maintenance authority (at least three keys, threshold two). Hybrid-6 is the explicit locked choice with an empty committee; it cannot take a new verifier. Hybrid-7 is the hatch already exercised. A new profile that omits the authority is a locked profile and must say so.
+- Ed25519 is the temporary classical gate, not the durable identity. The durable identity is the Keccak-256 account commitment. When Compact or Plutus can verify ML-DSA or SLH-DSA, the next profile keeps that commitment formula and retires the curve check. That is a new row, not an edit of an existing contract.
+
+## Exit profile (explicit)
+
+When a host path exists to verify ML-DSA (FIPS 204) or SLH-DSA (FIPS 205) inside Compact or Plutus:
+
+- The next profile keeps the hybrid-4s account formula (`qvitrn-account-seed4` / `qvitrn-account4`) and the Keccak-256 key commitment.
+- It drops the `ed25519Verify` call. The scheme tag, if present, names the new algorithm.
+- It is a new contract, a new address, and a new evidence set. It is not an edit of Hybrid-7, hybrid-6, or Mode 1.
+- Holder state moves only through the exit receipt already present on Hybrid-7, or through a fresh register on the new profile. Balances do not move by rewriting the old contract.
+- The maintenance authority remains the hatch for the next verifier-key replacement under the new proof system.
+- Until that host path exists, every live spend still requires the classical Ed25519 gate. Claims stay "hash lock + classical gate + upgrade hatch," not end-to-end post-quantum, not an on-chain ML-DSA verifier, and not a bridge.
 
 ## What this matrix does not decide
 
-It does not choose a post-quantum algorithm. Compact 0.37.0 has no lattice verify. A later native-PQ profile is a new row, added when a host path exists and has its own evidence.
+It does not choose a post-quantum algorithm. Compact 0.37.0 has no lattice verify. A later native-PQ profile is a new row, added when a host path exists and has its own evidence. It does not decide Cardano's CIP-0206 hard-fork schedule, Midnight's Nightstream readiness, or recovery rules for keys that miss a future cutoff.
 
 
 ## Preprod suite notes

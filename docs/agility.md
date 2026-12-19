@@ -47,6 +47,15 @@ The NSA's 2 December 2026 release tells National Security Systems to support cry
 
 Cardano, Midnight, IOG, and the NSA do not endorse Q-VITRN. This page states no ship date for Midnight, Nightstream, or Cardano.
 
-## Honest limits
+## Exit profile: retire the classical gate
 
-Not post-quantum end to end. Not a third-party audit. Preprod is not ready. Mainnet is not authorized.
+When Compact or Plutus can verify ML-DSA or SLH-DSA:
+
+- Keep the hybrid-4s account formula (`qvitrn-account-seed4` / `qvitrn-account4`) and the Keccak-256 key commitment. That is the durable identity.
+- Drop the `ed25519Verify` call. The scheme tag, if present, names the new algorithm.
+- Ship as a new profile, a new contract, and a new address. It is not an edit of Hybrid-7, hybrid-6, or Mode 1.
+- Require a governed maintenance authority (at least three keys, threshold two) so the next proof-system change can still replace verifier keys without moving holder state.
+- Move holder state only through the exit receipt already present on Hybrid-7, or through a fresh register. Balances do not move by rewriting the old contract.
+- Claims stay exact: hash lock + classical gate + upgrade hatch until the host path exists. Not end-to-end post-quantum. Not an on-chain ML-DSA verifier. Not a bridge.
+
+Hybrid-6 remains the explicit locked choice: empty committee, cannot be re-keyed. Every other profile meant to survive a proof-system or signature upgrade must ship with the hatch Hybrid-7 already exercised.

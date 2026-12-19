@@ -6,7 +6,9 @@ This repository is the reference implementation of the Q-VITRN hybrid token and 
 
 On Mode 1 (`f125cd8d…`), every spend must pass a Keccak-256 secret preimage and an Ed25519 signature inside the Compact circuit. That is the claim. It is not a claim that the proof, the signature, or the maintenance key is post-quantum.
 
-What the circuit enforces, and what it only assumes, is one page: [docs/ENFORCES.md](./docs/ENFORCES.md). The specification is [docs/qvitrn-token-1.md](./docs/qvitrn-token-1.md).
+The durable identity is the Keccak-256 account commitment. Ed25519 is the temporary classical gate. When Compact or Plutus can verify ML-DSA or SLH-DSA, the next profile keeps that commitment and retires the curve check. That exit is a new row in the profile matrix, not an edit of an existing contract. Every profile meant to survive a proof-system or signature upgrade must ship with a governed maintenance authority. Hybrid-6 is the explicit locked exception.
+
+What the circuit enforces, and what it only assumes, is one page: [docs/ENFORCES.md](./docs/ENFORCES.md). The specification is [docs/qvitrn-token-1.md](./docs/qvitrn-token-1.md). The exit rule is in [docs/PROFILE-MATRIX.md](./docs/PROFILE-MATRIX.md) and [docs/agility.md](./docs/agility.md).
 
 This is a token and asset contract for **Midnight Preview** where every spend has to pass two checks:
 

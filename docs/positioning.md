@@ -23,10 +23,10 @@ A token and asset standard for Midnight. The ownership check is a rotating Kecca
 
 ## Layers
 
-- Ownership check (the hash lock). Quantum-resistant today. It stays valid through a verifier-key replacement.
+- Ownership check (the hash lock). Quantum-resistant today. It stays valid through a verifier-key replacement. This is the durable identity.
 - Proof system. Classical today. A contract moves by receiving new verifier keys through its maintenance authority. The state layout stays the same.
-- Signature (Ed25519). Classical. Replaced only by a later profile. This profile's exit is how a holder leaves for that profile.
-- Maintenance authority. Classical keys today, held by a committee of at least three, threshold two. It can rotate when Midnight offers a post-quantum authority.
+- Signature (Ed25519). Temporary classical gate only. It is replaced by a later profile that keeps the same Keccak commitment and retires the curve check once Compact or Plutus can verify ML-DSA or SLH-DSA. This profile's exit is how a holder leaves for that profile. Ed25519 does not add quantum protection.
+- Maintenance authority. Classical keys today, held by a committee of at least three, threshold two. Required on every profile meant to survive a proof-system or signature upgrade. Hybrid-6 is the explicit locked exception. It can rotate when Midnight offers a post-quantum authority.
 - Consensus and VRF. Midnight's own upgrades. Not part of the standard. They do not erase the hash lock or the asset rules.
 
 ## What a business does now
