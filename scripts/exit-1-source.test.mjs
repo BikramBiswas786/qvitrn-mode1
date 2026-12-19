@@ -21,6 +21,9 @@ test("exit-1 keeps the hybrid-7 account id and drops the curve check", () => {
   assert.match(exit1, /qvitrn-exit-key1/);
   assert.match(exit1, /does not call an Ed25519 verify/);
   assert.match(exit1, /no mlDsa65Verify/);
+  assert.match(exit1, /export circuit bindKeel/);
+  assert.match(exit1, /keelBound = true/);
+  assert.match(exit1, /not a bridge/);
   assert.doesNotMatch(exit1, /ed25519Verify/);
   assert.doesNotMatch(exit1, /Ed25519Signature/);
   assert.doesNotMatch(exit1, /Curve25519Point/);

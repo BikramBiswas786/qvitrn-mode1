@@ -13,6 +13,7 @@ The account id is `accountOf(secret0)` under `qvitrn-account-seed4` and `qvitrn-
 3. Register the same `secret0` on exit-1. The account id matches. The key domain does not, so the hybrid-7 commitment does not spend exit-1.
 4. Call `admit` with the same destination, commitment, asset, and token that were used on the hybrid-7 exit. exit-1 stores the receipt id. It does not read the hybrid-7 contract. The issuer, or anyone else, recomputes that id and compares it to the hybrid-7 receipt. A mismatch is a refused credit.
 5. New spends on exit-1 are the hash lock only. There is no Ed25519 check to lose when the curve is retired.
+6. The minter calls `bindKeel` with the public Keel recovery digest `faaffac2…`. That stores the same bytes on the exit contract. Keel still opens only after silence, on Cardano. exit-1 does not spend that vault and does not read the Keel contract. A checker compares the two digests.
 
 ## What an issuer must not deploy
 

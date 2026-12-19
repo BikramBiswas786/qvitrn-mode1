@@ -24,11 +24,15 @@ export ledger schemeOf: Map<Bytes<32>, Bytes<32>>;
 export ledger cursor: Map<Bytes<32>, Bytes<32>>;
 export ledger balances: Map<Bytes<32>, Uint<64>>;
 export ledger admitted: Map<Bytes<32>, Bytes<32>>;
+export ledger keelBound: Boolean;
+export ledger keelDigest: Bytes<32>;
 export ledger minterAccount: Bytes<32>;
 
 constructor(minterAccountIn: Bytes<32>) {
   assert(disclose(minterAccountIn) != pad(32, ""), "empty minter account");
   profileVersion = 1;
+  keelBound = false;
+  keelDigest = pad(32, "");
   minterAccount = disclose(minterAccountIn);
 }
 
@@ -130,6 +134,8 @@ export circuit transfer(account: Bytes<32>, recipient: Bytes<32>, amount: Uint<6
 }
 
 // Holder proves the account. The receipt id is stored. No other contract is read.
+// bindKeel stores the public Keel recovery digest. It does not move Cardano funds
+// and it does not read the Keel contract. A checker compares the bytes.
 export circuit admit(
   account: Bytes<32>,
   destination: Bytes<32>,
@@ -151,4 +157,18 @@ export circuit admit(
   const receipt = admitId(accountPublic, destinationPublic, commitmentPublic, asset, tokenId);
   assert(!admitted.member(accountPublic), "admitted");
   admitted.insert(accountPublic, disclose(receipt));
+}
+
+// Minter binds the public Keel digest once. Silence recovery stays on Keel.
+// This write is the same digest, not a bridge and not a spend of that vault.
+export circuit bindKeel(digest: Bytes<32>): [] {
+  const here = disclose(kernel.self().bytes);
+  const digestPublic = disclose(digest);
+  assert(keelBound == false, "keel bound");
+  assert(digestPublic != pad(32, ""), "empty keel");
+  assert(accountOf(pqSecret()) == minterAccount, "account id");
+  assert(keyHash.member(minterAccount), "not registered");
+  assert(keyOf(here, minterAccount, pqSecret()) == keyHash.lookup(minterAccount), "pq rejected");
+  keelDigest = digestPublic;
+  keelBound = true;
 }

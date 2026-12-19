@@ -12,6 +12,7 @@
     "scripts/hybrid6-source.test.mjs",
     "scripts/hybrid7-source.test.mjs",
     "scripts/exit-1-source.test.mjs",
+    "scripts/exit1-committee-public.test.mjs",
     "scripts/surviving-deploy-gate.test.mjs",
     "scripts/hybrid7/governed-lock.test.mjs",
     "scripts/claims-check.test.mjs",

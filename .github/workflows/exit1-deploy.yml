@@ -1,0 +1,94 @@
+name: exit-1 deploy (Midnight Preview, manual)
+# Compiles exit-1, deploys it, hands the authority to the public 2-of-3,
+# registers the minter, and binds the public Keel digest.
+# The fee seed is QVITRN_WALLET_SEED. The minter preimage is encrypted to
+# ops/exit1-box.pub.pem and is not printed.
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: Type "preview" to confirm.
+        required: true
+        default: ""
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: ${{ inputs.network == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: secrets preflight
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: |
+          set +x
+          if [ -z "$QVITRN_WALLET_SEED" ]; then
+            echo "Missing repository secret: QVITRN_WALLET_SEED"
+            exit 1
+          fi
+          echo "QVITRN_WALLET_SEED is set"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: swap
+        run: |
+          sudo fallocate -l 10G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+      - name: proof server 9.0.2
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          npm run proof-server:check
+      - name: install
+        run: npm ci
+      - name: compile exit-1 with keys
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact compile contracts/qvitrn-exit-1.compact managed/exit1
+          test -f managed/exit1/contract/index.js
+          python3 - << 'PY'
+          import hashlib, pathlib
+          keys = pathlib.Path("managed/exit1/keys")
+          rows = []
+          for path in sorted(keys.glob("*.verifier")):
+              rows.append({"circuit": path.name.removesuffix(".verifier"), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+          if not rows:
+              raise SystemExit("no verifier keys")
+          pathlib.Path("evidence/exit1-verifiers.json").write_text(
+              __import__("json").dumps({"profile": "exit-1", "compiler": "0.37.0", "verifiers": rows}, indent=2) + "\n"
+          )
+          print("verifiers", len(rows))
+          PY
+      - name: deploy, handoff, register, bind keel
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: node --experimental-strip-types scripts/exit1/deploy.mjs
+      - name: encrypt the minter file
+        if: always()
+        run: |
+          set +x
+          src="$HOME/.qvitrn/exit1-private.json"
+          if [ ! -f "$src" ]; then
+            echo "no private file to encrypt"
+            exit 0
+          fi
+          openssl rand -out aes.key 32
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:aes.key -in "$src" -out exit1-private.json.enc
+          openssl pkeyutl -encrypt -pubin -inkey scripts/exit1/box.pub.txt -in aes.key -out exit1-aes.key.enc
+          rm -f aes.key "$src"
+          echo "encrypted minter file"
+      - name: upload public evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exit1-evidence
+          path: |
+            evidence/exit1-preview.json
+            evidence/exit1-verifiers.json
+            exit1-private.json.enc
+            exit1-aes.key.enc
+          if-no-files-found: ignore
