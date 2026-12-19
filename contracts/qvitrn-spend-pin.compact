@@ -1,0 +1,49 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// A spend checks the Keccak preimage and an Ed25519 signature.
+// The word "ed25519" is not this check. token-1 issue, transfer, and burn
+// still compare that word and do not call ed25519Verify. This file is not
+// token-1 and it is not deployed over an indexed address.
+// Not ML-DSA. Not mainnet.
+
+witness pqSecret(): Bytes<32>;
+
+export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
+
+export pure circuit wordOf(value: Uint<64>): Bytes<32> {
+  return keccak256<Uint<64>>(value);
+}
+
+export pure circuit keyOf(contractId: Bytes<32>, account: Bytes<32>, secret: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-spend-pin1"), contractId, account, secret]);
+}
+
+export pure circuit spendMessage(contractId: Bytes<32>, account: Bytes<32>, amount: Uint<64>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([
+    pad(32, "qvitrn-spend-pin1-msg"),
+    contractId,
+    account,
+    wordOf(amount)
+  ]);
+}
+
+export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>): [] {
+  const here = disclose(kernel.self().bytes);
+  const accountPublic = disclose(account);
+  const keyPublic = disclose(keyHashIn);
+  assert(accountPublic != pad(32, ""), "account");
+  assert(!keyHash.member(accountPublic), "registered");
+  assert(keyOf(here, accountPublic, pqSecret()) == keyPublic, "auth");
+  keyHash.insert(accountPublic, keyPublic);
+}
+
+export circuit spend(account: Bytes<32>, amount: Uint<64>, sig: Ed25519Signature, pk: Curve25519Point): [] {
+  const here = disclose(kernel.self().bytes);
+  const accountPublic = disclose(account);
+  assert(keyHash.member(accountPublic), "not registered");
+  assert(keyOf(here, accountPublic, pqSecret()) == keyHash.lookup(accountPublic), "auth");
+  assert(disclose(amount) > 0, "amount");
+  assert(ed25519Verify<32>(spendMessage(here, accountPublic, disclose(amount)), sig, pk), "signature");
+}

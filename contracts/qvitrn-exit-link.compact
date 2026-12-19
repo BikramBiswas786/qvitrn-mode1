@@ -1,0 +1,52 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Reads a receipt from an ExitBook contract. It does not read hybrid-7,
+// because that deployed contract exports no witness-free reader.
+// Not a Mithril check. Not a bridge. Not mainnet.
+
+contract ExitBook {
+  circuit stored(receipt: Bytes<32>): Bytes<32>;
+}
+
+export ledger admitted: Map<Bytes<32>, Bytes<32>>;
+
+export pure circuit admitId(
+  account: Bytes<32>,
+  destination: Bytes<32>,
+  destinationCommitment: Bytes<32>,
+  asset: Bytes<32>,
+  tokenId: Bytes<32>
+): Bytes<32> {
+  return keccak256<Vector<6, Bytes<32>>>([
+    pad(32, "qvitrn-hybrid-exit7"),
+    account,
+    destination,
+    destinationCommitment,
+    asset,
+    tokenId
+  ]);
+}
+
+export circuit admitFrom(
+  book: ExitBook,
+  account: Bytes<32>,
+  destination: Bytes<32>,
+  destinationCommitment: Bytes<32>,
+  asset: Bytes<32>,
+  tokenId: Bytes<32>
+): [] {
+  const accountPublic = disclose(account);
+  const receipt = admitId(
+    accountPublic,
+    disclose(destination),
+    disclose(destinationCommitment),
+    disclose(asset),
+    disclose(tokenId)
+  );
+  const found = disclose(book).stored(disclose(receipt));
+  assert(found == receipt, "receipt");
+  assert(!admitted.member(accountPublic), "admitted");
+  admitted.insert(accountPublic, found);
+}

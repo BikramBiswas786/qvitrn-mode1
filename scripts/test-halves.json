@@ -37,6 +37,7 @@
     "scripts/preprod/qualify.test.mjs",
     "ops/status.test.mjs",
     "scripts/supply-chain.test.mjs",
-    "packages/recovery-check/test.mjs"
+    "packages/recovery-check/test.mjs",
+    "scripts/exit-link.test.mjs"
   ]
 }
