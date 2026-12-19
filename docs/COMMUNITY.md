@@ -110,7 +110,7 @@ test -f managed/hybrid4/contract/index.js && test -f managed/hybrid4s/contract/i
 ## 7. What is still open
 
 - Independent audit: not done. A self-review is not an audit.
-- Preprod: no indexer credential and no funded disposable wallet.
+- Preprod suite run 49734027026 is indexed. That is not a production deployment and not mainnet.
 - Institutional pilot: no signed acceptance.
 - Mainnet: not authorized and not performed.
-- The Compact proof and the Ed25519 gate are classical. The hash lock is the quantum-resistant half.
+- The Compact proof and the Ed25519 gate are classical. The hash lock is the quantum-resistant half. Compact does not verify a Mithril certificate.

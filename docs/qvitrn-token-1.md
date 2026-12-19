@@ -78,8 +78,8 @@ A rejected `issue`, `transfer`, `burn`, `register`, or `authorizeMigration` does
 
 ## Not claimed
 
-Not deployed. Not Preprod. Not an accepted MIP. Not an institutional pilot. Not mainnet. Not post-quantum end to end. Not a finished multi-asset standard.
+Not an accepted MIP. Not an institutional pilot. Not mainnet. Not post-quantum end to end. Not a finished multi-asset standard. Preview is not the deployment record for this profile.
 
-`qvitrn-token-1` version 1 has a locally tested, versioned fungible authorization implementation with asset-isolated balances, issuer binding, supply caps, transfer, burn, nonce, stale-state, and replay protections. NFT, SFT, and ET remain separate local profiles. The package is not deployed and has no Preview, Preprod, lattice-verifier, institutional, or mainnet evidence.
+Preprod `b1a55cdbff20953288bc3cb927b28a61e2c4d734233f019cffc98496301028df` indexed issue and burn in run 49734027026, chain word `preprod` ([evidence/preprod-suite.json](../evidence/preprod-suite.json)). Earlier addresses stay their own records. NFT, SFT, and ET remain separate contracts.
 
-The chain check compares a caller-supplied word with `preview`. It does not read a consensus chain id. The Step 4 record is `docs/step4-token1-manifest.json`.
+The constructor stores the caller-supplied network name. It does not read a consensus chain id. The Step 4 record is `docs/step4-token1-manifest.json`.

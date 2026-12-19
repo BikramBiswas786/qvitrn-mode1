@@ -1,29 +1,30 @@
-# Status — 17 December 2026
+# Status — 20 December 2026
 
-Source only. Indexed Preprod contracts and live Cardano locks are unchanged.
+This page replaces the 17 December reading. It does not authorize mainnet and it is not an external audit.
 
-## What is indexed
+## Closed since 17 December
 
-Midnight Preprod suite is indexed. Hybrid-7 replaced all three verifier keys at block 3844589 and rolled them back at 3844616. Holder data stayed. The three keys came from one script run.
+- Midnight Preprod suite run 49734027026 is indexed: token-1 `b1a55cdb…` (issue and burn), nft-1 `eafe1b44…`, sft-et-1 `2956a31a…`, fungible-1 `acd5bc20…`, nft-auth-1 `74c7bd3e…`, governance-1 `2b463b81…`. Evidence: [evidence/preprod-suite.json](../evidence/preprod-suite.json).
+- Preprod hybrid-7 `4118b4ae…` replaced its verifier keys and rolled them back. Evidence: [evidence/preprod-hybrid7.json](../evidence/preprod-hybrid7.json).
+- Preview exit-1 `3f2287d2…` is deployed, 2-of-3, and stores Keel digest `faaffac2…`. Evidence: [evidence/exit1-preview.json](../evidence/exit1-preview.json).
+- Preview `attest` on `d5b26981…` stored the journal `f503313e…`. Evidence: [evidence/zk-bridge-preview.json](../evidence/zk-bridge-preview.json).
+- A Mithril release-preprod read accepted recovery `02b499a7…` in block `56414fd3…` at depth past `k = 2160`. The join is `node packages/recovery-check/check.mjs`. Evidence: [evidence/mithril-light-latest.json](../evidence/mithril-light-latest.json), [evidence/recovery-check.json](../evidence/recovery-check.json).
 
-Cardano Preprod silent recovery is real. Continuity locks at the live script are still open with the published preimages.
+## Still open
 
-## What the next source closes
-
-- Minter / registrar pin + Ed25519 signature on `register` for token-1, nft-1, sft-et-1, fungible-1, nft-auth-1.
-- Officer key pin + signatures on governance-1 `enroll`.
-- `authorizeMigration` on token-1 requires the pinned minter key.
-- hybrid-5 `sftMove` refuses a self-move (live Preprod copy still has the bug).
-- Network name is set in the constructor on the contracts that were edited this round and checked where a chain word is asserted.
-
-## What is still open
-
-- Live / indexed copies are the old bytecode. A new deploy is required before the pins protect anything.
-- issue, transfer and burn on the token profiles still open on the Keccak preimage. The word `ed25519` on those paths is a label.
-- Nine Preprod contracts still have a single maintenance key. Empty committee is true for hybrid-5 and hybrid-6 on Preview only.
-- Midnight does not check the Cardano digest. Not a bridge.
-- Compact proof is an elliptic-curve zk-SNARK. Not end-to-end post-quantum. Not ML-DSA. MIP #462 open. Not mainnet.
+- No external audit. A read of this repo is not one.
+- Institutional pilot is unsigned. Mainnet is not authorized and not performed. MIP #462 is open, not accepted.
+- Compact 0.37.0 has no ML-DSA or SLH-DSA verify. The proof is an elliptic-curve zk-SNARK. CIP-0206 is not in the node.
+- Compact does not verify the Mithril certificate or the RISC Zero receipt. `attest` checks `keccak256(bound || blockHash)` only. The recovery checker does not re-verify the certificate; the Mithril client does.
+- The Mithril proof does not include a Praos VRF, a KES signature, or header CBOR.
+- `admit` on exit-1 stores a receipt id and does not read hybrid-7. No holder exit-then-admit is in the exit-1 evidence.
+- Mode 1 `f125cd8d…` was not edited. The packed intent was not submitted.
+- Mode 1, Mode 2, and hybrid-4s are one-key committees. hybrid-5 and hybrid-6 are empty committees. Those addresses cannot take a later verifier. The original deploy keys were not kept.
+- Source pins added after a deploy do not protect the indexed bytecode. A new deploy is a new address.
+- Issue, transfer, and burn on the token profiles still open on the Keccak preimage. `ed25519` on those paths is a label.
+- Keel is not spent from Midnight. The 17 December note that continuity locks at the live script were still open was not re-checked in this pass.
+- The Preprod fee wallet from the suite run cannot sign again from this environment.
 
 ## Frozen
 
-Mode 1 hybrid-3 `f125cd8d`, Grade 2 `8d15ef41`, hybrid-6 `58cd0ce8`, firewall `6a952eb4` were not edited.
+Mode 1 `f125cd8d…`, Grade 2 `8d15ef41…`, hybrid-6 `58cd0ce8…`, and firewall `6a952eb4…` were not edited.
