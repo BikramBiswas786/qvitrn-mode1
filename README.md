@@ -31,6 +31,8 @@ The live preprod recovery is `02b499a70d0cf236868052aab0477d49c4038c2f920fe10a69
 
 The journal gate is a separate call. `attest` on `qvitrn-zk-bridge` is on Midnight Preview at `d5b269810c1c7cad7d1642bba8a5958e0e30c640dd2baafa75495c6a352a1215` (2-of-3). The indexed call is `4ced07043e92e95cf10aca95042eeaf4e743573b8c1982af0c5ac901dfb49d25`, block 613578, entry point `attest`. It stored that same `midnightBound`, Preprod block hash `56414fd3…`, and journal `f503313e…`. The circuit checks `journal == keccak256(bound || blockHash)` only. It does not verify the RISC Zero receipt, it does not spend Keel, and it is not a light client. Evidence: [evidence/zk-bridge-preview.json](evidence/zk-bridge-preview.json).
 
+The light client is a separate program, `coprocessor/mithril-light`. It asks the Mithril release-preprod aggregator for a v2 block proof and a v2 transaction proof, checks both Merkle proofs, and checks the certificate chain back to the published genesis verification key. The run recorded in [evidence/mithril-light-preprod.json](evidence/mithril-light-preprod.json) accepted recovery `02b499a7…` inside block `56414fd3…` at height 5535995, with certified tip 5548650, depth 12655, which is past `k = 2160`. The journal is the same `f503313e…`. This process does not verify a Praos VRF or a KES signature, Compact does not verify the Mithril certificate, and no existing contract was edited.
+
 ## Deployed on Midnight Preview
 
 | Profile | Contract | Source | Indexer reading on 2026-12-06 (IST) |

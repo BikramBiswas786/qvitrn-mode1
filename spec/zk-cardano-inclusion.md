@@ -26,4 +26,10 @@ This is a specification. It is not a generated SP1 or RISC Zero proof. Compact h
 
 ## Deploy gate
 
-Do not call this a trustless light client until a prover has produced a receipt for `02b499a7…` and a verifier has checked it. Until then the Cardano check stays `indexer-attested`.
+Do not call the Koios walk above a trustless light client. The Cardano check on that fixture stays `indexer-attested`.
+
+## Mithril light client
+
+`coprocessor/mithril-light` is the light client. It verifies a Mithril v2 Merkle proof that Preprod block `56414fd3…` and recovery `02b499a7…` are in the signed set, then verifies the certificate chain to the published release-preprod genesis key. The recorded run has certified tip 5548650 and depth 12655, which is at least `k = 2160`. The journal is still `keccak256(midnightBound || blockHash)` = `f503313e…`. Evidence: [evidence/mithril-light-preprod.json](../evidence/mithril-light-preprod.json).
+
+That program does not parse header CBOR and does not verify a Praos VRF or a KES signature. Compact does not verify the Mithril certificate. It does not spend Keel and it does not edit Mode 1.

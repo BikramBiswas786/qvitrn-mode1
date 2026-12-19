@@ -10,6 +10,8 @@ Keel is continuity under silence, not a substitute for CIP-0206. CIP-0206 (Propo
 
 Not a bridge. Not an on-chain lattice check. Not mainnet. Not CIP-0206.
 
+The same public digest is what the Mithril light client names. `coprocessor/mithril-light` verified that Preprod recovery `02b499a7…` sits in block `56414fd3…`, and that a Mithril certificate chain accepts that block at a depth past `k = 2160`. Evidence: [evidence/mithril-light-preprod.json](../evidence/mithril-light-preprod.json). That check does not spend the vault and does not replace CIP-0206.
+
 Preview exit-1 `3f2287d297fd78526404362eefdc186b7805797a5b55f13b9e67e80b38f7afbd` stores this digest in `bindKeel` (block 611045): `faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f`. The exit and the silence vault share those public bytes. Evidence: [evidence/exit1-preview.json](../evidence/exit1-preview.json).
 
 Source: [receipt-escrow](https://github.com/BikramBiswas786/receipt-escrow) `36f6e15`.
