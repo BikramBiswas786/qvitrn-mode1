@@ -1,0 +1,9 @@
+{
+  "network": "preprod",
+  "firewall": "6a952eb45a1c2ed0fccabaf78b1cd9fbbf77f6c07c3cd2101eb3e201",
+  "keelDigest": "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f",
+  "blockHash": "56414fd37866632c0256d92585fc0cb80cc0c405d164da43e05bbe97d4a14d4c",
+  "recoverTx": "02b499a70d0cf236868052aab0477d49c4038c2f920fe10a698b7b94c64b4919",
+  "recoverHeight": 5535995,
+  "cardanoK": 2160
+}

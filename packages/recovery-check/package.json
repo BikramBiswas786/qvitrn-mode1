@@ -1,0 +1,14 @@
+{
+  "name": "qvitrn-recovery-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fail-closed join of a Mithril Preprod proof, the Keccak journal, and a Midnight attest. Not a Compact certificate check. Not a bridge. Not mainnet.",
+  "exports": "./index.js",
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

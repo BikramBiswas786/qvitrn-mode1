@@ -36,6 +36,7 @@
     "scripts/approval-7-vectors.test.mjs",
     "scripts/preprod/qualify.test.mjs",
     "ops/status.test.mjs",
-    "scripts/supply-chain.test.mjs"
+    "scripts/supply-chain.test.mjs",
+    "packages/recovery-check/test.mjs"
   ]
 }

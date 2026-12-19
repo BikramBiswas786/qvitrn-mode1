@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { bytesToHex, keyOf, midnightBound, mode1IssueIntent, pad, receiptV1, wordOf } from "./index.js";
+import { bytesToHex, journalOf, keyOf, midnightBound, mode1IssueIntent, pad, receiptV1, wordOf } from "./index.js";
 
 const contract = Uint8Array.from(Buffer.from("11".repeat(32), "hex"));
 const account = pad("account-a");
@@ -16,6 +16,10 @@ const bound = bytesToHex(midnightBound(
   "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f",
 ));
 assert.equal(bound, "08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4");
+assert.equal(
+  bytesToHex(journalOf(bound, "56414fd37866632c0256d92585fc0cb80cc0c405d164da43e05bbe97d4a14d4c")),
+  "f503313edda9a1a55261a4e9df78b859fc2be4c3643ed6a78b731d0c6bd4000e",
+);
 const receipt = receiptV1({
   sourceChain: { recover: "02b499a7" },
   bridgeBinding: { midnightBound: bound },

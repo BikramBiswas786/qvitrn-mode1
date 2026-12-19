@@ -45,6 +45,13 @@ export function midnightBound(firewallHash, digest) {
   return keccak_256(concatBytes(vault, dig));
 }
 
+export function journalOf(bound, blockHash) {
+  const b = typeof bound === "string" ? hexToBytes(bound) : bound;
+  const h = typeof blockHash === "string" ? hexToBytes(blockHash) : blockHash;
+  if (b.length !== 32 || h.length !== 32) throw new Error("journal input is not 32 bytes");
+  return keccak_256(concatBytes(b, h));
+}
+
 export function receiptV1(fields) {
   const required = ["sourceChain", "bridgeBinding", "targetChain"];
   for (const key of required) if (!(key in fields)) throw new Error(`missing ${key}`);

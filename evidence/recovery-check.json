@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "errors": [],
+  "network": "preprod",
+  "recoverTx": "02b499a70d0cf236868052aab0477d49c4038c2f920fe10a698b7b94c64b4919",
+  "blockHash": "56414fd37866632c0256d92585fc0cb80cc0c405d164da43e05bbe97d4a14d4c",
+  "keelDigest": "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f",
+  "midnightBound": "08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4",
+  "journal": "f503313edda9a1a55261a4e9df78b859fc2be4c3643ed6a78b731d0c6bd4000e",
+  "certificateHash": "768b8948e2e2f758276588571e29e548dd2e604a3f2f5e15d2a61786d01c6cdd",
+  "depth": 12805,
+  "cardanoK": 2160,
+  "midnightContract": "d5b269810c1c7cad7d1642bba8a5958e0e30c640dd2baafa75495c6a352a1215",
+  "statement": "Recomputed journal matches the Mithril evidence and the Midnight attest. The Mithril file names the release-preprod genesis and a depth of at least k.",
+  "not": [
+    "a Praos VRF check in this process",
+    "a KES check in this process",
+    "header CBOR parsing",
+    "a Compact verification of the Mithril certificate",
+    "a bridge spend",
+    "mainnet",
+    "an on-chain ML-DSA or SLH-DSA check"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "aggregator": "https://aggregator.release-preprod.api.mithril.network/aggregator",
+  "block_certificate_hash": "768b8948e2e2f758276588571e29e548dd2e604a3f2f5e15d2a61786d01c6cdd",
+  "block_hash": "56414fd37866632c0256d92585fc0cb80cc0c405d164da43e05bbe97d4a14d4c",
+  "block_merkle_root": "851c31765f3b68e4a54feb5a6696aae19c3d44939f882f7ce25a3ae683837d6b",
+  "block_number": 5535995,
+  "cardano_k": 2160,
+  "certificate_hash": "768b8948e2e2f758276588571e29e548dd2e604a3f2f5e15d2a61786d01c6cdd",
+  "depth": 12805,
+  "genesis_verification_key": "5b3132372c37332c3132342c3136312c362c3133372c3133312c3231332c3230372c3131372c3139382c38352c3137362c3139392c3136322c3234312c36382c3132332c3131392c3134352c31332c3233322c3234332c34392c3232392c322c3234392c3230352c3230352c33392c3233352c34345d",
+  "journal": "f503313edda9a1a55261a4e9df78b859fc2be4c3643ed6a78b731d0c6bd4000e",
+  "keelDigest": "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f",
+  "latest_block_certified": 5548800,
+  "latest_certified_block": 5548800,
+  "latest_transaction_certified": 5548800,
+  "midnightBound": "08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4",
+  "network": "preprod",
+  "not": [
+    "a Praos VRF check in this process",
+    "a KES check in this process",
+    "header CBOR parsing",
+    "a Compact verification of the Mithril certificate",
+    "a bridge spend",
+    "mainnet"
+  ],
+  "recover_tx": "02b499a70d0cf236868052aab0477d49c4038c2f920fe10a698b7b94c64b4919",
+  "same_certificate": true,
+  "slot_number": 141742220,
+  "statement": "Each Mithril certificate chain, back to the release-preprod genesis key, accepted a Merkle proof. The shallower certified tip is at least k blocks after the recovery. The two proofs may be on different certificates.",
+  "transaction_certificate_hash": "768b8948e2e2f758276588571e29e548dd2e604a3f2f5e15d2a61786d01c6cdd",
+  "transaction_merkle_root": "851c31765f3b68e4a54feb5a6696aae19c3d44939f882f7ce25a3ae683837d6b",
+  "verified": true
+}
