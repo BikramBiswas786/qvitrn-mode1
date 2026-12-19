@@ -57,6 +57,8 @@ Source: [contracts/qvitrn-zk-bridge.compact](../contracts/qvitrn-zk-bridge.compa
 
 `attest` discloses `bound`, `blockHash`, and `journal`, requires `journal == keccak256(bound || blockHash)`, and then writes `attestedKeel`. That is one Keccak check. Anyone who knows the two public inputs can pass it. It does not verify a STARK, a VRF, or a KES signature.
 
+That call is now on Midnight Preview. Contract `d5b269810c1c7cad7d1642bba8a5958e0e30c640dd2baafa75495c6a352a1215`, maintenance 2-of-3, counter 1. Deploy `6d9b6f2c…` block 613558, handoff `841b68fa…` block 613567, `attest` `4ced0704…` block 613578. The indexer state contains `midnightBound` `08a36527…`, Preprod block hash `56414fd3…` (height 5535995), and journal `f503313e…`. Record: [evidence/zk-bridge-preview.json](../evidence/zk-bridge-preview.json). This is not the Mode 1 intent. That intent was not submitted, and Mode 1 `f125cd8d…` was not edited.
+
 Full `compact compile` (not `--skip-zk`) succeeded:
 
 | file | bytes | sha256 |

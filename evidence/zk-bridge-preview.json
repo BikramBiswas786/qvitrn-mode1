@@ -1,0 +1,27 @@
+{
+  "profile": "zk-bridge",
+  "network": "preview",
+  "contract": "d5b269810c1c7cad7d1642bba8a5958e0e30c640dd2baafa75495c6a352a1215",
+  "deployTx": "6d9b6f2c2456e7feb21bda4999c4ad9ef8d2bf0a864e5e1f0173f802fdfae4ac",
+  "deployBlock": 613558,
+  "handoffTx": "841b68fa374099027623eee6e29864b4d2d45addf6154dc57230b90c8d74459b",
+  "handoffBlock": 613567,
+  "attestTx": "4ced07043e92e95cf10aca95042eeaf4e743573b8c1982af0c5ac901dfb49d25",
+  "attestBlock": 613578,
+  "entryPoint": "attest",
+  "midnightBound": "08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4",
+  "cardanoBlockHash": "56414fd37866632c0256d92585fc0cb80cc0c405d164da43e05bbe97d4a14d4c",
+  "cardanoBlockHeight": 5535995,
+  "journal": "f503313edda9a1a55261a4e9df78b859fc2be4c3643ed6a78b731d0c6bd4000e",
+  "committee": {
+    "length": 3,
+    "threshold": 2,
+    "counter": 1
+  },
+  "lookup": {
+    "deploy": "00189b6e064b620be8658660cba13dc144a808e4f7c88ae036887681da3995b7c0",
+    "handoff": "007c5e08cd5290014868eb919972e14d082a29d577bb23e027614005b29379da6e",
+    "attest": "0078e521835a1a432c0887c62e3abe3bb6419c5d9c382d98e527dce754d0afbf5a"
+  },
+  "claims": "keccak256(midnightBound || cardano block hash) stored on Midnight Preview. Not a STARK check. Not a light client. Not a bridge spend. Not mainnet."
+}
