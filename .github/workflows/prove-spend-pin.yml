@@ -1,0 +1,67 @@
+name: prove spend-pin bytes
+# Proves one already-built spend. No wallet seed.
+# The unproven bytes are a dispatch input and are not printed.
+# Delete the run after the artifact is downloaded.
+# Private prove-run Actions is blocked by billing, so this uses the public runner.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type preview
+        required: true
+        default: ""
+      unproven_b64:
+        description: base64 unproven spend, not a wallet seed
+        required: true
+        default: ""
+permissions:
+  contents: read
+jobs:
+  prove:
+    if: ${{ inputs.confirm == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: memory
+        run: |
+          sudo fallocate -l 10G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          free -h
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: proof server 9.0.2
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
+          curl -sf http://127.0.0.1:6300/version
+      - name: install and compile spend-pin
+        run: |
+          npm ci
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact compile contracts/qvitrn-spend-pin.compact managed/spend-pin
+          test -f managed/spend-pin/keys/spend.prover
+      - name: prove
+        env:
+          UNPROVEN_B64: ${{ inputs.unproven_b64 }}
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          set -euo pipefail
+          set +x
+          umask 077
+          test -n "$UNPROVEN_B64"
+          printf '%s' "$UNPROVEN_B64" | base64 -d > /tmp/unproven.bin
+          echo "unproven bytes $(wc -c < /tmp/unproven.bin)"
+          node prove-file.mjs /tmp/unproven.bin "$RUNNER_TEMP/proven.bin" managed/spend-pin
+          echo "proven $(wc -c < "$RUNNER_TEMP/proven.bin")"
+          rm -f /tmp/unproven.bin
+      - name: upload proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: spend-pin-proven
+          path: ${{ runner.temp }}/proven.bin
+          retention-days: 1
