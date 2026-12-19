@@ -1,0 +1,12 @@
+{
+  "profile": "spend-pin",
+  "network": "preview",
+  "contract": "f06f745fcf290aa8f980ad13a848278d15672b90b10e4e9779894a27587b0d84",
+  "deployTx": "00a1bf409bf68ead4d0a959809a8b6501b24443ca4b1ad207a0e79b4b23b283031",
+  "handoffTx": "009184364fc480f0e42c290531df10bfc31204502b3dee7a673a38ee972e405060",
+  "registerTx": "00362e76ac60f03f388617b154e6bcd02a38b6ac82fa5a349336fbebc9db04c090",
+  "spendTx": "00fff70a0c8356c91d2dc3a90d232ec45936a91a53e4c8e7a9368ea9bb6c7478af",
+  "spendHash": "7b2c09fb8f04ec80140b64212161aa9da3b58bbaece5a484509473999e30ecd7",
+  "spendBlock": 616188,
+  "claims": "Keccak preimage plus ed25519Verify on this new contract. Contract proof and fee proof ran on the GitHub runner. Indexed spend. Not token-1. Not ML-DSA. Not mainnet."
+}

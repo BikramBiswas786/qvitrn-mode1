@@ -1,0 +1,10 @@
+{
+  "profile": "fresh-preprod-dust",
+  "network": "preprod",
+  "address": "mn_addr_preprod194czm5unfuqzl8249f736mglczd4u45mqd9jx0yp5mexunzmzdzstrdp73",
+  "night": "5000000000",
+  "tx": "006812af7d045dde241d4816cee9a52e19463231bf6737295e72efba01e448d1a1",
+  "hash": "96d4414aaef07c144ad086768233bb4f37a0d1e29bfe7bc39425d8acebaf4923",
+  "block": 3911440,
+  "claims": "Indexed Preprod dust registration. Proof ran on the public GitHub runner. Not a contract rewrite. Not ML-DSA. Not mainnet."
+}
