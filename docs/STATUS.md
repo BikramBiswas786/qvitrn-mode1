@@ -10,6 +10,10 @@ This page replaces the 17 December reading. It does not authorize mainnet and it
 - Preview `attest` on `d5b26981…` stored the journal `f503313e…`. Evidence: [evidence/zk-bridge-preview.json](../evidence/zk-bridge-preview.json).
 - A Mithril release-preprod read accepted recovery `02b499a7…` in block `56414fd3…` at depth past `k = 2160`. The join is `node packages/recovery-check/check.mjs`. Evidence: [evidence/mithril-light-latest.json](../evidence/mithril-light-latest.json), [evidence/recovery-check.json](../evidence/recovery-check.json).
 
+## Waiting for coins
+
+Fresh wallets and a 2-of-3 committee were created on 20 December and stored mode 0600 outside git. Public addresses are in [evidence/fund-these.json](../evidence/fund-these.json). Nothing is deployed from them until those addresses hold tNIGHT. Funding them does not change Mode 1, Mode 2, hybrid-4s, or hybrid-6.
+
 ## Still open
 
 - No external audit. A read of this repo is not one.

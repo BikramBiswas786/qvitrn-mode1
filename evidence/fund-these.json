@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-20",
+  "what": "Public addresses only. Seeds and committee signing keys are mode 0600 in ~/.qvitrn and ~/.qvitrn/fresh. They are not in this repository.",
+  "fundThese": {
+    "previewExisting": "mn_addr_preview1m6cjv259f6lszqel754n4d32wxufs5l35tldfvccxyjat6e2vhfs9wl5c0",
+    "previewFresh": "mn_addr_preview1eqfu22ru4kvt7x6m2z00fyzkn0g5qm7d69q64l7enmeefhhd4k8qkurdnr",
+    "preprodExisting": "mn_addr_preprod1lvnu0046c3t4cap64cvlc5xcq6xa3j76uj0lr9hs02g5ck05pd7qx4qhgk",
+    "preprodFresh": "mn_addr_preprod194czm5unfuqzl8249f736mglczd4u45mqd9jx0yp5mexunzmzdzstrdp73"
+  },
+  "faucets": {
+    "preview": "https://faucet.preview.midnight.network/",
+    "preprod": "https://midnight-tmnight-preprod.nethermind.dev/"
+  },
+  "committee": {
+    "threshold": 2,
+    "seats": 3,
+    "operator": "one process on this machine, not three humans",
+    "verifyingKeySha256": [
+      "47d856dd552677d8fd6ee7b92fd72d23c9fd7fecb1e4bfbe9cb943d3ababf3ad",
+      "2e963e5456d689d87c89663ecde3a3509a9ac916d2ed878e94df59d5fa146e5c",
+      "cf3fc0c18ad31e4a2f002f1837ec96404223d375f46b393cab6b8c6e7755b5c1"
+    ]
+  },
+  "willNotDo": [
+    "replace the Mode 1, Mode 2, hybrid-4s, or hybrid-6 authorities",
+    "print a seed or a signing key"
+  ]
+}
