@@ -1,0 +1,26 @@
+{
+  "readAt": "2026-12-20",
+  "indexer": "https://indexer.preview.midnight.network/api/v4/graphql",
+  "localVerifyingKeys": 8,
+  "sources": [
+    "~/.qvitrn/committee",
+    "~/.qvitrn/exit1-private.json",
+    "~/.qvitrn/zk-bridge-private.json"
+  ],
+  "matches": {
+    "mode1 f125cd8d": 0,
+    "mode2 7e676d25": 0,
+    "hybrid-4s ca9d320d": 0,
+    "hybrid-4s 36b1f29b": 0
+  },
+  "hybrid6": { "address": "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df", "committeeLength": 0, "threshold": 1, "counter": 1 },
+  "githubArtifacts": "committee-public and rehearsal bundles only. No sealed deploy-key artifact.",
+  "preprodWallet": {
+    "address": "mn_addr_preprod1lvnu0046c3t4cap64cvlc5xcq6xa3j76uj0lr9hs02g5ck05pd7qx4qhgk",
+    "snapAt": "2026-12-18T19:21:44.138Z",
+    "availableUtxos": 0,
+    "pendingUtxos": 1,
+    "pendingTtl": "2026-12-18T20:21:20.275Z"
+  },
+  "statement": "The keys on this machine do not match the one-key committees. hybrid-6 has no committee left to sign. No Preprod transaction was submitted."
+}

@@ -20,10 +20,10 @@ This page replaces the 17 December reading. It does not authorize mainnet and it
 - `admit` on the deployed exit-1 still does not read hybrid-7. That contract exports no witness-free reader, and a cross-contract call cannot use a witness. A new pair does: `qvitrn-exit-link` calls `stored` on `qvitrn-exit-book` and refuses a missing receipt. The receipt id matches `qvitrn-hybrid-exit7`. Executed in `scripts/exit-link.test.mjs`. Not deployed. Not a call on `3f2287d2…`.
 - `qvitrn-spend-pin` checks the Keccak preimage and `ed25519Verify` on a spend. A bad signature and a bad preimage are refused by that test. token-1 issue, transfer, and burn on the indexed bytecode still compare the word `ed25519` and do not call `ed25519Verify`.
 - Mode 1 `f125cd8d…` was not edited. The packed intent was not submitted.
-- Mode 1, Mode 2, and hybrid-4s are one-key committees. hybrid-5 and hybrid-6 are empty committees. Those addresses cannot take a later verifier. The original deploy keys were not kept.
+- Mode 1, Mode 2, and both hybrid-4s contracts are still one-key. On 20 December the eight verifying keys stored on this machine (exit-1, the journal-gate deploy key, and the three committee seats) were hashed and compared with the live Preview committees. None match. hybrid-6 `58cd0ce8…` has committee length 0, so no key can sign a change. GitHub artifacts from this account do not contain a sealed deploy key. Evidence: [evidence/deploy-key-search.json](../evidence/deploy-key-search.json).
 - Source pins added after a deploy do not protect the indexed bytecode. A new deploy is a new address.
 - Keel is not spent from Midnight. Re-read on 20 December: continuity address `addr_test1wr93…` has balance 0. The three 21-ADA outputs are spent (`99e339e1…`, `fb01766b…`, `5772a318…`). Last touch is `d35a603d…` at height 5543207. Evidence: [evidence/continuity-recheck.json](../evidence/continuity-recheck.json).
-- The Preprod fee wallet file is on this machine. It was not used. No new Preprod transaction was submitted in this pass.
+- The Preprod fee wallet file is on this machine, address `mn_addr_preprod1lvnu…`. Its 18 December snapshot has 0 available unshielded UTXOs and one pending UTXO whose ttl passed that day. The faucet page is behind a browser challenge, so this process cannot request coins. No Preprod transaction was submitted.
 
 ## Frozen
 
