@@ -1,0 +1,30 @@
+{
+  "threshold": 2,
+  "note": "Verifying keys only. Signing keys stay outside the repository.",
+  "members": [
+    {
+      "seat": 0,
+      "ceremonyId": "fresh0-c516fcaf78db33a2",
+      "verifyingKey": {
+        "tag": "schnorr",
+        "value": "669d23032450d9092d3e55fdaf259d160956be868d06f77f0bf751699fed23d6"
+      }
+    },
+    {
+      "seat": 1,
+      "ceremonyId": "fresh1-f1f5b30db5bf53c7",
+      "verifyingKey": {
+        "tag": "schnorr",
+        "value": "d40072ddd7b0b6b58eef7ce1b1188cf327c6d66f56b10eac4d6282e0ae2e9360"
+      }
+    },
+    {
+      "seat": 2,
+      "ceremonyId": "fresh2-253a0d0e0cc871e6",
+      "verifyingKey": {
+        "tag": "schnorr",
+        "value": "a2e2b1954860a86bbf61751b85e95e31365dd2eaeeff1cff4b4d2fccc3c5bc38"
+      }
+    }
+  ]
+}

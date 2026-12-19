@@ -1,0 +1,63 @@
+name: fresh spend-pin (Midnight Preview, manual)
+# Deploys a new spend-pin contract from the fresh Preview wallet.
+# Does not edit Mode 1, Mode 2, hybrid-4s, or hybrid-6.
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: Type "preview" to confirm.
+        required: true
+        default: ""
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: ${{ inputs.network == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: secrets preflight
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.FRESH_PREVIEW_SEED }}
+        run: |
+          set +x
+          if [ -z "$QVITRN_WALLET_SEED" ]; then
+            echo "Missing repository secret: FRESH_PREVIEW_SEED"
+            exit 1
+          fi
+          echo "FRESH_PREVIEW_SEED is set"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: proof server 9.0.2
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          npm run proof-server:check || true
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            sleep 3
+            curl -sf http://127.0.0.1:6300/version && break
+          done
+          npm run proof-server:check
+      - name: install
+        run: npm ci
+      - name: compile spend-pin with keys
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact compile contracts/qvitrn-spend-pin.compact managed/spend-pin
+          test -f managed/spend-pin/contract/index.js
+      - name: deploy, handoff, register, spend
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.FRESH_PREVIEW_SEED }}
+        run: node --experimental-strip-types scripts/fresh/deploy-pin.mjs
+      - name: upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spend-pin-preview
+          path: evidence/spend-pin-preview.json
+          if-no-files-found: warn
