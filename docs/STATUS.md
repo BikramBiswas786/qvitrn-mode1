@@ -23,7 +23,7 @@ This page replaces the 17 December reading. It does not authorize mainnet and it
 - Mode 1, Mode 2, and both hybrid-4s contracts are still one-key. On 20 December the eight verifying keys stored on this machine (exit-1, the journal-gate deploy key, and the three committee seats) were hashed and compared with the live Preview committees. None match. hybrid-6 `58cd0ce8…` has committee length 0, so no key can sign a change. GitHub artifacts from this account do not contain a sealed deploy key. Evidence: [evidence/deploy-key-search.json](../evidence/deploy-key-search.json).
 - Source pins added after a deploy do not protect the indexed bytecode. A new deploy is a new address.
 - Keel is not spent from Midnight. Re-read on 20 December: continuity address `addr_test1wr93…` has balance 0. The three 21-ADA outputs are spent (`99e339e1…`, `fb01766b…`, `5772a318…`). Last touch is `d35a603d…` at height 5543207. Evidence: [evidence/continuity-recheck.json](../evidence/continuity-recheck.json).
-- The Preprod fee wallet file is on this machine, address `mn_addr_preprod1lvnu…`. Its 18 December snapshot has 0 available unshielded UTXOs and one pending UTXO whose ttl passed that day. The faucet page is behind a browser challenge, so this process cannot request coins. No Preprod transaction was submitted.
+- Fresh fee wallets were created on 20 December for a new deploy only. Preview `mn_addr_preview17uefzd…`. Preprod `mn_addr_preprod10kmmdx…`. A 2-of-3 committee is stored beside them, mode 0600, outside git. Public record: [evidence/fresh-wallets.json](../evidence/fresh-wallets.json). Nothing is deployed until those addresses hold NIGHT. This does not replace `f125cd8d…`.
 
 ## Frozen
 
