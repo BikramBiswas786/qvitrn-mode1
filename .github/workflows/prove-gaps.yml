@@ -67,6 +67,11 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           compact update 0.37.0
           compact compile "${{ steps.pick.outputs.src }}" "${{ steps.pick.outputs.dir }}"
+          if [ "${{ steps.pick.outputs.dir }}" = "managed/exit-link" ]; then
+            compact compile contracts/qvitrn-holder-exit.compact managed/holder-exit
+            cp managed/holder-exit/keys/* managed/exit-link/keys/
+            cp managed/holder-exit/zkir/* managed/exit-link/zkir/
+          fi
           test -d "${{ steps.pick.outputs.dir }}/keys"
       - name: prove
         if: steps.pick.outputs.mode == 'prove'
