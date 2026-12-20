@@ -1,4 +1,5 @@
 // Q-VITRN guide: read-only. It queries the public Midnight Preview indexer and sends nothing.
+import "./wallet-ui.js";
 import { runChecks } from "./math.js";
 import { PROFILES, ED_LABEL, portingNote, CONTRACT_NAMES } from "./profiles.js";
 import { ICON, EXPLORER, esc, fingerprint, timeHtml, receiptHtml, loadingHtml, notFoundHtml, waitHtml, invalidHtml, rowResultHtml, rowNotFoundHtml, rowWaitHtml } from "./receipt.js";
