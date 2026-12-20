@@ -546,10 +546,21 @@ function publish() {
 }
 
 function proveFile(contract, input, output) {
-  execFileSync("node", ["scripts/fresh/prove-remote.mjs", "prove", contract, input, output], {
-    cwd: REPO_ROOT,
-    stdio: "inherit",
-  });
+  let last = "none";
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      execFileSync("node", ["scripts/fresh/prove-remote.mjs", "prove", contract, input, output], {
+        cwd: REPO_ROOT,
+        stdio: "inherit",
+      });
+      return;
+    } catch (error) {
+      last = redact(error);
+      log(`prove ${attempt} ${last.slice(0, 180)}`);
+      if (attempt === 3) throw error;
+    }
+  }
+  throw new Error(last);
 }
 
 async function one(kind, name, circuit) {
@@ -620,7 +631,18 @@ async function one(kind, name, circuit) {
 
 async function pipe(steps) {
   log(`pipe start ${steps.length}`);
-  sharedFee = await openFee();
+  let last = "none";
+  for (let attempt = 1; attempt <= 6 && !sharedFee; attempt += 1) {
+    try {
+      sharedFee = await openFee();
+      last = "";
+    } catch (error) {
+      last = redact(error);
+      log(`wallet open ${attempt} ${last.slice(0, 200)}`);
+      await sleep(12_000);
+    }
+  }
+  if (!sharedFee) throw new Error(`wallet open refused: ${last.slice(0, 300)}`);
   for (const step of steps) {
     const [kind, name, circuit] = step.split(":");
     log(`step ${step}`);
@@ -737,6 +759,9 @@ async function pipe3() {
 }
 
 const [phase, a, b, c] = process.argv.slice(2);
+process.on("unhandledRejection", (error) => {
+  log(`unhandled ${errorText(error).slice(0, 300)}`);
+});
 try {
   let code = 0;
   if (phase === "committee") await readCommittee();

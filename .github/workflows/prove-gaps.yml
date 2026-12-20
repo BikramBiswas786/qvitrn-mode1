@@ -69,6 +69,8 @@ jobs:
             managed/reader-7
           key: compact-037-${{ inputs.contract }}-${{ hashFiles(format('contracts/qvitrn-{0}.compact', inputs.contract), 'contracts/qvitrn-holder-exit.compact', 'contracts/qvitrn-reader-7.compact') }}
       - name: compile
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           npm ci
