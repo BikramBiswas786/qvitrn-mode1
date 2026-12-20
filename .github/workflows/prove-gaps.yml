@@ -10,7 +10,7 @@ on:
         required: true
         default: ""
       contract:
-        description: exit-book, exit-link, move-pin, intent-pin, or holder-exit
+        description: exit-book, exit-link, move-pin, intent-pin, holder-exit, reader-7, reader-link, or continuity-pin
         required: true
         default: ""
       mode:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CONTRACT" in
-            exit-book|exit-link|move-pin|intent-pin|holder-exit) ;;
+            exit-book|exit-link|move-pin|intent-pin|holder-exit|reader-7|reader-link|continuity-pin) ;;
             *) echo "refused contract"; exit 1 ;;
           esac
           echo "src=contracts/qvitrn-${CONTRACT}.compact" >> "$GITHUB_OUTPUT"
@@ -66,7 +66,8 @@ jobs:
           path: |
             managed/${{ inputs.contract }}
             managed/holder-exit
-          key: compact-037-${{ inputs.contract }}-${{ hashFiles(format('contracts/qvitrn-{0}.compact', inputs.contract), 'contracts/qvitrn-holder-exit.compact') }}
+            managed/reader-7
+          key: compact-037-${{ inputs.contract }}-${{ hashFiles(format('contracts/qvitrn-{0}.compact', inputs.contract), 'contracts/qvitrn-holder-exit.compact', 'contracts/qvitrn-reader-7.compact') }}
       - name: compile
         run: |
           set -euo pipefail
@@ -83,6 +84,11 @@ jobs:
             compact compile contracts/qvitrn-holder-exit.compact managed/holder-exit
             cp managed/holder-exit/keys/* managed/exit-link/keys/
             cp managed/holder-exit/zkir/* managed/exit-link/zkir/
+          fi
+          if [ "${{ steps.pick.outputs.dir }}" = "managed/reader-link" ]; then
+            compact compile contracts/qvitrn-reader-7.compact managed/reader-7
+            cp managed/reader-7/keys/* managed/reader-link/keys/
+            cp managed/reader-7/zkir/* managed/reader-link/zkir/
           fi
           test -d "${{ steps.pick.outputs.dir }}/keys"
 

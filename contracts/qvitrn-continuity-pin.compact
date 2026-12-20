@@ -1,0 +1,26 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Stores the public Keel continuity bind on Midnight Preview.
+// The three Cardano preprod outputs of 21 ADA are already spent.
+// This circuit does not spend them. Midnight does not move ADA.
+// bound = keccak256(pad32(firewall) || keelDigest), the published bytes.
+// Not a bridge. Not ML-DSA. Not mainnet.
+
+export ledger bound: Bytes<32>;
+export ledger spentTx: Bytes<32>;
+export ledger digest: Bytes<32>;
+
+export pure circuit midnightBound(firewall: Bytes<32>, keelDigest: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<2, Bytes<32>>>([firewall, keelDigest]);
+}
+
+export circuit bind(firewall: Bytes<32>, keelDigest: Bytes<32>, spent: Bytes<32>): [] {
+  assert(bound == pad(32, ""), "already");
+  assert(disclose(keelDigest) != pad(32, ""), "digest");
+  assert(disclose(spent) != pad(32, ""), "spent");
+  digest = disclose(keelDigest);
+  spentTx = disclose(spent);
+  bound = disclose(midnightBound(disclose(firewall), disclose(keelDigest)));
+}

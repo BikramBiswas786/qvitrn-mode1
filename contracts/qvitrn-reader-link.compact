@@ -1,0 +1,52 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Calls the fresh reader. It does not call live hybrid-7.
+// Live hybrid-7 exports no witness-free reader, so a call against that address cannot compile.
+// Not a Mithril check. Not a bridge. Not mainnet.
+
+contract Reader7 {
+  circuit stored(receipt: Bytes<32>): Bytes<32>;
+}
+
+export ledger admitted: Map<Bytes<32>, Bytes<32>>;
+
+export pure circuit admitId(
+  account: Bytes<32>,
+  destination: Bytes<32>,
+  destinationCommitment: Bytes<32>,
+  asset: Bytes<32>,
+  tokenId: Bytes<32>
+): Bytes<32> {
+  return keccak256<Vector<6, Bytes<32>>>([
+    pad(32, "qvitrn-hybrid-exit7"),
+    account,
+    destination,
+    destinationCommitment,
+    asset,
+    tokenId
+  ]);
+}
+
+export circuit admitFrom(
+  book: Reader7,
+  account: Bytes<32>,
+  destination: Bytes<32>,
+  destinationCommitment: Bytes<32>,
+  asset: Bytes<32>,
+  tokenId: Bytes<32>
+): [] {
+  const accountPublic = disclose(account);
+  const receipt = admitId(
+    accountPublic,
+    disclose(destination),
+    disclose(destinationCommitment),
+    disclose(asset),
+    disclose(tokenId)
+  );
+  const found = disclose(book).stored(disclose(receipt));
+  assert(found == receipt, "receipt");
+  assert(!admitted.member(accountPublic), "admitted");
+  admitted.insert(accountPublic, found);
+}

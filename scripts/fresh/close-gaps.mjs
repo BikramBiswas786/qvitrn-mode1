@@ -3,17 +3,19 @@ import "../tester/use-ws.mjs";
 // Does not edit Mode 1, Mode 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, or token-1.
 // Seeds stay in ~/.qvitrn. Nothing secret is printed.
 import { execFileSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { inspect } from "node:util";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { ed25519 } from "@noble/curves/ed25519.js";
+import { keccak_256 } from "@noble/hashes/sha3.js";
 import * as ledger from "@midnightntwrk/ledger-v9";
 import * as runtime from "@midnight-ntwrk/compact-runtime";
 import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 import { createUnprovenCallTx, createUnprovenDeployTx } from "@midnightntwrk/midnight-js-contracts";
 import { buildReplaceUpdate, committeeAuthority, circuitVerifierDigests, safeError } from "../committee/handoff.mjs";
+import { assertNotFrozen } from "../committee/deploy-final.mjs";
 import { committeeKeySha256FromIndexerHex, committeeKeySha256FromVerifyingKey } from "../committee/keys.mjs";
 import { REPO_ROOT } from "../tester/wallet-file.mjs";
 import { previewConfigFromEnv } from "../tester/preview.mjs";
@@ -45,6 +47,9 @@ const SPECS = {
   "move-pin": { title: "QvitrnMovePin", witness: true },
   "intent-pin": { title: "QvitrnIntentPin", witness: false },
   "holder-exit": { title: "QvitrnHolderExit", witness: true },
+  "reader-7": { title: "QvitrnReader7", witness: false },
+  "reader-link": { title: "QvitrnReaderLink", witness: false },
+  "continuity-pin": { title: "QvitrnContinuityPin", witness: false },
 };
 
 function loadSeed() {
@@ -224,6 +229,34 @@ function intentWords() {
   return receipt.targetChain.words.map((word) => Uint8Array.from(Buffer.from(word.hex, "hex")));
 }
 
+function readerFields() {
+  return [pad("gap-holder"), pad("reader-link"), pad("next-key"), pad("fungible"), pad("")];
+}
+
+function readerReceipt() {
+  return keccak_256(Buffer.concat([pad("qvitrn-hybrid-exit7"), ...readerFields()]));
+}
+
+const KEEL_DIGEST = "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f";
+const KEEL_BOUND = "08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4";
+const KEEL_SPENT = "d35a603da1c8e888cdc60aac4001fd2070bc1bac20e7b0a6d6fb68f3fdf735cb";
+const FIREWALL = "6a952eb45a1c2ed0fccabaf78b1cd9fbbf77f6c07c3cd2101eb3e201";
+
+function wordFromHex(hex) {
+  const out = new Uint8Array(32);
+  out.set(Buffer.from(hex, "hex"));
+  return out;
+}
+
+function continuityWords() {
+  const firewall = wordFromHex(FIREWALL);
+  const digest = wordFromHex(KEEL_DIGEST);
+  const spent = wordFromHex(KEEL_SPENT);
+  const bound = Buffer.from(keccak_256(Buffer.concat([firewall, digest]))).toString("hex");
+  if (bound !== KEEL_BOUND) throw new Error("REFUSED: continuity bind does not match the published hash");
+  return [firewall, digest, spent];
+}
+
 async function buildCall(name, circuit) {
   const saved = loadPrivate();
   const current = rowOf(saved, name);
@@ -286,6 +319,16 @@ async function buildCall(name, circuit) {
       return [alice, 1n, sign(message, saved.edSeed), pk];
     }
     if (name === "intent-pin" && circuit === "submit") return intentWords();
+    if (name === "reader-7" && circuit === "record") {
+      const receipt = readerReceipt();
+      return [receipt, receipt];
+    }
+    if (name === "reader-link" && circuit === "admitFrom") {
+      const book = saved.contracts["reader-7"]?.address;
+      if (!book) throw new Error("reader-7 is not deployed");
+      return [{ bytes: runtime.encodeContractAddress(book) }, ...readerFields()];
+    }
+    if (name === "continuity-pin" && circuit === "bind") return continuityWords();
     throw new Error(`no args for ${name} ${circuit}`);
   };
   const circuitId = circuit.startsWith("register") ? "register" : circuit;
@@ -297,6 +340,16 @@ async function buildCall(name, circuit) {
       resolve(callee) {
         const hex = String(callee).replace(/^0x/, "").toLowerCase();
         return hex === book ? async () => holder : undefined;
+      },
+    };
+  }
+  if (name === "reader-link" && circuit === "admitFrom") {
+    const book = String(saved.contracts["reader-7"].address).toLowerCase();
+    const reader = await import(join(REPO_ROOT, "managed", "reader-7", "contract", "index.js"));
+    providers.contractModuleProvider = {
+      resolve(callee) {
+        const hex = String(callee).replace(/^0x/, "").toLowerCase();
+        return hex === book ? async () => reader : undefined;
       },
     };
   }
@@ -352,7 +405,7 @@ async function buildHandoff(name) {
   return stop(82);
 }
 
-async function buildReplace(name) {
+async function buildReplace(name, op) {
   const saved = loadPrivate();
   const current = rowOf(saved, name);
   if (!current.address) throw new Error(`${name} has no address`);
@@ -361,11 +414,12 @@ async function buildReplace(name) {
     return stop(0);
   }
   const seen = await contractQuery(current.address);
-  const op = "submit";
-  const vk = readFileSync(join(REPO_ROOT, "managed", name, "keys", `${op}.verifier`));
+  assertNotFrozen(current.address);
+  const circuit = op || (name === "reader-7" ? "stored" : "submit");
+  const vk = readFileSync(join(REPO_ROOT, "managed", name, "keys", `${circuit}.verifier`));
   const updates = [
-    new ledger.VerifierKeyRemove(op, new ledger.ContractOperationVersion("v4")),
-    new ledger.VerifierKeyInsert(op, new ledger.ContractOperationVersionedVerifierKey("v4", new Uint8Array(vk))),
+    new ledger.VerifierKeyRemove(circuit, new ledger.ContractOperationVersion("v4")),
+    new ledger.VerifierKeyInsert(circuit, new ledger.ContractOperationVersionedVerifierKey("v4", new Uint8Array(vk))),
   ];
   const members = ["member-0.json", "member-1.json"].map((file, index) => {
     const body = JSON.parse(readFileSync(join(HOME, "committee", file), "utf8"));
@@ -487,7 +541,7 @@ function publish() {
     network: "preview",
     readAt: new Date().toISOString(),
     contracts,
-    claims: "New contracts only. Mode 1, hybrid-7, and token-1 were not edited. Proofs ran on the public GitHub runner. Not ML-DSA. Not mainnet.",
+    claims: "New contracts only. Live hybrid-7, Mode 1, Mode 2, hybrid-4s, hybrid-5, hybrid-6, exit-1, and token-1 were not edited. reader-7 is a fresh witness-free reader. Its stored verifier key is replaced after a 2-of-3 handoff. continuity-pin stores the public Keel bind and does not spend Cardano. Proofs ran on the public GitHub runner. Not ML-DSA. Not mainnet.",
   });
 }
 
@@ -531,7 +585,7 @@ async function one(kind, name, circuit) {
   } else if (kind === "deploy") code = await buildDeploy(name);
   else if (kind === "call") code = await buildCall(name, circuit);
   else if (kind === "handoff") code = await buildHandoff(name);
-  else if (kind === "replace") code = await buildReplace(name);
+  else if (kind === "replace") code = await buildReplace(name, circuit);
   else throw new Error(`unknown step ${kind}`);
   if (!code) return;
   if (code === 80) proveFile(name, unproven, unbound);
@@ -576,6 +630,112 @@ async function pipe(steps) {
   log("pipe done");
 }
 
+function hexOf(bytes) {
+  return Buffer.from(bytes).toString("hex");
+}
+
+async function ledgerView(name, address) {
+  const contract = await contractQuery(address);
+  if (!contract?.state) return { contract: null };
+  const mod = await import(join(REPO_ROOT, "managed", name, "contract", "index.js"));
+  const encoded = String(contract.state).replace(/^0x/, "");
+  const state = runtime.ContractState.deserialize(Uint8Array.from(Buffer.from(encoded, "hex")));
+  return { contract, view: mod.ledger(state.data) };
+}
+
+async function rereadThree() {
+  const saved = loadPrivate();
+  const reader = saved.contracts?.["reader-7"];
+  const link = saved.contracts?.["reader-link"];
+  const pin = saved.contracts?.["continuity-pin"];
+  if (!reader?.address || !link?.address || !pin?.address) throw new Error("three contracts are not all deployed");
+  const receipt = readerReceipt();
+  const readerLedger = await ledgerView("reader-7", reader.address);
+  const linkLedger = await ledgerView("reader-link", link.address);
+  const pinLedger = await ledgerView("continuity-pin", pin.address);
+  const authority = readerLedger.contract?.maintenanceAuthority;
+  const members = JSON.parse(readFileSync(join(REPO_ROOT, "evidence", "fresh-committee-public.json"), "utf8")).members;
+  const want = members.map((member) => committeeKeySha256FromVerifyingKey(member.verifyingKey)).sort();
+  const got = (authority?.committee ?? []).map((member) => committeeKeySha256FromIndexerHex(member.key)).sort();
+  const storedHex = readerLedger.view.exitReceipt.member(receipt) ? hexOf(readerLedger.view.exitReceipt.lookup(receipt)) : null;
+  const holder = pad("gap-holder");
+  const admittedHex = linkLedger.view.admitted.member(holder) ? hexOf(linkLedger.view.admitted.lookup(holder)) : null;
+  const digests = circuitVerifierDigests(readerLedger.contract.state);
+  const storedKey = digests.find((row) => row.op === "stored");
+  const fileKey = createHash("sha256").update(readFileSync(join(REPO_ROOT, "managed", "reader-7", "keys", "stored.verifier"))).digest("hex");
+  const evidence = {
+    profile: "three-gaps",
+    network: "preview",
+    readAt: new Date().toISOString(),
+    notEdited: {
+      hybrid7: "0e08840588ea01fd61bbefbdcf12ecbf36d99f2a793808f588cde05f93af2659",
+      mode1: "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c",
+      mode2: "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2",
+      hybrid4s: "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39",
+      hybrid5: "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      hybrid6: "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df",
+    },
+    reader: {
+      contract: reader.address,
+      deployTx: reader.deployTx ?? null,
+      recordTx: reader.txs?.record ?? null,
+      handoffTx: reader.txs?.handoff ?? null,
+      replaceTx: reader.txs?.replace ?? null,
+      receipt: hexOf(receipt),
+      stored: storedHex,
+      storedMatchesReceipt: storedHex === hexOf(receipt),
+      committeeLength: authority?.committee?.length ?? null,
+      threshold: authority ? Number(authority.threshold) : null,
+      counter: authority ? Number(authority.counter) : null,
+      committeeSha256Match: got.join(",") === want.join(","),
+      storedVerifierSha256: storedKey?.sha256 ?? null,
+      storedVerifierFileSha256: fileKey,
+      verifierReplaced: storedKey?.sha256 === fileKey,
+    },
+    link: {
+      contract: link.address,
+      deployTx: link.deployTx ?? null,
+      admitTx: link.txs?.admitFrom ?? null,
+      admitted: admittedHex,
+      admittedMatchesReceipt: admittedHex === hexOf(receipt),
+    },
+    continuity: {
+      contract: pin.address,
+      deployTx: pin.deployTx ?? null,
+      bindTx: pin.txs?.bind ?? null,
+      bound: hexOf(pinLedger.view.bound),
+      digest: hexOf(pinLedger.view.digest),
+      spentTx: hexOf(pinLedger.view.spentTx),
+      boundMatch: hexOf(pinLedger.view.bound) === KEEL_BOUND,
+      digestMatch: hexOf(pinLedger.view.digest) === KEEL_DIGEST,
+      spentMatch: hexOf(pinLedger.view.spentTx) === KEEL_SPENT,
+      cardanoNote: "The three 21 ADA outputs were already spent on Cardano preprod. This Midnight call stores that settlement and the Keel digest. It does not spend ADA.",
+    },
+    claims: "Fresh Preview contracts. Live hybrid-7 was not given a new circuit. Frozen one-key and empty committees were not sent a maintenance update. The fresh reader was handed to the 2-of-3 and its stored verifier key was replaced. Continuity is the indexed Keel bind. Not ML-DSA. Not mainnet.",
+  };
+  publicWrite("three-gaps-preview.json", evidence);
+  log(`reader stored ${evidence.reader.storedMatchesReceipt} committee ${evidence.reader.committeeLength}/${evidence.reader.threshold} vk ${evidence.reader.verifierReplaced}`);
+  log(`link admitted ${evidence.link.admittedMatchesReceipt} continuity ${evidence.continuity.boundMatch}`);
+  if (!evidence.reader.storedMatchesReceipt || !evidence.link.admittedMatchesReceipt || !evidence.continuity.boundMatch) process.exit(2);
+  if (evidence.reader.committeeLength !== 3 || evidence.reader.threshold !== 2 || !evidence.reader.verifierReplaced) process.exit(2);
+}
+
+const THREE_STEPS = [
+  "deploy:reader-7",
+  "call:reader-7:record",
+  "deploy:reader-link",
+  "call:reader-link:admitFrom",
+  "handoff:reader-7",
+  "replace:reader-7:stored",
+  "deploy:continuity-pin",
+  "call:continuity-pin:bind",
+];
+
+async function pipe3() {
+  await pipe(THREE_STEPS);
+  await rereadThree();
+}
+
 const [phase, a, b, c] = process.argv.slice(2);
 try {
   let code = 0;
@@ -592,7 +752,9 @@ try {
   else if (phase === "balance") code = await balance(a, b);
   else if (phase === "finish") await finish(a, b, c);
   else if (phase === "pipe") await pipe(process.argv.slice(3));
-  else throw new Error("usage: committee|deploy|call|which|handoff|replace|balance|finish|pipe");
+  else if (phase === "pipe3") await pipe3();
+  else if (phase === "reread") await rereadThree();
+  else throw new Error("usage: committee|deploy|call|which|handoff|replace|balance|finish|pipe|pipe3|reread");
   process.exit(code || 0);
 } catch (error) {
   log(errorText(error).slice(0, 500));
