@@ -28,7 +28,6 @@
 <nav id="nav" aria-label="Sections">
   <button data-view="verify" class="active">Verify</button>
   <button data-view="guide">Guide</button>
-  <button data-view="wallet">Get a wallet</button>
   <button data-view="evidence">Evidence</button>
   <button data-view="keycheck">Check the math</button>
   <button data-view="roadmap">Roadmap</button>
@@ -226,6 +225,7 @@ python check.py</code></pre></div>
 <section id="v-build" class="view hidden">
   <div class="prose">
     <h2>Build on a profile</h2>
+    <p class="nowallet"><strong>No wallet needed to build.</strong> Pick a profile, copy its contract and config, check the math and read the deploy steps, all in this browser.</p>
     <p>Each profile is one contract design with its own domain strings and evidence. Pick a starting profile, compile it with Compact 0.37.0 from the reference repository, and use the notes to port the same pattern to another chain.</p>
     <p class="row small">Show:
       <button type="button" class="filter active" data-ed="all">All profiles</button>
@@ -268,6 +268,12 @@ npm run proof-server:check        # expected: PASS proof server 9.0.2 at http://
 </section>
 
 </main>
+<aside class="next-steps" aria-labelledby="nextStepsTitle">
+  <div class="next-steps__inner">
+    <h2 id="nextStepsTitle">Next steps</h2>
+    <p>Want to deploy or transfer on Midnight Preview later? <a href="#/wallet" data-view-link="wallet">Get a wallet</a> shows how to install Lace and get free test coins. See the <a href="#/roadmap" data-view-link="roadmap">Roadmap</a> for what comes next.</p>
+  </div>
+</aside>
 <footer>
   <p><strong>This app never asks for your recovery phrase or keys. Your wallet keeps them.</strong></p>
   <p>Reference repository: <a href="https://github.com/BikramBiswas786/qvitrn-mode1" target="_blank" rel="noopener noreferrer">BikramBiswas786/qvitrn-mode1</a> · Proposal: <a href="https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462" target="_blank" rel="noopener noreferrer">MIP #462</a> · Midnight Preview</p>
