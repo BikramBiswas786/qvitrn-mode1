@@ -733,3 +733,74 @@ footer p { max-width: var(--content-max); margin-left: auto; margin-right: auto;
   #nav button { min-height: 40px; }
   .guide-tools { top: 52px; }
 }
+
+/* ==========================================================================
+   Designer fixes (accessibility pass): stacked Evidence cards, header wrap,
+   anchor offsets, theme toggle boundary, Next steps, wrapping pills/buttons.
+   ========================================================================== */
+
+/* 4. Theme toggle: boundary contrast of at least 3:1 against its button and the header. */
+#themeToggle.icon-btn { border-color: var(--border-strong); }
+
+/* 3. Anchor jumps land below the sticky nav (and the sticky Guide search bar). */
+#lookup, main h2, main h3, main h4, main [id] { scroll-margin-top: 5rem; }
+#guide [id], #guide h2, #guide h3, #guide h4 { scroll-margin-top: 9rem; }
+
+/* 5. Build: no wallet needed. */
+.nowallet { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 var(--r-md) var(--r-md) 0; padding: var(--sp-3) var(--sp-4); }
+.nowallet strong { color: var(--text); }
+
+/* 6. Next steps strip above the footer (Get a wallet lives here). */
+.next-steps { border-top: 1px solid var(--border); background: var(--surface-2); padding: var(--sp-5) var(--gutter); }
+.next-steps__inner { max-width: var(--content-max); margin: 0 auto; }
+.next-steps h2 { font-size: var(--fs-lg); margin: 0 0 var(--sp-2); }
+.next-steps p { margin: 0; max-width: 56rem; }
+.next-steps a[data-view-link="wallet"] { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-4); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); font-weight: var(--fw-semibold); text-decoration: none; margin: var(--sp-1) var(--sp-1) var(--sp-1) 0; }
+.next-steps a[data-view-link="wallet"]:hover { background: var(--surface-3); }
+
+/* 7. Pills, badges and buttons wrap instead of pushing the page wider. */
+.pill, .badge, .net-badge, .path-tag { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+.pill, .badge { line-height: 1.3; }
+form button, #checkAll, .check, .btn, .filter, .fp__btn, .next-steps a { white-space: normal; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+#checkAll, .check, form button { padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+img, svg, video { max-width: 100%; }
+.brand__mark { max-width: none; }
+
+/* 1. Evidence tables become stacked cards below 600 px. */
+@media (max-width: 599px) {
+  #v-evidence .table-wrap { overflow-x: visible; border: 0; border-radius: 0; background: transparent; }
+  #v-evidence table, #v-evidence tbody, #v-evidence tr, #v-evidence td { display: block; width: 100%; box-sizing: border-box; }
+  #v-evidence table { background: transparent; }
+  #v-evidence thead { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  #v-evidence tbody tr { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); padding: var(--sp-2) var(--sp-3); margin: 0 0 var(--sp-3); }
+  #v-evidence tbody tr:last-child { margin-bottom: 0; }
+  #v-evidence td { border: 0; padding: var(--sp-2) 0; min-width: 0; overflow-wrap: anywhere; }
+  #v-evidence td + td { border-top: 1px dashed var(--border); }
+  #v-evidence td::before { display: block; margin-bottom: 2px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+  #v-evidence td:nth-child(1)::before { content: "Step"; }
+  #v-evidence td:nth-child(2)::before { content: "Identifier"; }
+  #v-evidence td:nth-child(3)::before { content: "Recorded"; }
+  #v-evidence td:nth-child(4)::before { content: "Live check"; }
+  #v-evidence td[data-label]::before { content: attr(data-label); }
+  #v-evidence .check { width: 100%; justify-content: center; }
+  #v-evidence .fp { max-width: 100%; }
+}
+
+/* 2. Header, title and tagline at 360 px, including 200% text. */
+.brand h1, .tagline { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+@media (max-width: 600px) {
+  .top { flex-wrap: wrap; }
+  .brand { flex: 1 1 100%; min-width: 0; }
+  .top__actions { margin-left: auto; }
+  .top__actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
+  .tagline { white-space: normal; overflow: visible; text-overflow: clip; max-width: none; }
+  .adv { white-space: normal; }
+}
+
+/* Glossary term triggers are buttons (WCAG 1.4.13); they keep the dotted inline look of .term. */
+button.term { appearance: none; -webkit-appearance: none; background: none; border: 0; border-bottom: 2px dotted var(--accent); border-radius: 2px; padding: 0; margin: 0; color: inherit; font: inherit; line-height: inherit; letter-spacing: inherit; text-align: inherit; display: inline; cursor: help; }
+button.term:hover, button.term:focus-visible { color: var(--accent); }
+/* The note touches its term, so the pointer can move onto it; a little padding keeps the text clear. */
+#tip.tip { margin-top: 0; }
+/* Keyboard-focusable scroll regions (code, diagrams, tables). */
+[data-scroll-region]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

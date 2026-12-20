@@ -130,7 +130,83 @@ if (nav) {
   sync();
 }
 
-// Escape closes the glossary note.
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { const tip = $("#tip"); if (tip) tip.classList.add("hidden"); }
-});
+// Keyboard-focusable, labelled scroll regions: code blocks, diagrams and table containers
+// that overflow get tabindex="0", role="region" and a short aria-label, so keyboard users can
+// scroll them. Regions that fit (or stack into cards on phones) get those attributes removed.
+function headingBefore(el) {
+  let n = el;
+  while (n && n !== document.body) {
+    let p = n.previousElementSibling;
+    while (p) {
+      if (/^H[1-6]$/.test(p.tagName)) return p.textContent.trim();
+      const h = p.querySelector && [...p.querySelectorAll("h1,h2,h3,h4,h5,h6")].pop();
+      if (h) return h.textContent.trim();
+      p = p.previousElementSibling;
+    }
+    n = n.parentElement;
+  }
+  const view = el.closest(".view");
+  const h = view && view.querySelector("h2");
+  return h ? h.textContent.trim() : "";
+}
+function regionLabel(el) {
+  const where = headingBefore(el);
+  const suffix = where ? ": " + where : "";
+  if (el.matches(".table-wrap") || el.tagName === "TABLE") {
+    const table = el.tagName === "TABLE" ? el : el.querySelector("table");
+    const cap = table && table.querySelector("caption");
+    if (cap) return "Table: " + cap.textContent.trim();
+    const cols = table ? [...table.querySelectorAll("thead th")].map((t) => t.textContent.trim()).filter(Boolean) : [];
+    return "Table" + (cols.length ? " (" + cols.join(", ") + ")" : suffix);
+  }
+  if (el.matches(".mermaid, .diagram")) return "Diagram" + suffix;
+  const lang = el.querySelector("code[class*='lang-']");
+  const m = lang && (lang.className.match(/lang-([\w-]+)/) || [])[1];
+  return "Code" + (m && m !== "mermaid" ? " (" + m + ")" : "") + suffix;
+}
+function overflows(el) {
+  if (!el.isConnected || el.clientWidth === 0) return false;
+  const cs = getComputedStyle(el);
+  const scrolls = (v) => v === "auto" || v === "scroll";
+  return (scrolls(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) || (scrolls(cs.overflowY) && el.scrollHeight > el.clientHeight + 1);
+}
+// two regions under the same heading get "(1)", "(2)" so each landmark name is unique
+function uniquify(el) {
+  const base = el.getAttribute("aria-label");
+  const same = $$(REGION_SEL + ",[data-scroll-region]").filter((o) => o !== el && o.dataset.scrollRegion && (o.getAttribute("aria-label") || "").replace(/ \(\d+\)$/, "") === base);
+  if (!same.length) return;
+  const used = new Set(same.map((o) => o.getAttribute("aria-label")));
+  if (!used.has(base)) return;
+  if (!/ \(\d+\)$/.test(same[0].getAttribute("aria-label"))) same[0].setAttribute("aria-label", base + " (1)");
+  let i = 2;
+  while ([...used].includes(base + " (" + i + ")") || base + " (" + i + ")" === same[0].getAttribute("aria-label")) i++;
+  el.setAttribute("aria-label", base + " (" + i + ")");
+}
+const REGION_SEL = "pre, .mermaid, .diagram, .table-wrap, .codeblock";
+function syncScrollRegions() {
+  for (const el of $$(REGION_SEL)) {
+    // the diagram wrapper scrolls, not the .mermaid source inside it
+    const target = el.matches(".mermaid") && el.parentElement.matches(".diagram") ? null : el;
+    if (!target) continue;
+    if (overflows(target)) {
+      target.setAttribute("tabindex", "0");
+      target.setAttribute("role", "region");
+      if (!target.hasAttribute("aria-label") || target.dataset.scrollRegion) target.setAttribute("aria-label", regionLabel(target));
+      uniquify(target);
+      target.dataset.scrollRegion = "1";
+    } else if (target.dataset.scrollRegion) {
+      target.removeAttribute("tabindex");
+      target.removeAttribute("role");
+      target.removeAttribute("aria-label");
+      delete target.dataset.scrollRegion;
+    }
+  }
+}
+let regionTimer = 0;
+const queueRegions = () => { clearTimeout(regionTimer); regionTimer = setTimeout(syncScrollRegions, 120); };
+new MutationObserver(queueRegions).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "style", "open"] });
+window.addEventListener("resize", queueRegions);
+window.addEventListener("load", queueRegions);
+document.addEventListener("toggle", queueRegions, true);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueRegions);
+queueRegions();
