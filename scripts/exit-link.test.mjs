@@ -7,19 +7,29 @@ import { keccak_256 } from "@noble/hashes/sha3.js";
 import * as runtime from "@midnight-ntwrk/compact-runtime";
 import { ContractOperation, ContractState } from "@midnightntwrk/onchain-runtime-v4";
 
+import { COMPACT_SKIP, hasCompact, skipUnless } from "./lib/tools.mjs";
+
+const targets = [
+  ["contracts/qvitrn-exit-book.compact", "managed/exit-book"],
+  ["contracts/qvitrn-exit-link.compact", "managed/exit-link"],
+  ["contracts/qvitrn-spend-pin.compact", "managed/spend-pin"],
+];
+const allBuilt = targets.every(([, out]) => existsSync(new URL(`../${out}/contract/index.js`, import.meta.url)));
+const skip = allBuilt ? false : skipUnless(hasCompact, COMPACT_SKIP);
+
 function compile(source, out) {
   if (existsSync(new URL(`../${out}/contract/index.js`, import.meta.url))) return;
   const compiled = spawnSync("compact", ["compile", source, out], { stdio: "inherit" });
   assert.equal(compiled.status, 0, `${source} did not compile`);
 }
 
-compile("contracts/qvitrn-exit-book.compact", "managed/exit-book");
-compile("contracts/qvitrn-exit-link.compact", "managed/exit-link");
-compile("contracts/qvitrn-spend-pin.compact", "managed/spend-pin");
+if (!skip) {
+  for (const [source, out] of targets) compile(source, out);
+}
 
-const book = await import("../managed/exit-book/contract/index.js");
-const link = await import("../managed/exit-link/contract/index.js");
-const pin = await import("../managed/spend-pin/contract/index.js");
+const book = skip ? null : await import("../managed/exit-book/contract/index.js");
+const link = skip ? null : await import("../managed/exit-link/contract/index.js");
+const pin = skip ? null : await import("../managed/spend-pin/contract/index.js");
 
 function pad(text) {
   const out = new Uint8Array(32);
@@ -51,14 +61,14 @@ function context(state, address, extra = {}) {
   });
 }
 
-test("the link recomputes the hybrid-7 exit receipt id", () => {
+test("the link recomputes the hybrid-7 exit receipt id", { skip }, () => {
   const fields = [pad("acct"), pad("dest"), pad("commit"), pad("fungible"), pad("token")];
   const fromCircuit = link.pureCircuits.admitId(...fields);
   const local = keccak_256(Buffer.concat([pad("qvitrn-hybrid-exit7"), ...fields]));
   assert.equal(Buffer.from(fromCircuit).toString("hex"), Buffer.from(local).toString("hex"));
 });
 
-test("admitFrom reads the receipt from the other contract", async () => {
+test("admitFrom reads the receipt from the other contract", { skip }, async () => {
   const bookContract = new book.Contract({});
   const linkContract = new link.Contract({});
   const bookInit = await bookContract.initialState(runtime.createConstructorContext({}));
@@ -124,7 +134,7 @@ test("admitFrom reads the receipt from the other contract", async () => {
   );
 });
 
-test("a spend pin refuses a bad Ed25519 signature and a bad preimage", async () => {
+test("a spend pin refuses a bad Ed25519 signature and a bad preimage", { skip }, async () => {
   const secret = pad("pin-secret");
   const open = (context) => [context.privateState, secret];
   const contract = new pin.Contract({ pqSecret: open });

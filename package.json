@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node scripts/run-tests.mjs",
-    "test:circuits": "QVITRN_REQUIRE_TOOLS=1 node --experimental-strip-types --test scripts/approval-7-source.test.mjs scripts/token1-vectors.test.mjs scripts/envelope-domains.test.mjs scripts/envelope-vectors.test.mjs scripts/envelope-replay.test.mjs scripts/step5-replay.test.mjs scripts/refclient/receipt.test.mjs scripts/domain-map.test.mjs scripts/fungible-1-vectors.test.mjs scripts/nft-1-vectors.test.mjs scripts/nft-auth-1-vectors.test.mjs scripts/sft-et-1-vectors.test.mjs scripts/governance-1-vectors.test.mjs scripts/arithmetic-replay.test.mjs scripts/hybrid4s-negative.test.mjs scripts/hybrid4s-circuit.test.mjs scripts/hybrid6-circuit.test.mjs scripts/hybrid7-circuit.test.mjs scripts/approval-7-vectors.test.mjs",
+    "test:circuits": "QVITRN_REQUIRE_TOOLS=1 node --experimental-strip-types --test --test-concurrency=1 scripts/approval-7-source.test.mjs scripts/token1-vectors.test.mjs scripts/envelope-domains.test.mjs scripts/envelope-vectors.test.mjs scripts/envelope-replay.test.mjs scripts/step5-replay.test.mjs scripts/refclient/receipt.test.mjs scripts/domain-map.test.mjs scripts/fungible-1-vectors.test.mjs scripts/nft-1-vectors.test.mjs scripts/nft-auth-1-vectors.test.mjs scripts/sft-et-1-vectors.test.mjs scripts/governance-1-vectors.test.mjs scripts/arithmetic-replay.test.mjs scripts/hybrid4s-negative.test.mjs scripts/hybrid4s-circuit.test.mjs scripts/hybrid6-circuit.test.mjs scripts/hybrid7-circuit.test.mjs scripts/approval-7-vectors.test.mjs",
     "keyof": "node scripts/keyof.mjs",
     "read-preview": "node scripts/read-preview.mjs",
     "proof-server:check": "node scripts/midnight-proof-server-check.mjs",
