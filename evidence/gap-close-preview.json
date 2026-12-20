@@ -1,0 +1,111 @@
+{
+  "profile": "gap-close",
+  "network": "preview",
+  "readAt": "2026-12-20T08:52:01.563Z",
+  "contracts": {
+    "exit-book": {
+      "address": "41c953aab7727de1b327b1f131becafa9d9e81507790cb9ff4f77565f507504e",
+      "deployTx": "00569a402eb4c02f50d1fab9e276ed154cef1783f783091f89680ab2337a6c4d41",
+      "txs": {
+        "record": "00147707024108563da8921981430a611cab564b0d46511e84fb4d5f60c009c423"
+      },
+      "last": {
+        "tx": "00147707024108563da8921981430a611cab564b0d46511e84fb4d5f60c009c423",
+        "hash": "4372be579cf603f70655f6082aa0bd46f5d770fc825fba0ee1088d8c142fb000",
+        "block": 620962,
+        "circuit": "record"
+      }
+    },
+    "holder-exit": {
+      "address": "983782f0c636cb5662c5b6fd0d1a11ccf52f8e41c64562ce71f8571cc7dbdcc0",
+      "deployTx": "00633511d4980165519e1a9ef6267b0c4ac0854a614dbc288401582112403ada60",
+      "txs": {
+        "register": "00cfd48bf713ff73a7f714288b40226c8c810130038828a8d5659d3ed07ace7e83",
+        "exit": "00929815918c306376b1bc501a190cbbcb450eeb156ebda55d54bf6565344147e5"
+      },
+      "last": {
+        "tx": "00929815918c306376b1bc501a190cbbcb450eeb156ebda55d54bf6565344147e5",
+        "hash": "d4c596c3373538c33604677cef9efaf985e75f2e9aa56f109af48f8f7d12ec64",
+        "block": 621211,
+        "circuit": "exit"
+      }
+    },
+    "exit-link": {
+      "address": "dfd6d9f2b1c5f0e175bb4f05b0297ba2275e6bababeaa8b89e84e07f9ee82323",
+      "deployTx": "00b9d57c07c6c7fe73a580fcc579a01193d2b9bba7d5804243f8f184c4cf6206e2",
+      "txs": {
+        "admitFrom": "000e13f2ac20507355cef728b543ebd0fc2a04e5bbb8e1a2a1caf1da87fde634b7"
+      },
+      "last": {
+        "tx": "000e13f2ac20507355cef728b543ebd0fc2a04e5bbb8e1a2a1caf1da87fde634b7",
+        "hash": "00c21be8b9afee21706efb2faa168d2b6cdbe745e475c948df6711672e3021a1",
+        "block": 621391,
+        "circuit": "admitFrom"
+      }
+    },
+    "move-pin": {
+      "address": "c8e63dc6f422c39cc189c28cf320a03325151ea0e16ce916f0a60be5018d16bd",
+      "deployTx": "003c3b6b5b134c3925995609d9eb14d64ef74d240fda02e86e598d5a07ad489b57",
+      "txs": {
+        "register-alice": "00859ae85258534b757e16190686c9577c7b52d49185a01a113b5361d83dcdd52b",
+        "register-bob": "00830d5cb363adee64db33b291449ec2b0448f1dea9be2293ba8f586159a114839",
+        "issue": "00d34679817164198767206d38c93a16e9f18ca62671abaf1de88e429b3eddc6b7",
+        "transfer": "000c3322d610d0a0a4e4fd4dd85d0e25fb7ba4df30e4149689d88ed982dbf9d25e",
+        "burn": "004332b265c8e84faec50e88be8eb53d3db683153e997079d8c2abaa6abf70feb7"
+      },
+      "last": {
+        "tx": "004332b265c8e84faec50e88be8eb53d3db683153e997079d8c2abaa6abf70feb7",
+        "hash": "71db063d168678b56e4fe79e6c48ff36860e47b096d9cb12189bd8f5c1843c17",
+        "block": 621884,
+        "circuit": "burn"
+      }
+    },
+    "intent-pin": {
+      "address": "a44783bae11db76350aa014b01c69838d4202491d20b91c117ffabed4bf30da8",
+      "deployTx": "00cc5398f887be712c8c521f9cde2e1b9a5c42e45f76fc8a4c2b92eb4a92a77699",
+      "txs": {
+        "submit": "00c16b372f1c151e308cf7c1ffed680397d9e0a4be322cd7fd58eb9bce291bc7da",
+        "handoff": "008702cf4c2b3f1f32a47758a0c37f138d6d3153a9b70e55ca71d74093270abca2",
+        "replace": "00549d5c488a6bae05dc825aff573ae87c883b7660a120d8585c2ff32688e1e22f"
+      },
+      "last": {
+        "tx": "00549d5c488a6bae05dc825aff573ae87c883b7660a120d8585c2ff32688e1e22f",
+        "hash": "19ec1982ad7f5a135bc52a398f8ae9e435e784351e0fc643ccc037a434415099",
+        "block": 621966,
+        "circuit": "replace"
+      }
+    }
+  },
+  "reread": {
+    "readAt": "2026-12-20T08:55:00Z",
+    "receiptId": "cc7d25f36223a571b3f24a76b67b65c00384063dfd16afdb2b58b59dccf6b210",
+    "exitBookStoresReceipt": true,
+    "holderExitStoresReceipt": true,
+    "exitLinkAdmitsSameReceipt": true,
+    "movePin": { "alice": 2, "bob": 2, "note": "issue 5, transfer 2, burn 1, both accounts registered" },
+    "intentPosted": "3666b1506686d6fa29fb9afdb8fa170ff7fa0c621b60b6ecef26b6ffa4c5d6ba",
+    "intentCommittee": { "length": 3, "threshold": 2, "counter": 2, "sha256Match": true },
+    "intentSubmitVerifierSha256": "3a72fae665af4ba0446c77e7b5146e2a93afebb1813e2395e9bc5b889c26c444",
+    "spendPinCommittee": { "contract": "f06f745fcf290aa8f980ad13a848278d15672b90b10e4e9779894a27587b0d84", "length": 3, "threshold": 2, "counter": 1, "sha256Match": true },
+    "blocks": {
+      "exit-book-deploy": 620898,
+      "exit-book-record": 620962,
+      "holder-exit-deploy": 621092,
+      "holder-exit-register": 621165,
+      "holder-exit-exit": 621211,
+      "exit-link-deploy": 621231,
+      "exit-link-admitFrom": 621391,
+      "move-pin-deploy": 621546,
+      "move-pin-register-alice": 621702,
+      "move-pin-register-bob": 621725,
+      "move-pin-issue": 621754,
+      "move-pin-transfer": 621812,
+      "move-pin-burn": 621884,
+      "intent-pin-deploy": 621909,
+      "intent-pin-submit": 621932,
+      "intent-pin-handoff": 621950,
+      "intent-pin-replace": 621966
+    }
+  },
+  "claims": "New contracts only. Mode 1, hybrid-7, exit-1, and token-1 were not edited. Frozen one-key and empty committees were not changed. Proofs ran on the public GitHub runner. Not ML-DSA. Not mainnet."
+}

@@ -4,6 +4,7 @@
 //  - the network config is checked by preview.mjs before anything connects;
 //  - the proof server must be 9.0.2 on loopback (checked before every prove).
 import "./use-ws.mjs";
+import { appendFileSync } from "node:fs";
 import { inspect } from "node:util";
 import * as sdk from "@midnightntwrk/wallet-sdk";
 import * as dustV1 from "@midnightntwrk/wallet-sdk/dust/v1";
@@ -18,7 +19,11 @@ import { assertPreviewNetwork, assertLocalProofServer } from "./preview.mjs";
 import { assertRealSecret } from "../../src/mode1/dummy-guard.ts";
 // NIGHT is the native (system) unshielded token; fees are paid in Dust generated from it.
 export const NIGHT = ledger.nativeToken().raw;
-export const log = (message) => console.log(new Date().toISOString(), message);
+export const log = (message) => {
+  const line = `${new Date().toISOString()} ${message}`;
+  console.log(line);
+  if (process.env.GAP_LOG) appendFileSync(process.env.GAP_LOG, `${line}\n`);
+};
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const causeText = (error) => inspect(error, { depth: 6 }).slice(0, 1500);
 
@@ -52,6 +57,7 @@ export function fastDustWallet(configuration) {
 }
 
 export async function openWallet(seedHex, config, label = "wallet") {
+  log(`opening ${label}`);
   assertPreviewNetwork(config);
   assertRealSecret(seedHex, `${label} wallet seed`);
   const seeds = sdk.WalletSeeds.fromMasterSeed(Buffer.from(seedHex, "hex"));

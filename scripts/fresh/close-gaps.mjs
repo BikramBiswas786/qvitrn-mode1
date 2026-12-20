@@ -4,7 +4,8 @@ import "../tester/use-ws.mjs";
 // Seeds stay in ~/.qvitrn. Nothing secret is printed.
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { inspect } from "node:util";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { ed25519 } from "@noble/curves/ed25519.js";
@@ -382,6 +383,11 @@ async function buildReplace(name) {
 
 async function balance(inPath, outPath) {
   const { fee } = await openFee();
+  try {
+    await fee.wallet.waitForSyncedState();
+  } catch (error) {
+    log(`sync before balance ${redact(error).slice(0, 140)}`);
+  }
   const adopted = fee.wallet.adoptTransaction(new Uint8Array(readFileSync(inPath)), "Unbound");
   const recipe = await fee.wallet.balanceUnboundTransaction(adopted, { ttl: new Date(Date.now() + 3600_000) });
   const signed = await fee.wallet.signRecipe(recipe, (data) => fee.keystore.signDataAsync(data));
@@ -400,6 +406,34 @@ async function balance(inPath, outPath) {
 function idsOf(wallet, tx) {
   const raw = wallet.accept(tx).identifiers?.() ?? [];
   return [...raw].map((item) => (typeof item === "string" ? item : Buffer.from(item).toString("hex")));
+}
+
+function errorText(error) {
+  return redact(`${safeError(error, hidden)}\n${inspect(error, { depth: 5 })}`);
+}
+
+async function land(name, unbound, feeUnproven, feeUnbound, label) {
+  for (let submitAttempt = 1; submitAttempt <= 3; submitAttempt += 1) {
+    try {
+      await finish(unbound, feeUnbound, label);
+      return;
+    } catch (error) {
+      const text = errorText(error);
+      log(`submit ${submitAttempt} ${text.slice(0, 240)}`);
+      if (!/196|DustDoubleSpend|dust/i.test(text) || submitAttempt === 3) throw error;
+      rmSync(feeUnbound, { force: true });
+      rmSync(feeUnproven, { force: true });
+      const { fee } = await openFee();
+      try {
+        await fee.wallet.waitForSyncedState();
+      } catch (syncError) {
+        log(`resync ${redact(syncError).slice(0, 140)}`);
+      }
+      await sleep(20_000);
+      const feeCode = await balance(unbound, feeUnproven);
+      if (feeCode === 81) proveFile(name, feeUnproven, feeUnbound);
+    }
+  }
 }
 
 async function finish(basePath, feePath, label) {
@@ -487,7 +521,7 @@ async function one(kind, name, circuit) {
   const label = `${name}:${kind === "call" ? circuit : kind}`;
   if (existsSync(unbound) && existsSync(feeUnbound)) {
     log(`resuming submit ${label}`);
-    await finish(unbound, feeUnbound, label);
+    await land(name, unbound, feeUnproven, feeUnbound, label);
     return;
   }
   let code = 0;
@@ -527,10 +561,11 @@ async function one(kind, name, circuit) {
   }
   if (last) throw new Error(`balance refused: ${last.slice(0, 300)}`);
   if (feeCode === 81) proveFile(name, feeUnproven, feeUnbound);
-  await finish(unbound, feeUnbound, label);
+  await land(name, unbound, feeUnproven, feeUnbound, label);
 }
 
 async function pipe(steps) {
+  log(`pipe start ${steps.length}`);
   sharedFee = await openFee();
   for (const step of steps) {
     const [kind, name, circuit] = step.split(":");
@@ -560,7 +595,7 @@ try {
   else throw new Error("usage: committee|deploy|call|which|handoff|replace|balance|finish|pipe");
   process.exit(code || 0);
 } catch (error) {
-  log(redact(error).slice(0, 500));
+  log(errorText(error).slice(0, 500));
   process.exit(1);
 }
 
