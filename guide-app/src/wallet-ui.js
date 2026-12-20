@@ -1,5 +1,5 @@
-// "Connect wallet" screen, phase 2 (detection only). It adds its own nav button and section after
-// "Get a wallet". It reads the metadata wallets inject on window.midnight and asks the local proof
+// "Connect wallet" screen, phase 2 (detection only). It adds its section after "Get a wallet" and is
+// reachable at #/connect. It adds no nav tab and no Connect button until connecting actually works. It reads the metadata wallets inject on window.midnight and asks the local proof
 // server for its version. It never calls connect() and has no input fields.
 import { detectWallets, checkProofServer, PROOF_SERVER_VERSION } from "./wallet.js";
 
@@ -20,10 +20,7 @@ const el = (tag, props = {}, ...kids) => {
 const nav = document.getElementById("nav");
 const walletBtn = nav?.querySelector('[data-view="wallet"]');
 const walletView = document.getElementById("v-wallet");
-if (nav && walletBtn && walletView) {
-  const btn = el("button", { text: "Connect wallet" });
-  btn.dataset.view = "connect";
-  walletBtn.after(btn);
+if (walletView) {
 
   const walletBox = el("div", { id: "walletState", "aria-live": "polite" });
   const proofBox = el("div", { id: "proofState", "aria-live": "polite" });
@@ -42,7 +39,7 @@ if (nav && walletBtn && walletView) {
   const article = el("article", { class: "prose" });
   section.append(article);
   article.append(
-    el("h2", { text: "Connect wallet" }),
+    el("h2", { text: "Wallet and proof server check" }),
     el("p", { text: "This screen checks what is ready in your browser and on your computer. It reads each wallet's name, icon and version." }),
     el("p", { class: "trust-inline" }, el("strong", { text: "This app never asks for your recovery phrase or keys. Your wallet keeps them." })),
     el("h3", { text: "1. Your wallet" }),
@@ -68,8 +65,8 @@ if (nav && walletBtn && walletView) {
       again.addEventListener("click", renderWallets);
       const install = el("a", { class: "btn btn--primary", href: "https://www.lace.io/", target: "_blank", rel: "noopener noreferrer", text: "Install Lace" });
       walletBox.append(
-        el("p", {}, el("strong", { text: "Lace not found in this browser." })),
-        el("p", { class: "small" }, "Install Lace, then press I've installed it. Need help? ", link("Get a Lace wallet on Preview", "wallet"), "."),
+        el("p", {}, el("strong", { text: "Install Lace to use a wallet with Midnight Preview." })),
+        el("p", { class: "small" }, "Everything else in this guide works without a wallet. Install Lace, then press I've installed it. Need help? ", link("Get a Lace wallet on Preview", "wallet"), "."),
         el("div", { class: "btn-row" }, install, again),
       );
     } else if (res.state === "unsupported") {
@@ -84,16 +81,12 @@ if (nav && walletBtn && walletView) {
       );
     } else {
       const w = res.wallet;
-      const connect = el("button", { type: "button", class: "btn btn--primary", text: "Connect", "aria-disabled": "true" });
-      connect.addEventListener("click", (e) => e.preventDefault());
       const head = el("p", {});
       if (w.icon) head.append(el("img", { src: w.icon, alt: "", width: 24, height: 24 }), " ");
-      head.append(el("strong", { text: (w.name || "Wallet") + " found. Connect it." }), " · connector version " + w.apiVersion);
+      head.append(el("strong", { text: (w.name || "Wallet") + " found." }), " · connector version " + w.apiVersion);
       walletBox.append(
         head,
-        el("p", { class: "small", text: "Connecting shares your wallet's public address with this page. It can't move funds without your approval in " + (w.name || "your wallet") + "." }),
-        connect,
-        el("p", { class: "small", text: "Connecting opens in the next step." }),
+        el("p", { class: "small" }, "Connecting Lace to this page comes in a later step; see the ", link("Roadmap", "roadmap"), ". Until then you can keep checking transactions and the math here without connecting."),
       );
     }
   }
@@ -150,7 +143,8 @@ if (nav && walletBtn && walletView) {
   }
   adv?.addEventListener("change", syncAdvanced);
 
-  btn.addEventListener("click", () => { renderWallets(); renderProof(); });
   renderWallets();
+  const onConnect = () => { if (location.hash === "#/connect") { renderWallets(); renderProof(); } };
+  window.addEventListener("hashchange", onConnect);
   if (location.hash === "#/connect") renderProof();
 }

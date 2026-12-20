@@ -80,12 +80,15 @@ test("the connect screen adds no form field and never calls connect or asks a wa
     assert.ok(!/getShielded|getUnshielded|getDust|signData|submitTransaction|balance(Un)?[sS]ealed/.test(src), f + " asks a wallet for data");
   }
   const ui = readFileSync(new URL("../src/wallet-ui.js", import.meta.url), "utf8");
-  assert.ok(ui.includes("Connecting opens in the next step."));
-  assert.ok(ui.includes('"aria-disabled": "true"'));
+  // until connecting works there is no Connect button, no disabled control and no nav tab
+  assert.ok(!ui.includes('"aria-disabled"'));
+  assert.ok(!/text: "Connect"/.test(ui));
+  assert.ok(!ui.includes('dataset.view = "connect"'));
+  assert.ok(ui.includes("Connecting Lace to this page comes in a later step"));
   assert.ok(ui.includes("docker run -d --name proof-server -p 127.0.0.1:6300:6300 midnightntwrk/proof-server:"));
   assert.ok(!/ML-DSA/i.test(ui));
   assert.ok(ui.includes("This app never asks for your recovery phrase or keys. Your wallet keeps them."));
-  assert.ok(ui.includes("Lace not found in this browser.") && ui.includes("I've installed it") && ui.includes("https://www.lace.io/"));
+  assert.ok(ui.includes("Install Lace to use a wallet with Midnight Preview.") && !ui.includes("Lace not found in this browser.") && ui.includes("I've installed it") && ui.includes("https://www.lace.io/"));
   assert.ok(ui.includes("Update ") && ui.includes("then press Check again."));
   assert.ok(ui.includes("Proof server: not found yet") && ui.includes("Press Check again once it's running."));
   assert.ok(!/seed phrase|isn't supported here yet|style\.opacity|style\.cursor|That is normal until|connects to nothing yet|Chrome/.test(ui));
