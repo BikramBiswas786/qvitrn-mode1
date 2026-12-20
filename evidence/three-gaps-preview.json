@@ -1,0 +1,53 @@
+{
+  "profile": "three-gaps",
+  "network": "preview",
+  "readAt": "2026-12-20T10:37:20.693Z",
+  "notEdited": {
+    "hybrid7": "0e08840588ea01fd61bbefbdcf12ecbf36d99f2a793808f588cde05f93af2659",
+    "mode1": "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c",
+    "mode2": "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2",
+    "hybrid4s": "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39",
+    "hybrid5": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+    "hybrid6": "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df"
+  },
+  "reader": {
+    "contract": "91c9370fe6b65e7ddcbeafebad6e399879f6f9ce8a18b513c707e80c5cc1d8ff",
+    "deployTx": "0080ba460d8fc5583bc65eddf37ba24ed249ca32d520f37be129649d31d2433438",
+    "recordTx": "00bed284394ab8a4b885106af599565c38cddfc1444a0def7a3161b2698e589f3b",
+    "handoffTx": "00743ed09d6896a2d6a4298ee035905ff9a9c10e2730dd90b28ede5f30406cfae5",
+    "replaceTx": "0084c990a6d65427423fe5e0ba411a9f9c53c896ee93d01e0bc8a6d10e44154f1e",
+    "blocks": { "deploy": 622689, "record": 622714, "handoff": 622782, "replace": 622797 },
+    "receipt": "9198f9c7e708388d2843b7fc08632f5a2c7a9474b800c71602e3675963b3ec5e",
+    "stored": "9198f9c7e708388d2843b7fc08632f5a2c7a9474b800c71602e3675963b3ec5e",
+    "storedMatchesReceipt": true,
+    "committeeLength": 3,
+    "threshold": 2,
+    "counter": 2,
+    "committeeSha256Match": true,
+    "storedVerifierSha256": "d88ff4997ce11595071e805de8b0fb90c326f63d3c211bdfaf5a986602ca0417",
+    "storedVerifierFileSha256": "d88ff4997ce11595071e805de8b0fb90c326f63d3c211bdfaf5a986602ca0417",
+    "verifierReplaced": true
+  },
+  "link": {
+    "contract": "c74543913c0be1afa7d99454a9219ac6e25479de1d32ca84dc91105d86dfb202",
+    "deployTx": "00a4ba422ab88f3db7f0f92d72beb23b1fcb213ab08beabb1539b4047004baa5a3",
+    "admitTx": "00d4dae368f7ffcbb2b9d91d85dbe47e14045583ed52e794ac4d0d3ab629fe5113",
+    "blocks": { "deploy": 622738, "admitFrom": 622764 },
+    "admitted": "9198f9c7e708388d2843b7fc08632f5a2c7a9474b800c71602e3675963b3ec5e",
+    "admittedMatchesReceipt": true
+  },
+  "continuity": {
+    "contract": "ac46d9329068d45b67796b50d09008302c86ce5455837f1dfb1ea8b3f34351c6",
+    "deployTx": "00c8cbe5dbc03dc77ec8de5a941c012b5770b0ce79df4681df62df131c50a70c52",
+    "bindTx": "00e692d9f779053c0ebb2e0ee20fbc732d39f50ae3890ee73e1d00a7e90fa2bdd7",
+    "blocks": { "deploy": 622823, "bind": 622900 },
+    "bound": "08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4",
+    "digest": "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f",
+    "spentTx": "d35a603da1c8e888cdc60aac4001fd2070bc1bac20e7b0a6d6fb68f3fdf735cb",
+    "boundMatch": true,
+    "digestMatch": true,
+    "spentMatch": true,
+    "cardanoNote": "The three 21 ADA outputs were already spent on Cardano preprod. This Midnight call stores that settlement and the Keel digest. It does not spend ADA."
+  },
+  "claims": "Fresh Preview contracts. Live hybrid-7 was not given a new circuit. Frozen one-key and empty committees were not sent a maintenance update. The fresh reader was handed to the 2-of-3 and its stored verifier key was replaced. Continuity is the indexed Keel bind. Not ML-DSA. Not mainnet."
+}

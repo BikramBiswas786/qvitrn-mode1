@@ -1,7 +1,7 @@
 {
   "profile": "gap-close",
   "network": "preview",
-  "readAt": "2026-12-20T08:52:01.563Z",
+  "readAt": "2026-12-20T10:37:20.335Z",
   "contracts": {
     "exit-book": {
       "address": "41c953aab7727de1b327b1f131becafa9d9e81507790cb9ff4f77565f507504e",
@@ -74,6 +74,47 @@
         "block": 621966,
         "circuit": "replace"
       }
+    },
+    "reader-7": {
+      "address": "91c9370fe6b65e7ddcbeafebad6e399879f6f9ce8a18b513c707e80c5cc1d8ff",
+      "deployTx": "0080ba460d8fc5583bc65eddf37ba24ed249ca32d520f37be129649d31d2433438",
+      "txs": {
+        "record": "00bed284394ab8a4b885106af599565c38cddfc1444a0def7a3161b2698e589f3b",
+        "handoff": "00743ed09d6896a2d6a4298ee035905ff9a9c10e2730dd90b28ede5f30406cfae5",
+        "replace": "0084c990a6d65427423fe5e0ba411a9f9c53c896ee93d01e0bc8a6d10e44154f1e"
+      },
+      "last": {
+        "tx": "0084c990a6d65427423fe5e0ba411a9f9c53c896ee93d01e0bc8a6d10e44154f1e",
+        "hash": "7ad1518c549cf6d7d27e32c148917b32959069d0c3d5f19bb38c0e27a59fdab6",
+        "block": 622797,
+        "circuit": "replace"
+      }
+    },
+    "reader-link": {
+      "address": "c74543913c0be1afa7d99454a9219ac6e25479de1d32ca84dc91105d86dfb202",
+      "deployTx": "00a4ba422ab88f3db7f0f92d72beb23b1fcb213ab08beabb1539b4047004baa5a3",
+      "txs": {
+        "admitFrom": "00d4dae368f7ffcbb2b9d91d85dbe47e14045583ed52e794ac4d0d3ab629fe5113"
+      },
+      "last": {
+        "tx": "00d4dae368f7ffcbb2b9d91d85dbe47e14045583ed52e794ac4d0d3ab629fe5113",
+        "hash": "1699a56063ee096be6e12b07fee93a4a7eeb8e15796eed8e1bb750cfc5ca8523",
+        "block": 622764,
+        "circuit": "admitFrom"
+      }
+    },
+    "continuity-pin": {
+      "address": "ac46d9329068d45b67796b50d09008302c86ce5455837f1dfb1ea8b3f34351c6",
+      "deployTx": "00c8cbe5dbc03dc77ec8de5a941c012b5770b0ce79df4681df62df131c50a70c52",
+      "txs": {
+        "bind": "00e692d9f779053c0ebb2e0ee20fbc732d39f50ae3890ee73e1d00a7e90fa2bdd7"
+      },
+      "last": {
+        "tx": "00e692d9f779053c0ebb2e0ee20fbc732d39f50ae3890ee73e1d00a7e90fa2bdd7",
+        "hash": "60476752aa7a43fc26ee0c60eea1723e97d43be06bbaf85799122ac9fc3ec212",
+        "block": 622900,
+        "circuit": "bind"
+      }
     }
   },
   "reread": {
@@ -107,5 +148,5 @@
       "intent-pin-replace": 621966
     }
   },
-  "claims": "New contracts only. Mode 1, hybrid-7, exit-1, and token-1 were not edited. Frozen one-key and empty committees were not changed. Proofs ran on the public GitHub runner. Not ML-DSA. Not mainnet."
+  "claims": "New contracts only. Live hybrid-7, Mode 1, Mode 2, hybrid-4s, hybrid-5, hybrid-6, exit-1, and token-1 were not edited. reader-7 is a fresh witness-free reader. Its stored verifier key is replaced after a 2-of-3 handoff. continuity-pin stores the public Keel bind and does not spend Cardano. Proofs ran on the public GitHub runner. Not ML-DSA. Not mainnet."
 }

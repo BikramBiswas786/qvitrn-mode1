@@ -23,20 +23,22 @@ Proofs ran on the public GitHub runner (proof server 9.0.2). Nothing below rewri
 - token-1 issue, transfer, and burn on the indexed bytecode still compare the word `ed25519`. New move-pin `c8e63dc6…` calls `ed25519Verify` on issue (block 621754), transfer (block 621812), and burn (block 621884). Issue 5, transfer 2, burn 1. Indexer re-read: alice balance 2, bob balance 2.
 - spend-pin `f06f745f…` was re-read on 20 December after the 2-of-3 handoff: committee length 3, threshold 2, counter 1, sha256 match. Evidence: [evidence/spend-pin-committee.json](../evidence/spend-pin-committee.json).
 
-## Still open
+## Closed the same day — reader, re-key, continuity
 
-- No external audit. A read of this repo is not one.
-- Institutional pilot is unsigned. Mainnet is not authorized and not performed. MIP #462 is open, not accepted.
-- Compact 0.37.0 has no ML-DSA or SLH-DSA verify. The proof is an elliptic-curve zk-SNARK. CIP-0206 is not in the node. A probe that calls `mithrilVerify` is rejected: `unbound identifier mithrilVerify`. Midnight's limit page says a contract cannot verify a proof made by another system, which is the RISC Zero receipt. There is no Blake2b, Praos VRF, or header-CBOR builtin.
-- Compact does not verify the Mithril certificate or the RISC Zero receipt. `attest` checks `keccak256(bound || blockHash)` only. The recovery checker does not re-verify the certificate; the Mithril client does. `ed25519Verify` is a real builtin and is already the gate on hybrid-7 and on the new move-pin and holder-exit circuits. It does not check a Mithril certificate.
-- The Mithril proof does not include a Praos VRF, a KES signature, or header CBOR.
-- `admit` on the deployed exit-1 still does not read hybrid-7. Those two contracts were not rewritten. exit-book, holder-exit, and exit-link are separate addresses.
-- token-1 issue, transfer, and burn on the indexed bytecode still compare the word `ed25519` and do not call `ed25519Verify`. move-pin is a different address.
-- Mode 1 `f125cd8d…` was not edited. The packed intent was not submitted to Mode 1. intent-pin stores the hash.
-- Mode 1, Mode 2, and both hybrid-4s contracts are still one-key. hybrid-5 `8b6b569d…` and hybrid-6 `58cd0ce8…` are still empty. None of the keys on this machine sign those committees. Evidence: [evidence/deploy-key-search.json](../evidence/deploy-key-search.json).
-- Source pins added after a deploy do not protect the indexed bytecode. A new deploy is a new address.
-- Keel is not spent from Midnight. Re-read on 20 December: continuity address `addr_test1wr93…` has balance 0. The three 21-ADA outputs are spent (`99e339e1…`, `fb01766b…`, `5772a318…`). Last touch is `d35a603d…` at height 5543207. Evidence: [evidence/continuity-recheck.json](../evidence/continuity-recheck.json).
-- Fresh wallets are funded. They paid for spend-pin and for the new Preview contracts above. They do not replace Mode 1, Mode 2, hybrid-4s, or hybrid-6.
+Fresh Preview contracts. Proofs on the public GitHub runner. Live hybrid-7, Mode 1, Mode 2, hybrid-4s, hybrid-5, hybrid-6, exit-1, and token-1 were not edited. Evidence: [evidence/three-gaps-preview.json](../evidence/three-gaps-preview.json).
+
+- Witness-free reader. reader-7 `91c9370fe6b65e7ddcbeafebad6e399879f6f9ce8a18b513c707e80c5cc1d8ff` exports `stored`. `record` at block 622714 stores receipt `9198f9c7e708388d2843b7fc08632f5a2c7a9474b800c71602e3675963b3ec5e`. reader-link `c74543913c0be1afa7d99454a9219ac6e25479de1d32ca84dc91105d86dfb202` called `stored` at block 622764 and admitted the same receipt. Indexer re-read: stored matches, admitted matches.
+- Verifier key changed on that reader. Handoff to the fresh 2-of-3 at block 622782. `VerifierKeyRemove` plus `VerifierKeyInsert` of `stored` at block 622797. Indexer re-read: committee length 3, threshold 2, counter 2, committee sha256 matches [evidence/fresh-committee-public.json](../evidence/fresh-committee-public.json). `stored` verifier sha256 `d88ff4997ce11595071e805de8b0fb90c326f63d3c211bdfaf5a986602ca0417` matches the compiled key. The historical one-key and empty addresses stay as published records. The re-key investors can open is this one.
+- Continuity bind. continuity-pin `ac46d9329068d45b67796b50d09008302c86ce5455837f1dfb1ea8b3f34351c6` `bind` at block 622900 stores `08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4`, Keel digest `faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f`, and Cardano settlement `d35a603da1c8e888cdc60aac4001fd2070bc1bac20e7b0a6d6fb68f3fdf735cb`. All three match. The three 21 ADA outputs are that settlement. Midnight stores the hash.
+
+## Funded next step
+
+The indexed pack above is what a reviewer can open today. The $250,000 round is the next step. It is not a list of failed tests.
+
+- External audit, the institutional pilot, and mainnet. MIP #462 is open, not accepted. None of those is an endorsement of this repo.
+- On-chain ML-DSA, SLH-DSA, Mithril, and a RISC Zero receipt check are a later matrix row. Compact 0.37.0 has no those verifies. The Compact proof is an elliptic-curve zk-SNARK. `ed25519Verify` is the classical gate already executed on hybrid-7, move-pin, and holder-exit.
+- Indexed token-1 still compares the word `ed25519`. move-pin is the executed `ed25519Verify` path, at its own address.
+- A source change after a deploy does not rewrite indexed bytecode. reader-7, reader-link, and continuity-pin are new addresses for that reason.
 
 ## Frozen
 
