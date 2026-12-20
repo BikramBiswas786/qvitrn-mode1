@@ -1,0 +1,42 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Stores the Keccak-256 of the packed Mode 1 intent words.
+// Mode 1 f125cd8d… is not edited and this circuit is not a call on that address.
+// Not a Mithril check. Not ML-DSA. Not mainnet.
+
+export ledger posted: Bytes<32>;
+
+export circuit submit(
+  domain: Bytes<32>,
+  chain: Bytes<32>,
+  contractId: Bytes<32>,
+  account: Bytes<32>,
+  asset: Bytes<32>,
+  tokenId: Bytes<32>,
+  previous: Bytes<32>,
+  recipient: Bytes<32>,
+  data: Bytes<32>,
+  op: Bytes<32>,
+  amountWord: Bytes<32>,
+  nonce: Bytes<32>,
+  nextKey: Bytes<32>
+): [] {
+  assert(posted == pad(32, ""), "posted");
+  posted = disclose(keccak256<Vector<13, Bytes<32>>>([
+    disclose(domain),
+    disclose(chain),
+    disclose(contractId),
+    disclose(account),
+    disclose(asset),
+    disclose(tokenId),
+    disclose(previous),
+    disclose(recipient),
+    disclose(data),
+    disclose(op),
+    disclose(amountWord),
+    disclose(nonce),
+    disclose(nextKey)
+  ]));
+}

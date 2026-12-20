@@ -1,0 +1,115 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// issue, transfer, and burn each call ed25519Verify.
+// token-1 still compares the word "ed25519" and does not call the builtin.
+// This file is a new contract. It is not deployed over an indexed token-1 address.
+// Not ML-DSA. Not mainnet.
+
+witness pqSecret(): Bytes<32>;
+
+export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
+export ledger balanceOf: Map<Bytes<32>, Uint<64>>;
+
+export pure circuit wordOf(value: Uint<64>): Bytes<32> {
+  return keccak256<Uint<64>>(value);
+}
+
+export pure circuit keyOf(contractId: Bytes<32>, account: Bytes<32>, secret: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-move-pin1"), contractId, account, secret]);
+}
+
+export pure circuit moveMessage(
+  action: Bytes<32>,
+  contractId: Bytes<32>,
+  account: Bytes<32>,
+  other: Bytes<32>,
+  amount: Uint<64>
+): Bytes<32> {
+  return keccak256<Vector<5, Bytes<32>>>([
+    action,
+    contractId,
+    account,
+    other,
+    wordOf(amount)
+  ]);
+}
+
+circuit auth(here: Bytes<32>, accountPublic: Bytes<32>): [] {
+  assert(keyHash.member(accountPublic), "not registered");
+  assert(keyOf(here, accountPublic, pqSecret()) == keyHash.lookup(accountPublic), "auth");
+}
+
+circuit checkSig(
+  action: Bytes<32>,
+  here: Bytes<32>,
+  accountPublic: Bytes<32>,
+  other: Bytes<32>,
+  amount: Uint<64>,
+  sig: Ed25519Signature,
+  pk: Curve25519Point
+): [] {
+  assert(ed25519Verify<32>(moveMessage(action, here, accountPublic, other, amount), sig, pk), "signature");
+}
+
+export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>): [] {
+  const here = disclose(kernel.self().bytes);
+  const accountPublic = disclose(account);
+  const keyPublic = disclose(keyHashIn);
+  assert(accountPublic != pad(32, ""), "account");
+  assert(!keyHash.member(accountPublic), "registered");
+  assert(keyOf(here, accountPublic, pqSecret()) == keyPublic, "auth");
+  keyHash.insert(accountPublic, keyPublic);
+  balanceOf.insert(accountPublic, 0);
+}
+
+export circuit issue(account: Bytes<32>, amount: Uint<64>, sig: Ed25519Signature, pk: Curve25519Point): [] {
+  const here = disclose(kernel.self().bytes);
+  const accountPublic = disclose(account);
+  const amountPublic = disclose(amount);
+  auth(here, accountPublic);
+  assert(amountPublic > 0, "amount");
+  checkSig(pad(32, "issue"), here, accountPublic, pad(32, ""), amountPublic, sig, pk);
+  const held = balanceOf.member(accountPublic) ? balanceOf.lookup(accountPublic) : 0;
+  const next = held + amountPublic;
+  assert(next >= held, "overflow");
+  balanceOf.insert(accountPublic, disclose(next as Uint<64>));
+}
+
+export circuit transfer(
+  sender: Bytes<32>,
+  recipient: Bytes<32>,
+  amount: Uint<64>,
+  sig: Ed25519Signature,
+  pk: Curve25519Point
+): [] {
+  const here = disclose(kernel.self().bytes);
+  const senderPublic = disclose(sender);
+  const recipientPublic = disclose(recipient);
+  const amountPublic = disclose(amount);
+  auth(here, senderPublic);
+  assert(amountPublic > 0, "amount");
+  assert(senderPublic != recipientPublic, "same");
+  assert(keyHash.member(recipientPublic), "recipient");
+  checkSig(pad(32, "transfer"), here, senderPublic, recipientPublic, amountPublic, sig, pk);
+  const source = balanceOf.member(senderPublic) ? balanceOf.lookup(senderPublic) : 0;
+  const dest = balanceOf.member(recipientPublic) ? balanceOf.lookup(recipientPublic) : 0;
+  assert(amountPublic <= source, "balance");
+  const nextDest = dest + amountPublic;
+  assert(nextDest >= dest, "overflow");
+  balanceOf.insert(senderPublic, disclose((source - amountPublic) as Uint<64>));
+  balanceOf.insert(recipientPublic, disclose(nextDest as Uint<64>));
+}
+
+export circuit burn(account: Bytes<32>, amount: Uint<64>, sig: Ed25519Signature, pk: Curve25519Point): [] {
+  const here = disclose(kernel.self().bytes);
+  const accountPublic = disclose(account);
+  const amountPublic = disclose(amount);
+  auth(here, accountPublic);
+  assert(amountPublic > 0, "amount");
+  checkSig(pad(32, "burn"), here, accountPublic, pad(32, ""), amountPublic, sig, pk);
+  const held = balanceOf.member(accountPublic) ? balanceOf.lookup(accountPublic) : 0;
+  assert(amountPublic <= held, "balance");
+  balanceOf.insert(accountPublic, disclose((held - amountPublic) as Uint<64>));
+}

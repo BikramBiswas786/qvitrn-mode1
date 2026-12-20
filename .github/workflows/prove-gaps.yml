@@ -1,0 +1,99 @@
+name: prove gap bytes
+# Compiles one new contract and, when asked, proves one already-built transaction.
+# The unproven bytes are a dispatch input. They are not printed.
+# No wallet seed is an input. Delete the run after the artifact is downloaded.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type preview
+        required: true
+        default: ""
+      contract:
+        description: exit-book, exit-link, move-pin, intent-pin, or holder-exit
+        required: true
+        default: ""
+      mode:
+        description: compile or prove
+        required: true
+        default: compile
+      unproven_b64:
+        description: base64 unproven transaction, not a wallet seed
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  prove:
+    if: ${{ inputs.confirm == 'preview' && (inputs.mode == 'compile' || inputs.mode == 'prove') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: allowlist
+        id: pick
+        env:
+          CONTRACT: ${{ inputs.contract }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          case "$CONTRACT" in
+            exit-book|exit-link|move-pin|intent-pin|holder-exit) ;;
+            *) echo "refused contract"; exit 1 ;;
+          esac
+          echo "src=contracts/qvitrn-${CONTRACT}.compact" >> "$GITHUB_OUTPUT"
+          echo "dir=managed/${CONTRACT}" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+      - name: memory
+        run: |
+          sudo fallocate -l 12G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          free -h
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: proof server 9.0.2
+        if: steps.pick.outputs.mode == 'prove'
+        run: |
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
+          curl -sf http://127.0.0.1:6300/version
+      - name: compile
+        run: |
+          set -euo pipefail
+          npm ci
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact compile "${{ steps.pick.outputs.src }}" "${{ steps.pick.outputs.dir }}"
+          test -d "${{ steps.pick.outputs.dir }}/keys"
+      - name: prove
+        if: steps.pick.outputs.mode == 'prove'
+        env:
+          UNPROVEN_B64: ${{ inputs.unproven_b64 }}
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          set -euo pipefail
+          set +x
+          umask 077
+          test -n "$UNPROVEN_B64"
+          printf '%s' "$UNPROVEN_B64" | base64 -d > /tmp/unproven.bin
+          echo "unproven bytes $(wc -c < /tmp/unproven.bin)"
+          node prove-file.mjs /tmp/unproven.bin "$RUNNER_TEMP/proven.bin" "${{ steps.pick.outputs.dir }}"
+          echo "proven $(wc -c < "$RUNNER_TEMP/proven.bin")"
+          rm -f /tmp/unproven.bin
+      - name: upload proof
+        if: steps.pick.outputs.mode == 'prove'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gap-proven
+          path: ${{ runner.temp }}/proven.bin
+          retention-days: 1
+      - name: upload keys
+        if: steps.pick.outputs.mode == 'compile'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gap-keys
+          path: ${{ steps.pick.outputs.dir }}
+          retention-days: 1

@@ -1,0 +1,21 @@
+{
+  "profile": "spend-pin-committee",
+  "network": "preview",
+  "contract": "f06f745fcf290aa8f980ad13a848278d15672b90b10e4e9779894a27587b0d84",
+  "readAt": "2026-12-20T06:38:33.911Z",
+  "length": 3,
+  "threshold": 2,
+  "counter": 1,
+  "committeeSha256Match": true,
+  "verifierKeys": [
+    {
+      "op": "register",
+      "sha256": "614d3f2393ea33dc9b9fd8a107b02566cdc77155d383a8d90ea92ff159a7eb7f"
+    },
+    {
+      "op": "spend",
+      "sha256": "7964162f397b18bf4fc9a6c2402149f4cca04525bbe20dd5c99b732c716fb7b0"
+    }
+  ],
+  "claims": "Independent indexer re-read after the 2-of-3 handoff. Not an edit of a frozen contract."
+}
