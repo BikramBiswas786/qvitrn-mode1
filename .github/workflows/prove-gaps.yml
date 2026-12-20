@@ -23,6 +23,7 @@ on:
         default: ""
 permissions:
   contents: read
+  actions: write
 jobs:
   prove:
     if: ${{ inputs.confirm == 'preview' && (inputs.mode == 'compile' || inputs.mode == 'prove') }}
@@ -59,10 +60,21 @@ jobs:
             midnightntwrk/proof-server:9.0.2
           for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
           curl -sf http://127.0.0.1:6300/version
+      - name: cache keys
+        uses: actions/cache@v4
+        with:
+          path: |
+            managed/${{ inputs.contract }}
+            managed/holder-exit
+          key: compact-037-${{ inputs.contract }}-${{ hashFiles(format('contracts/qvitrn-{0}.compact', inputs.contract), 'contracts/qvitrn-holder-exit.compact') }}
       - name: compile
         run: |
           set -euo pipefail
           npm ci
+          if [ -d "${{ steps.pick.outputs.dir }}/keys" ]; then
+            echo "keys cached"
+            exit 0
+          fi
           curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
           export PATH="$HOME/.local/bin:$PATH"
           compact update 0.37.0
@@ -73,6 +85,7 @@ jobs:
             cp managed/holder-exit/zkir/* managed/exit-link/zkir/
           fi
           test -d "${{ steps.pick.outputs.dir }}/keys"
+
       - name: prove
         if: steps.pick.outputs.mode == 'prove'
         env:

@@ -1,8 +1,9 @@
 // Dispatch one public-runner compile or prove. Does not print the transaction.
 // Deletes the run after the artifact is on disk.
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const mode = process.argv[2];
@@ -44,15 +45,21 @@ try {
   console.log(new Date().toISOString(), "run failed", runId);
   throw error;
 }
-const dest = mode === "prove" ? dirname(outPath) : outPath;
-mkdirSync(dest, { recursive: true });
+const dest = mkdtempSync(join(tmpdir(), "gap-dl-"));
 const name = mode === "prove" ? "gap-proven" : "gap-keys";
-gh(["run", "download", runId, "-n", name, "-D", dest]);
-if (mode === "prove") {
-  const proven = readFileSync(`${dest}/proven.bin`);
-  writeFileSync(outPath, proven, { mode: 0o600 });
-  chmodSync(outPath, 0o600);
-  console.log(new Date().toISOString(), "proven bytes", proven.length);
+try {
+  gh(["run", "download", runId, "-n", name, "-D", dest]);
+  if (mode === "prove") {
+    const proven = readFileSync(join(dest, "proven.bin"));
+    writeFileSync(outPath, proven, { mode: 0o600 });
+    chmodSync(outPath, 0o600);
+    console.log(new Date().toISOString(), "proven bytes", proven.length);
+  } else if (outPath) {
+    rmSync(outPath, { recursive: true, force: true });
+    execFileSync("cp", ["-a", dest, outPath]);
+  }
+} finally {
+  rmSync(dest, { recursive: true, force: true });
 }
 gh(["run", "delete", runId]);
 console.log(new Date().toISOString(), "deleted", runId);

@@ -2,6 +2,7 @@ import "../tester/use-ws.mjs";
 // Builds unproven calls for the new gap contracts and submits proofs from the GitHub runner.
 // Does not edit Mode 1, Mode 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, or token-1.
 // Seeds stay in ~/.qvitrn. Nothing secret is printed.
+import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -25,6 +26,8 @@ const WALLET = join(HOME, "preview-wallet.json");
 const INDEXER = "https://indexer.preview.midnight.network/api/v4/graphql";
 const SPEND_PIN = "f06f745fcf290aa8f980ad13a848278d15672b90b10e4e9779894a27587b0d84";
 const hidden = [];
+let sharedFee = null;
+const stop = (code) => (sharedFee ? code : process.exit(code));
 const hide = (value) => {
   if (typeof value === "string" && value.length >= 16) hidden.push(value);
 };
@@ -163,6 +166,7 @@ function compiledFor(name, saved) {
 }
 
 async function openFee() {
+  if (sharedFee) return sharedFee;
   const config = previewConfigFromEnv();
   const fee = await openWallet(loadSeed(), config, "fresh preview");
   const bal = await balances(fee);
@@ -190,7 +194,7 @@ async function buildDeploy(name) {
   const current = rowOf(saved, name);
   if (current.deployTx) {
     log(`${name} deploy already indexed`);
-    process.exit(0);
+    return stop(0);
   }
   const { compiled } = await compiledFor(name, saved);
   const { fee, config } = await openFee();
@@ -211,7 +215,7 @@ async function buildDeploy(name) {
   if (current.deployKey) await providers.privateStateProvider.setSigningKey(current.address, current.deployKey);
   writeBin(`${name}-deploy-unproven.bin`, made.private.unprovenTx.serialize());
   log(`${name} address ${String(current.address).slice(0, 8)}…`);
-  process.exit(80);
+  return stop(80);
 }
 
 function intentWords() {
@@ -225,7 +229,7 @@ async function buildCall(name, circuit) {
   if (!current.address) throw new Error(`${name} has no address`);
   if (current.txs?.[circuit]) {
     log(`${name} ${circuit} already submitted`);
-    process.exit(0);
+    return stop(0);
   }
   const { mod, compiled } = await compiledFor(name, saved);
   const { fee, config } = await openFee();
@@ -285,6 +289,16 @@ async function buildCall(name, circuit) {
   };
   const circuitId = circuit.startsWith("register") ? "register" : circuit;
   const args = await argsOf();
+  if (name === "exit-link" && circuit === "admitFrom") {
+    const book = String(saved.contracts["holder-exit"].address).toLowerCase();
+    const holder = await import(join(REPO_ROOT, "managed", "holder-exit", "contract", "index.js"));
+    providers.contractModuleProvider = {
+      resolve(callee) {
+        const hex = String(callee).replace(/^0x/, "").toLowerCase();
+        return hex === book ? async () => holder : undefined;
+      },
+    };
+  }
   log(`building ${name} ${circuitId}`);
   const made = await createUnprovenCallTx(providers, {
     compiledContract: compiled,
@@ -294,7 +308,7 @@ async function buildCall(name, circuit) {
     args,
   });
   writeBin(`${name}-${circuit}-unproven.bin`, made.private.unprovenTx.serialize());
-  process.exit(80);
+  return stop(80);
 }
 
 function maintenanceUnbound(update) {
@@ -314,14 +328,14 @@ async function buildHandoff(name) {
   if (!current.address || !current.deployKey) throw new Error(`${name} has no deploy key`);
   if (current.txs?.handoff) {
     log(`${name} handoff already submitted`);
-    process.exit(0);
+    return stop(0);
   }
   const seen = await authorityOf(INDEXER, current.address);
   if (seen?.committee?.length === 3 && Number(seen.threshold) === 2) {
     current.txs.handoff = current.txs.handoff ?? "already";
     savePrivate(saved);
     log(`${name} already 2-of-3`);
-    process.exit(0);
+    return stop(0);
   }
   const members = JSON.parse(readFileSync(join(REPO_ROOT, "evidence", "fresh-committee-public.json"), "utf8")).members;
   const nextAuthority = committeeAuthority(members, 2, BigInt(seen.counter) + 1n);
@@ -334,7 +348,7 @@ async function buildHandoff(name) {
   const unbound = await maintenanceUnbound(update);
   writeBin(`${name}-handoff-unbound.bin`, unbound.serialize());
   log(`${name} handoff unbound`);
-  process.exit(82);
+  return stop(82);
 }
 
 async function buildReplace(name) {
@@ -343,7 +357,7 @@ async function buildReplace(name) {
   if (!current.address) throw new Error(`${name} has no address`);
   if (current.txs?.replace) {
     log(`${name} verifier replace already submitted`);
-    process.exit(0);
+    return stop(0);
   }
   const seen = await contractQuery(current.address);
   const op = "submit";
@@ -363,7 +377,7 @@ async function buildReplace(name) {
   const unbound = await maintenanceUnbound(update);
   writeBin(`${name}-replace-unbound.bin`, unbound.serialize());
   log(`${name} verifier replace unbound`);
-  process.exit(82);
+  return stop(82);
 }
 
 async function balance(inPath, outPath) {
@@ -373,14 +387,14 @@ async function balance(inPath, outPath) {
   const signed = await fee.wallet.signRecipe(recipe, (data) => fee.keystore.signDataAsync(data));
   if (!signed.balancingTransaction) {
     log("no balancing transaction");
-    process.exit(0);
+    return stop(0);
   }
   const bytes = signed.balancingTransaction.serialize();
   mkdirSync(outPath.slice(0, outPath.lastIndexOf("/")) || ".", { recursive: true, mode: 0o700 });
   writeFileSync(outPath, Buffer.from(bytes), { mode: 0o600 });
   chmodSync(outPath, 0o600);
   log(`fee unproven ${Buffer.from(bytes).length}`);
-  process.exit(81);
+  return stop(81);
 }
 
 function idsOf(wallet, tx) {
@@ -420,24 +434,133 @@ async function finish(basePath, feePath, label) {
   current.last = { tx, hash: found.hash, block: found.block.height, circuit };
   savePrivate(saved);
   log(`indexed ${label} block ${found.block.height}`);
+  publish();
+}
+
+function publish() {
+  const saved = loadPrivate();
+  const contracts = {};
+  for (const [name, row] of Object.entries(saved.contracts ?? {})) {
+    contracts[name] = {
+      address: row.address ?? null,
+      deployTx: row.deployTx ?? null,
+      txs: row.txs ?? {},
+      last: row.last ?? null,
+    };
+  }
+  publicWrite("gap-close-preview.json", {
+    profile: "gap-close",
+    network: "preview",
+    readAt: new Date().toISOString(),
+    contracts,
+    claims: "New contracts only. Mode 1, hybrid-7, and token-1 were not edited. Proofs ran on the public GitHub runner. Not ML-DSA. Not mainnet.",
+  });
+}
+
+function proveFile(contract, input, output) {
+  execFileSync("node", ["scripts/fresh/prove-remote.mjs", "prove", contract, input, output], {
+    cwd: REPO_ROOT,
+    stdio: "inherit",
+  });
+}
+
+async function one(kind, name, circuit) {
+  const stem = kind === "deploy" ? `${name}-deploy` : kind === "call" ? `${name}-${circuit}` : `${name}-${kind}`;
+  const unproven = join(GAPS, `${stem}-unproven.bin`);
+  const unbound = join(GAPS, `${stem}-unbound.bin`);
+  const feeUnproven = join(GAPS, `${stem}-fee-unproven.bin`);
+  const feeUnbound = join(GAPS, `${stem}-fee-unbound.bin`);
+  if (kind === "which") {
+    const saved = loadPrivate();
+    saved.which = name === "bob" ? "bob" : "alice";
+    savePrivate(saved);
+    log(`witness ${saved.which}`);
+    return;
+  }
+  const saved = loadPrivate();
+  const current = saved.contracts?.[name];
+  const done = kind === "deploy" ? current?.deployTx : current?.txs?.[kind === "call" ? circuit : kind];
+  if (done) {
+    log(`${name} ${circuit || kind} already indexed`);
+    return;
+  }
+  const label = `${name}:${kind === "call" ? circuit : kind}`;
+  if (existsSync(unbound) && existsSync(feeUnbound)) {
+    log(`resuming submit ${label}`);
+    await finish(unbound, feeUnbound, label);
+    return;
+  }
+  let code = 0;
+  if (existsSync(unbound)) {
+    log(`resuming proved ${name} ${circuit || kind}`);
+    code = 82;
+  } else if (kind === "deploy") code = await buildDeploy(name);
+  else if (kind === "call") code = await buildCall(name, circuit);
+  else if (kind === "handoff") code = await buildHandoff(name);
+  else if (kind === "replace") code = await buildReplace(name);
+  else throw new Error(`unknown step ${kind}`);
+  if (!code) return;
+  if (code === 80) proveFile(name, unproven, unbound);
+  let feeCode = 0;
+  let last = "none";
+  for (let attempt = 1; attempt <= 8; attempt += 1) {
+    try {
+      feeCode = await balance(unbound, feeUnproven);
+      last = "";
+      break;
+    } catch (error) {
+      last = redact(error);
+      log(`balance ${attempt} ${last.slice(0, 180)}`);
+      if (/dust|Insufficient/i.test(last)) {
+        try {
+          const { fee } = await openFee();
+          const bal = await balances(fee);
+          log(`dust now ${bal.dust}`);
+          if (bal.dust === 0n) await registerForDust(fee);
+          await waitForDust(fee, 1n, 3 * 60_000);
+        } catch (waitError) {
+          log(`dust wait ${redact(waitError).slice(0, 140)}`);
+        }
+      }
+      await sleep(20_000);
+    }
+  }
+  if (last) throw new Error(`balance refused: ${last.slice(0, 300)}`);
+  if (feeCode === 81) proveFile(name, feeUnproven, feeUnbound);
+  await finish(unbound, feeUnbound, label);
+}
+
+async function pipe(steps) {
+  sharedFee = await openFee();
+  for (const step of steps) {
+    const [kind, name, circuit] = step.split(":");
+    log(`step ${step}`);
+    await one(kind, name, circuit);
+  }
+  publish();
+  log("pipe done");
 }
 
 const [phase, a, b, c] = process.argv.slice(2);
 try {
+  let code = 0;
   if (phase === "committee") await readCommittee();
-  else if (phase === "deploy") await buildDeploy(a);
-  else if (phase === "call") await buildCall(a, b);
+  else if (phase === "deploy") code = await buildDeploy(a);
+  else if (phase === "call") code = await buildCall(a, b);
   else if (phase === "which") {
     const saved = loadPrivate();
     saved.which = a === "bob" ? "bob" : "alice";
     savePrivate(saved);
     log(`witness ${saved.which}`);
-  } else if (phase === "handoff") await buildHandoff(a);
-  else if (phase === "replace") await buildReplace(a);
-  else if (phase === "balance") await balance(a, b);
+  } else if (phase === "handoff") code = await buildHandoff(a);
+  else if (phase === "replace") code = await buildReplace(a);
+  else if (phase === "balance") code = await balance(a, b);
   else if (phase === "finish") await finish(a, b, c);
-  else throw new Error("usage: committee|deploy|call|which|handoff|replace|balance|finish");
+  else if (phase === "pipe") await pipe(process.argv.slice(3));
+  else throw new Error("usage: committee|deploy|call|which|handoff|replace|balance|finish|pipe");
+  process.exit(code || 0);
 } catch (error) {
   log(redact(error).slice(0, 500));
   process.exit(1);
 }
+
