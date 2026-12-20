@@ -1,0 +1,16 @@
+{
+  "name": "qvitrn-treasury-continuity-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Q-VITRN Treasury Continuity Tool: deterministic ephemeral Shamir 2-of-3 custody split/recovery, dead-operator continuity digest binding, governed hybrid-7 verifier-key rotation/rollback cross-check, and live read-only contract verification.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "rehearse": "node rehearse-treasury.mjs",
+    "verify-live": "node verify-live.mjs",
+    "verify-bundle": "node verify-bundle.mjs",
+    "test": "node --test test/treasury-continuity.test.mjs"
+  }
+}
