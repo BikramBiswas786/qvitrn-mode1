@@ -184,13 +184,15 @@
 <section id="v-evidence" class="view hidden">
   <div class="prose">
     <h2>Evidence receipts</h2>
-    <p>Published Preview runs from <code>evidence/runs.json</code> alongside indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>), Preprod <code>hybrid-7</code> (<code>evidence/preprod-hybrid7.json</code>, run <code>49395278106</code>), and Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>). On Mode 1 and Mode 2, higher-level actions such as <code>issue</code> and <code>transfer</code> call the single <code>spend</code> contract entrypoint on chain. <strong>Check this transaction</strong> queries the public Preview indexer live.</p>
+    <p>Published Preview runs from <code>evidence/runs.json</code> alongside indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>), Preprod <code>hybrid-7</code> (<code>evidence/preprod-hybrid7.json</code>, run <code>49395278106</code>), Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>), Preview 2-of-3 <code>auth-pin</code> (<code>evidence/auth-pin-preview.json</code>, contract <code>d14a2b39…</code>), and the separate Preview <code>token-1</code> side probe (<code>evidence/side-probe-token1.json</code>, contract <code>01918bdf…</code>; original Preview <code>af84a5e8…</code> still has no indexed burn). On Mode 1 and Mode 2, higher-level actions such as <code>issue</code> and <code>transfer</code> call the single <code>spend</code> contract entrypoint on chain. <strong>Check this transaction</strong> queries the public Preview indexer live.</p>
     <p class="row small" id="evidenceFilters">Show:
       <button type="button" class="filter ev-filter active" data-ev="all">All</button>
       <button type="button" class="filter ev-filter" data-ev="preview">Preview runs</button>
       <button type="button" class="filter ev-filter" data-ev="preprod-suite">Preprod suite</button>
       <button type="button" class="filter ev-filter" data-ev="preprod-hybrid7">Preprod hybrid-7</button>
       <button type="button" class="filter ev-filter" data-ev="three-gaps">Three-gaps Preview</button>
+      <button type="button" class="filter ev-filter" data-ev="auth-pin">Auth-pin Preview</button>
+      <button type="button" class="filter ev-filter" data-ev="side-probe">Token-1 side probe</button>
     </p>
     <p><button type="button" id="checkAll">Check all visible Preview receipts</button> <span id="checkAllStatus" class="small" aria-live="polite"></span></p>
   </div>
