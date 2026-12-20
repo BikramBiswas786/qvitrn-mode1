@@ -99,7 +99,7 @@ test("token-1 refuses the field the reference client names and leaves the balanc
   const session = await start(
     token.Contract,
     { pqSecret: witness(secret), nextSecret: witness(pad32("next")) },
-    [pad32("qvitrn-token-1"), 1n, pad32("issuer-a"), { x: point.x, y: point.y }, minter],
+    [pad32("qvitrn-token-1"), 1n, pad32("issuer-a"), { x: point.x, y: point.y }, minter, pad32("preprod")],
   );
   let ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(token.pureCircuits, session.self, minter, secret))).context;
   const book = () => view(token.ledger, ctx);

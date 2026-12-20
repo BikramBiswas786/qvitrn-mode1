@@ -43,13 +43,15 @@ function intent(self, asset, collection, tokenId, source, destination, previous,
 async function boot() {
   const cell = { current: pad("auth-secret"), next: pad("auth-next") };
   const witnesses = { holderSecret: cellWitness(cell, "current"), nextSecret: cellWitness(cell, "next") };
-  const session = await start(Contract, witnesses, [pad("minter-a"), pinPoint(), pad("preprod")]);
+  const session = await start(Contract, witnesses, [pad("minter-a"), pk, pad("preprod")]);
   let ctx = session.ctx;
   for (const account of ["minter-a", "owner-a", "dest-a"]) {
-    ctx = (await session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, pad(account), cell.current, pk))).context;
+    const key = pureCircuits.keyOf(session.self, pad(account), cell.current);
+    const sig = sign(pureCircuits.registerMessage(session.self, pad(account), key));
+    ctx = (await session.contract.circuits.register(ctx, pad(account), key, sig, pk)).context;
   }
-  ctx = (await session.contract.circuits.grant(ctx, pad("col-a"), 1n, pad("owner-a"))).context;
-  ctx = (await session.contract.circuits.grant(ctx, pad("col-b"), 1n, pad("owner-a"))).context;
+  ctx = (await session.contract.circuits.grant(ctx, pad("col-a"), 1n, pad("owner-a"), pad("preprod"))).context;
+  ctx = (await session.contract.circuits.grant(ctx, pad("col-b"), 1n, pad("owner-a"), pad("preprod"))).context;
   return { ...session, cell, ctx };
 }
 
