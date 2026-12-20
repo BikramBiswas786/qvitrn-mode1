@@ -16,7 +16,7 @@ const minter = pad("minter-a");
 const env = (self) => [pad("qvitrn"), minter, pad("preprod"), self, pad("ed25519"), pad("nft"), 1n];
 
 async function boot() {
-  const session = await start(Contract, { minterSecret: witness(secret) }, [minter, pinPoint()]);
+  const session = await start(Contract, { minterSecret: witness(secret) }, [minter, pinPoint(), pad("preprod")]);
   const ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(pureCircuits, session.self, minter, secret))).context;
   return { ...session, ctx };
 }

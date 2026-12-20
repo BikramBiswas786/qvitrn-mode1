@@ -79,7 +79,7 @@ test("one receipt encoding is shared, and family or profile changes it", () => {
 test("an NFT call refuses a fungible family and leaves the owner", async () => {
   const secret = pad("nft-secret");
   const minter = pad("minter-a");
-  const session = await start(nft.Contract, { minterSecret: witness(secret) }, [minter, pinPoint()]);
+  const session = await start(nft.Contract, { minterSecret: witness(secret) }, [minter, pinPoint(), pad("preprod")]);
   let ctx = (await session.contract.circuits.register(session.ctx, ...registerArgs(nft.pureCircuits, session.self, minter, secret))).context;
   const owner = pad("owner-a");
   ctx = (await session.contract.circuits.register(ctx, ...registerArgs(nft.pureCircuits, session.self, owner, secret))).context;
@@ -102,7 +102,7 @@ test("an SFT call refuses another chain word and an ET call refuses a collection
   const secret = pad("sft-secret");
   const registrar = pad("registrar");
   const user = pad("user-a");
-  const session = await start(sft.Contract, { holderSecret: witness(secret) }, [registrar, pinPoint()]);
+  const session = await start(sft.Contract, { holderSecret: witness(secret) }, [registrar, pinPoint(), pad("preprod")]);
   let ctx = session.ctx;
   ctx = (await session.contract.circuits.register(ctx, ...registerArgs(sft.pureCircuits, session.self, registrar, secret))).context;
   ctx = (await session.contract.circuits.register(ctx, ...registerArgs(sft.pureCircuits, session.self, user, secret))).context;

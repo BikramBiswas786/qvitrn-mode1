@@ -341,24 +341,56 @@ async function loadEvidence() {
   evidenceLoaded = true;
   const el = $("#evidenceList");
   try {
-    const { runs, byIdent } = await evidenceBundle();
+    const [{ runs, byIdent }, preprodSuite, preprodH7, threeGaps] = await Promise.all([
+      evidenceBundle(),
+      fetch("data/preprod-suite.json").then((r) => r.ok ? r.json() : null).catch(() => null),
+      fetch("data/preprod-hybrid7.json").then((r) => r.ok ? r.json() : null).catch(() => null),
+      fetch("data/three-gaps-preview.json").then((r) => r.ok ? r.json() : null).catch(() => null),
+    ]);
     evidenceCalls = byIdent;
-    el.innerHTML = runs.runs.map((run) => {
+    const previewHtml = runs.runs.map((run) => {
       const calls = [];
       if (run.deployTx) calls.push({ step: "deploy", tx: run.deployTx });
       calls.push(...run.calls);
-      return '<article class="card run"><h3>' + esc(run.label) + "</h3>" +
+      return '<article class="card run" data-ev-group="preview"><h3>' + esc(run.label) + "</h3>" +
         '<p class="small">' + esc(contractName(run.contract)) + ' · <span class="mono">' + short(run.contract) + "</span> · Compact " + esc(run.compiler || "?") + " · run " + esc(run.run) + "</p>" +
-        '<div class="table-wrap"><table><thead><tr><th>Step</th><th>Identifier</th><th>Recorded</th><th>Live check</th></tr></thead><tbody>' +
+        '<div class="table-wrap"><table><thead><tr><th>Action &amp; entrypoint</th><th>Identifier</th><th>Recorded</th><th>Live check</th></tr></thead><tbody>' +
         calls.map((c) => {
           const rec = c.tx ? evidenceIndex[c.tx] : null;
-          const what = [c.step, c.op, c.account ? "account " + c.account : "", c.amount ? "amount " + c.amount : "", c.entryPoint].filter(Boolean).join(" · ");
+          const isSpendAction = c.step && !["deploy", "register", "maintenance-authority-update", "allow", "mint", "spend"].includes(c.step);
+          const ep = c.entryPoint || (isSpendAction && (run.profile === "hybrid(default)" || run.profile === "rev-3" || run.contract === "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c" || run.contract === "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2") ? "via spend entrypoint" : "");
+          const what = [c.step, c.op, c.account ? "account " + c.account : "", c.amount ? "amount " + c.amount : "", ep].filter(Boolean).join(" · ");
           const recCell = rec ? "block " + rec.height + "<br>" + fingerprint(rec.hash, "Copy full hash for " + rowLabel(run, c)) + "<br>" + timeHtml(rec.timestamp) : '<span class="small">no identifier recorded</span>';
           const btn = c.tx ? '<button type="button" class="btn btn--secondary btn--sm check" data-tx="' + esc(c.tx) + '" aria-label="Check this transaction: ' + esc(rowLabel(run, c)) + '">Check this transaction</button><div class="checkOut" aria-live="polite"></div>' : "";
           return "<tr><td>" + esc(what) + '</td><td class="mono">' + (c.tx ? short(c.tx) : "") + "</td><td>" + recCell + "</td><td>" + btn + "</td></tr>";
         }).join("") + "</tbody></table></div></article>";
     }).join("");
+
+    const preprodSuiteHtml = preprodSuite ? '<article class="card run" data-ev-group="preprod-suite"><h3>Preprod asset suite (all six profiles indexed)</h3>' +
+      '<p class="small">Network: Midnight Preprod · run ' + esc(preprodSuite.run || "49734027026") + ' · <code>evidence/preprod-suite.json</code></p>' +
+      '<div class="table-wrap"><table><thead><tr><th>Profile</th><th>Contract</th><th>Status</th><th>Deploy / calls</th></tr></thead><tbody>' +
+      (preprodSuite.profiles || []).map((pr) => {
+        const txKeys = Object.entries(pr).filter(([k, v]) => /Tx$/.test(k) && typeof v === "string").map(([k, v]) => k.replace(/Tx$/, "") + " (" + short(v) + ")");
+        return "<tr><td><strong>" + esc(pr.profile) + '</strong></td><td class="mono">' + esc(short(pr.address || "")) + "</td><td>" + esc(pr.status || "pass") + '</td><td class="small">' + esc(txKeys.join(", ")) + "</td></tr>";
+      }).join("") + "</tbody></table></div></article>" : "";
+
+    const preprodH7Html = preprodH7 ? '<article class="card run" data-ev-group="preprod-hybrid7"><h3>Preprod hybrid-7 governance and verifier rotation</h3>' +
+      '<p class="small">Network: Midnight Preprod · contract <span class="mono">' + esc(short(preprodH7.address || "")) + "</span> · block " + esc(preprodH7.block || "") + " · run " + esc(preprodH7.run || "49395278106") + ' · <code>evidence/preprod-hybrid7.json</code></p>' +
+      '<div class="table-wrap"><table><thead><tr><th>Step</th><th>Status</th><th>Transaction</th></tr></thead><tbody>' +
+      (preprodH7.steps || []).map((st) => "<tr><td>" + esc(st.name || String(st.id)) + "</td><td>" + esc(st.status || "pass") + '</td><td class="mono">' + esc(short(st.tx || "")) + "</td></tr>").join("") +
+      "</tbody></table></div></article>" : "";
+
+    const threeGapsHtml = threeGaps ? '<article class="card run" data-ev-group="three-gaps"><h3>Preview three-gaps evidence (reader, link, continuity)</h3>' +
+      '<p class="small">Network: Midnight Preview · read ' + esc(threeGaps.readAt || "") + ' · <code>evidence/three-gaps-preview.json</code></p>' +
+      '<div class="table-wrap"><table><thead><tr><th>Part</th><th>Contract</th><th>Status</th></tr></thead><tbody>' +
+      ["reader", "link", "continuity"].filter((k) => threeGaps[k]).map((k) => {
+        const info = threeGaps[k];
+        return "<tr><td><strong>" + esc(k) + '</strong></td><td class="mono">' + esc(short(info.contract || "")) + '</td><td class="small">' + esc(info.status || "indexed on Preview") + "</td></tr>";
+      }).join("") + "</tbody></table></div></article>" : "";
+
+    el.innerHTML = previewHtml + preprodSuiteHtml + preprodH7Html + threeGapsHtml;
     $$(".check", el).forEach((b) => b.addEventListener("click", () => checkRow(b)));
+    applyEvidenceFilter();
   } catch (e) {
     el.innerHTML = '<div class="state state--wait"><span class="state__icon">' + ICON.wait + "</span><p class=\"state__title\">The evidence file didn't load</p><p>Reload the page in a moment.</p></div>";
   }
@@ -377,8 +409,19 @@ async function checkRow(btn) {
     return false;
   }
 }
+function applyEvidenceFilter() {
+  const active = document.querySelector(".ev-filter.active");
+  const group = active ? active.dataset.ev : "all";
+  $$("#evidenceList [data-ev-group]").forEach((card) => { card.hidden = group !== "all" && card.dataset.evGroup !== group; });
+}
+$$(".ev-filter").forEach((b) => b.addEventListener("click", () => {
+  $$(".ev-filter").forEach((x) => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", String(on)); });
+  applyEvidenceFilter();
+}));
+$$(".ev-filter").forEach((x) => x.setAttribute("aria-pressed", String(x.classList.contains("active"))));
+
 $("#checkAll").addEventListener("click", async () => {
-  const btns = $$("#evidenceList .check");
+  const btns = $$("#evidenceList [data-ev-group]:not([hidden]) .check");
   const status = $("#checkAllStatus");
   let ok = 0, done = 0;
   for (const b of btns) {
@@ -390,18 +433,18 @@ $("#checkAll").addEventListener("click", async () => {
 
 // ---------- build ----------
 function renderProfiles() {
-  const f = (document.querySelector(".filter.active") || { dataset: { ed: "all" } }).dataset.ed;
+  const f = (document.querySelector(".filter[data-ed].active") || { dataset: { ed: "all" } }).dataset.ed;
   $("#profiles").innerHTML = '<div class="table-wrap"><table class="profiles"><thead><tr><th>Profile</th><th>Hash</th><th>Ed25519 in the circuit</th><th>Compile</th><th>Status</th></tr></thead><tbody>' +
     PROFILES.filter((p) => f === "all" || p.ed25519 === f).map((p) =>
       "<tr><td><strong>" + esc(p.name) + '</strong><br><span class="small mono">' + esc(p.file) + "</span></td><td>" + p.hash + "</td><td>" + esc(ED_LABEL[p.ed25519]) +
       '</td><td><div class="code inline"><button class="copy" type="button" aria-label="Copy command">Copy</button><pre><code>' + esc(p.compile) + "</code></pre></div></td><td>" + esc(p.status) + "</td></tr>" +
       '<tr class="detail"><td colspan="5"><details><summary>Use and porting notes for ' + esc(p.name) + "</summary><p>" + esc(p.use) + "</p><p class=\"small\">Circuits: " + esc(p.circuits) + "</p>" +
-      (p.preview ? '<p class="small">On Preview: <span class="mono">' + esc(p.preview) + "</span>" + (p.preview2 ? '<br><span class="mono">' + esc(p.preview2) + "</span>" : "") + "</p>" : "") +
+      (p.preview ? '<p class="small">On Preview: <span class="mono">' + esc(p.preview) + "</span>" + (p.preview2 ? '<br><span class="mono">' + esc(p.preview2) + "</span>" : "") + "</p>" : "") + (p.preprod ? '<p class="small">On Preprod: <span class="mono">' + esc(p.preprod) + "</span></p>" : "") +
       "<p><strong>Porting to an EVM chain</strong></p><ul>" + portingNote(p).map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul></details></td></tr>").join("") +
     "</tbody></table></div>";
 }
-function syncFilters() { $$(".filter").forEach((x) => x.setAttribute("aria-pressed", String(x.classList.contains("active")))); }
-$$(".filter").forEach((b) => b.addEventListener("click", () => { $$(".filter").forEach((x) => x.classList.toggle("active", x === b)); syncFilters(); renderProfiles(); }));
+function syncFilters() { $$(".filter[data-ed]").forEach((x) => x.setAttribute("aria-pressed", String(x.classList.contains("active")))); }
+$$(".filter[data-ed]").forEach((b) => b.addEventListener("click", () => { $$(".filter[data-ed]").forEach((x) => x.classList.toggle("active", x === b)); syncFilters(); renderProfiles(); }));
 syncFilters();
 
 // ---------- guide search ----------
@@ -424,15 +467,28 @@ function runSearch() {
     hits.push({ el: b, heading, snip: (i > 40 ? "…" : "") + t.slice(Math.max(0, i - 40), i) + "\u0000" + t.slice(i, i + q.length) + "\u0001" + t.slice(i + q.length, i + q.length + 60) + "…" });
     if (hits.length >= 40) break;
   }
+  const closeBtn = '<button type="button" class="btn btn--secondary btn--sm" id="closeSearch">Close</button>';
   out.innerHTML = hits.length
-    ? '<p class="small">' + hits.length + (hits.length >= 40 ? "+" : "") + " matches</p><ol class=\"results\">" + hits.map((h, n) => '<li><button type="button" class="linkish" data-hit="' + n + '">' + esc(h.heading ? h.heading.textContent : "Top") + "</button><br><span class=\"small\">" + esc(h.snip).replace("\u0000", "<mark>").replace("\u0001", "</mark>") + "</span></li>").join("") + "</ol>"
-    : '<p class="small">No matches.</p>';
+    ? '<div class="search-head"><span class="small">' + hits.length + (hits.length >= 40 ? "+" : "") + " matches</span>" + closeBtn + '</div><ol class="results">' + hits.map((h, n) => '<li><button type="button" class="linkish" data-hit="' + n + '">' + esc(h.heading ? h.heading.textContent : "Top") + "</button><br><span class=\"small\">" + esc(h.snip).replace("\u0000", "<mark>").replace("\u0001", "</mark>") + "</span></li>").join("") + "</ol>"
+    : '<div class="search-head"><span class="small">No matches.</span>' + closeBtn + "</div>";
+  const closeSearch = () => { out.innerHTML = ""; };
+  const cb = $("#closeSearch");
+  if (cb) cb.addEventListener("click", closeSearch);
   $$("[data-hit]", out).forEach((b) => b.addEventListener("click", () => {
     const el = hits[Number(b.dataset.hit)].el;
+    closeSearch();
     el.classList.add("hit");
     el.scrollIntoView({ block: "center" });
   }));
 }
+document.addEventListener("click", (e) => {
+  const tools = $(".guide-tools");
+  const out = $("#searchResults");
+  if (tools && out && out.innerHTML && !tools.contains(e.target)) out.innerHTML = "";
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { const out = $("#searchResults"); if (out && out.innerHTML) out.innerHTML = ""; }
+});
 
 // ---------- start ----------
 initTerms();

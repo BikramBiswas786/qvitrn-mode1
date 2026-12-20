@@ -18,7 +18,7 @@ const lotEnv = (self) => [pad("qvitrn"), registrar, pad("preprod"), self, pad("e
 const etEnv = (self) => [pad(""), pad("qvitrn"), registrar, pad("preprod"), self, pad("ed25519"), pad("et"), 1n];
 
 async function boot() {
-  const session = await start(Contract, { holderSecret: witness(secret) }, [registrar, pinPoint()]);
+  const session = await start(Contract, { holderSecret: witness(secret) }, [registrar, pinPoint(), pad("preprod")]);
   let ctx = session.ctx;
   ctx = (await session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, registrar, secret))).context;
   ctx = (await session.contract.circuits.register(ctx, ...registerArgs(pureCircuits, session.self, user, secret))).context;

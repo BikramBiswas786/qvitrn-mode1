@@ -38,15 +38,15 @@ test("asset ids are namespaced and balances do not share a key", () => {
 test("constructor refuses a missing, unknown, or downgraded fungible profile", async () => {
   const contract = new Contract(witnesses);
   await assert.rejects(
-    () => contract.initialState(runtime.createConstructorContext({}), pad(""), 1n, pad("issuer-a"), pad("minter-a")),
+    () => contract.initialState(runtime.createConstructorContext({}), pad(""), 1n, pad("issuer-a"), pad("minter-a"), pinPoint(), pad("preprod")),
     /profile/,
   );
   await assert.rejects(
-    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-1"), 1n, pad("issuer-a"), pad("minter-a")),
+    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-token-1"), 1n, pad("issuer-a"), pad("minter-a"), pinPoint(), pad("preprod")),
     /profile/,
   );
   await assert.rejects(
-    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-fungible-1"), 0n, pad("issuer-a"), pad("minter-a")),
+    () => contract.initialState(runtime.createConstructorContext({}), pad("qvitrn-fungible-1"), 0n, pad("issuer-a"), pad("minter-a"), pinPoint(), pad("preprod")),
     /version/,
   );
 });
@@ -64,22 +64,22 @@ test("issue one, the maximum, then reject zero, overflow, wrong asset bleed, sta
     return book.member(slot) ? book.lookup(slot) : 0n;
   };
 
-  await assert.rejects(() => contract.circuits.issue(ctx, pad("alpha"), 0n, 10n, previous(), nonce()), /amount/);
-  ctx = (await contract.circuits.issue(ctx, pad("alpha"), 1n, 10n, previous(), nonce())).context;
+  await assert.rejects(() => contract.circuits.issue(ctx, pad("alpha"), 0n, 10n, previous(), nonce(), pad("preprod")), /amount/);
+  ctx = (await contract.circuits.issue(ctx, pad("alpha"), 1n, 10n, previous(), nonce(), pad("preprod"))).context;
   assert.equal(held("alpha"), 1n);
 
-  ctx = (await contract.circuits.issue(ctx, pad("beta"), MAX, MAX, previous(), nonce())).context;
+  ctx = (await contract.circuits.issue(ctx, pad("beta"), MAX, MAX, previous(), nonce(), pad("preprod"))).context;
   assert.equal(held("beta"), MAX);
   assert.equal(held("alpha"), 1n, "beta issue must not change alpha");
 
   const staleCtx = ctx;
-  await assert.rejects(() => contract.circuits.issue(staleCtx, pad("alpha"), 1n, 10n, pad("state-0"), nonce()), /stale/);
-  await assert.rejects(() => contract.circuits.issue(ctx, pad("alpha"), 1n, 10n, previous(), 0n), /replay/);
-  await assert.rejects(() => contract.circuits.issue(ctx, pad("beta"), 1n, MAX, previous(), nonce()), /overflow|supply|greater than/);
-  await assert.rejects(() => contract.circuits.issue(ctx, pad("alpha"), 1n, 9n, previous(), nonce()), /cap/);
+  await assert.rejects(() => contract.circuits.issue(staleCtx, pad("alpha"), 1n, 10n, pad("state-0"), nonce(), pad("preprod")), /stale/);
+  await assert.rejects(() => contract.circuits.issue(ctx, pad("alpha"), 1n, 10n, previous(), 0n, pad("preprod")), /replay/);
+  await assert.rejects(() => contract.circuits.issue(ctx, pad("beta"), 1n, MAX, previous(), nonce(), pad("preprod")), /overflow|supply|greater than/);
+  await assert.rejects(() => contract.circuits.issue(ctx, pad("alpha"), 1n, 9n, previous(), nonce(), pad("preprod")), /cap/);
 
   const bad = new Contract(wrong);
-  await assert.rejects(() => bad.circuits.issue(ctx, pad("alpha"), 1n, 10n, previous(), nonce()), /auth/);
+  await assert.rejects(() => bad.circuits.issue(ctx, pad("alpha"), 1n, 10n, previous(), nonce(), pad("preprod")), /auth/);
   assert.equal(held("alpha"), 1n);
   assert.equal(view(ledger, ctx).issued.lookup(pureCircuits.assetId(pad("alpha"))), 1n);
 });
@@ -87,7 +87,7 @@ test("issue one, the maximum, then reject zero, overflow, wrong asset bleed, sta
 test("transfer and burn reject underflow and do not move the other asset", async () => {
   const session = await registered();
   const { contract } = session;
-  let ctx = (await contract.circuits.issue(session.ctx, pad("alpha"), 5n, 10n, pad("state-0"), 0n)).context;
+  let ctx = (await contract.circuits.issue(session.ctx, pad("alpha"), 5n, 10n, pad("state-0"), 0n, pad("preprod"))).context;
   const previous = () => view(ledger, ctx).stateOf.lookup(pad("minter-a"));
   const nonce = () => view(ledger, ctx).nonceOf.lookup(pad("minter-a"));
   const slot = (account, name) => pureCircuits.balanceKey(pad(account), pureCircuits.assetId(pad(name)));
@@ -106,7 +106,7 @@ test("transfer and burn reject underflow and do not move the other asset", async
   assert.equal(balance("minter-a", "alpha"), 3n);
   assert.equal(balance("user-a", "alpha"), 2n);
 
-  ctx = (await contract.circuits.issue(ctx, pad("beta"), 4n, 10n, previous(), nonce())).context;
+  ctx = (await contract.circuits.issue(ctx, pad("beta"), 4n, 10n, previous(), nonce(), pad("preprod"))).context;
   const betaBefore = balance("minter-a", "beta");
   ctx = (await contract.circuits.burn(ctx, pad("minter-a"), pad("alpha"), 1n, previous(), nonce())).context;
   assert.equal(balance("minter-a", "alpha"), 2n);

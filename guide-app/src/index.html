@@ -137,9 +137,11 @@
     <h2>Set up Lace on Preview</h2>
     <p class="lead">Lace is the browser wallet for Midnight. A few short steps, all in your browser, no terminal.</p>
     <ol class="progress" aria-label="Setup steps">
-      <li class="progress__step progress__step--current"><span class="progress__num">Step 1 of 3</span>Install Lace</li>
-      <li class="progress__step"><span class="progress__num">Step 2 of 3</span>Switch it to Preview</li>
-      <li class="progress__step"><span class="progress__num">Step 3 of 3</span>Come back here</li>
+      <li class="progress__step progress__step--current"><span class="progress__num">Step 1 of 5</span>Install Lace</li>
+      <li class="progress__step"><span class="progress__num">Step 2 of 5</span>Switch to Preview</li>
+      <li class="progress__step"><span class="progress__num">Step 3 of 5</span>Copy address</li>
+      <li class="progress__step"><span class="progress__num">Step 4 of 5</span>Get test coins</li>
+      <li class="progress__step"><span class="progress__num">Step 5 of 5</span>Turn on Dust</li>
     </ol>
     <div class="card step">
       <h3><span class="step__num" aria-hidden="true">1</span> Install Lace</h3>
@@ -157,21 +159,21 @@
       <p>In Lace's settings, choose the <strong>Preview</strong> network for Midnight. Preview uses free test coins: tNIGHT, and <span class="term" data-term="dust">Dust (shown as tDUST on Preview)</span> for fees.</p>
     </div>
     <div class="card step">
-      <h3><span class="step__num" aria-hidden="true">3</span> Come back here, with free test coins</h3>
+      <h3><span class="step__num" aria-hidden="true">3</span> Copy your Preview address from Lace</h3>
+      <p>Open Lace and copy your public unshielded Preview address. It starts with <code>mn_addr_preview1…</code> (use this address, not a shielded or Dust address). It is public, so sharing it to receive test funds is safe.</p>
+    </div>
+    <div class="card step">
+      <h3><span class="step__num" aria-hidden="true">4</span> Get free test coins from the faucet</h3>
       <ol>
-        <li>In Lace, copy your public Preview address. It starts with <code>mn_addr_preview1…</code> (use this address, not a shielded or Dust address).</li>
-        <li>Open the faucet: <a href="https://faucet.preview.midnight.network/" target="_blank" rel="noopener noreferrer">faucet.preview.midnight.network</a>.</li>
-        <li>Paste the address, solve the captcha and submit. Each request sends 5,000 tNIGHT, which usually arrives within a couple of minutes.</li>
+        <li>Open the Preview faucet: <a href="https://faucet.preview.midnight.network/" target="_blank" rel="noopener noreferrer">faucet.preview.midnight.network</a>.</li>
+        <li>Paste your <code>mn_addr_preview1…</code> address, solve the captcha and submit.</li>
+        <li>Each request sends 5,000 tNIGHT, which usually arrives in Lace within a couple of minutes.</li>
       </ol>
       <p class="small">Connecting Lace to this page is on the <a href="#/roadmap" data-view-link="roadmap">Roadmap</a>. When it arrives, connecting shares your wallet's public address with this page. It can't move funds without your approval in Lace.</p>
     </div>
     <div class="card step">
-      <h3><span class="step__num" aria-hidden="true">4</span> Copy your Preview address from Lace</h3>
-      <p>Open Lace and copy your public Preview address. It starts with <code>mn_addr_preview1…</code>. This is the address you share to receive test funds, such as from the faucet above. It is public, so sharing it is safe.</p>
-    </div>
-    <div class="card step">
-      <h3><span class="step__num" aria-hidden="true">5</span> Turn on Dust in Lace <span class="pill pill--info">We're confirming this step</span></h3>
-      <p><span class="term" data-term="dust">Dust (shown as tDUST on Preview)</span> builds up from your tNIGHT once you switch it on in Lace. Dust pays the network fees for every move.</p>
+      <h3><span class="step__num" aria-hidden="true">5</span> Turn on Dust in Lace</h3>
+      <p>Once your tNIGHT balance shows in Lace, open the <strong>Dust</strong> (or <strong>tDUST</strong>) view in Lace and register your tNIGHT UTXOs for Dust generation. <span class="term" data-term="dust">Dust (shown as tDUST on Preview)</span> then accrues automatically over a few minutes and pays network fees for Preview transactions. If you run the CLI flow (<code>npm run tester:run</code>), it registers Dust for your CLI fee wallet automatically.</p>
     </div>
     <h3>What Lace is for</h3>
     <p>Lace holds the fee wallet: the tNIGHT and the tDUST that pay network fees. Q-VITRN balances live as accounts inside a Q-VITRN contract, behind the hash lock. Sending with Q-VITRN is done by a developer with the sender in the guide's <a href="#ii4-from-wallet-to-a-transfer-of-your-own-about-30-to-90-minutes-mostly-waiting" data-goto="ii4-from-wallet-to-a-transfer-of-your-own-about-30-to-90-minutes-mostly-waiting">step II.4</a>, which keeps every secret on your own computer.</p>
@@ -182,8 +184,15 @@
 <section id="v-evidence" class="view hidden">
   <div class="prose">
     <h2>Evidence receipts</h2>
-    <p>Every published Preview transaction from <code>evidence/runs.json</code>. Each row shows the recorded indexer hash with a link to the explorer. <strong>Check this transaction</strong> asks the public indexer live. Times are shown in IST with UTC alongside. The explorer may ask you to wait between requests; the live check does not use it.</p>
-    <p><button type="button" id="checkAll">Check all receipts</button> <span id="checkAllStatus" class="small" aria-live="polite"></span></p>
+    <p>Published Preview runs from <code>evidence/runs.json</code> alongside indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>), Preprod <code>hybrid-7</code> (<code>evidence/preprod-hybrid7.json</code>, run <code>49395278106</code>), and Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>). On Mode 1 and Mode 2, higher-level actions such as <code>issue</code> and <code>transfer</code> call the single <code>spend</code> contract entrypoint on chain. <strong>Check this transaction</strong> queries the public Preview indexer live.</p>
+    <p class="row small" id="evidenceFilters">Show:
+      <button type="button" class="filter ev-filter active" data-ev="all">All</button>
+      <button type="button" class="filter ev-filter" data-ev="preview">Preview runs</button>
+      <button type="button" class="filter ev-filter" data-ev="preprod-suite">Preprod suite</button>
+      <button type="button" class="filter ev-filter" data-ev="preprod-hybrid7">Preprod hybrid-7</button>
+      <button type="button" class="filter ev-filter" data-ev="three-gaps">Three-gaps Preview</button>
+    </p>
+    <p><button type="button" id="checkAll">Check all visible Preview receipts</button> <span id="checkAllStatus" class="small" aria-live="polite"></span></p>
   </div>
   <div id="evidenceList"><p class="small">Loading…</p></div>
 </section>
@@ -230,7 +239,7 @@ python check.py</code></pre></div>
     <p class="row small">Show:
       <button type="button" class="filter active" data-ed="all">All profiles</button>
       <button type="button" class="filter" data-ed="yes">Ed25519 verified in the circuit</button>
-      <button type="button" class="filter" data-ed="word">Verifier word ed25519 in the binding</button>
+      <button type="button" class="filter" data-ed="word">Ed25519 on register + hash lock on spend</button>
       <button type="button" class="filter" data-ed="none">Hash lock</button>
     </p>
   </div>

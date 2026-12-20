@@ -86,8 +86,8 @@ export function receiptHtml({ tx, entered, recorded, call }) {
 
   const rows = [];
   if (tone === "ok" && checksSignature(profile, act.entry)) {
-    rows.push(row("ok", "Signature:", "Passed", "proof", "Ed25519 over the full intent, checked inside the same circuit as the one-time code."));
-    rows.push(row("ok", "One-time hash lock:", "Passed", "proof", "The one-time code's " + esc(profile.hash) + " hash matched the stored lock, and a new lock was stored for next time."));
+    rows.push(row("ok", "Signature:", "Passed", "proof", "Verified on chain when Midnight accepted this block (reported SUCCESS by the public indexer; this browser does not re-verify the proof locally). Ed25519 over the full intent runs inside the same circuit as the one-time code."));
+    rows.push(row("ok", "One-time hash lock:", "Passed", "proof", "Verified on chain by the network (indexer status SUCCESS): the one-time code's " + esc(profile.hash) + " hash matched the stored lock, and a new lock was stored for next time."));
   }
   if (hashOk !== null) rows.push(row(hashOk ? "ok" : "bad", "Data fingerprint:", hashOk ? "Matches" : "Differs", "browser", hashOk ? (byEntry ? "The hash returned by the indexer equals the one you entered." : "The hash returned by the indexer equals the one recorded in the evidence file.") : ""));
   rows.push(row(succeeded ? "ok" : "unk", "Public record:", succeeded ? "Found" : "Found, not completed", "indexer", "Block " + tx.block.height + (status ? " · " + esc(status.toLowerCase().replace("_", " ")) : "")));
@@ -100,6 +100,7 @@ export function receiptHtml({ tx, entered, recorded, call }) {
     '<dl class="kv"><dt>When</dt><dd>' + timeHtml(tx.block.timestamp) + "</dd>" +
     '<dt><span class="term" data-term="block">Block</span></dt><dd>' + tx.block.height + "</dd>" +
     '<dt>Transaction <span class="term" data-term="hash">hash</span></dt><dd>' + fingerprint(tx.hash) + "</dd>" +
+    (act.entry && words(act.entry) !== act.op ? "<dt>Contract entrypoint</dt><dd><code>" + esc(act.entry) + "</code></dd>" : "") +
     "<dt>Contract</dt><dd>" + esc(name) + " · " + fingerprint(act.address) + "</dd></dl></div>" +
     '<div class="receipt__actions"><a class="btn btn--primary" href="' + EXPLORER + esc(tx.hash) + '" target="_blank" rel="noopener noreferrer" aria-describedby="rc-note">Check this transaction</a>' +
     '<button type="button" class="btn btn--secondary copyhash" data-hash="' + esc(tx.hash) + '">Copy full hash</button></div>' +

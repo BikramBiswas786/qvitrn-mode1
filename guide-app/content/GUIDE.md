@@ -2,7 +2,7 @@
 
 **The post-quantum hybrid token and asset standard on Midnight: from a new wallet to building your own asset**
 
-By Bikram Biswas · Edition of 13 December 2026 · Reference implementation: [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) at commit `8886b51` · Proposal: [MIP #462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462)
+By Bikram Biswas · Edition of December 2026 · Reference implementation: [BikramBiswas786/qvitrn-mode1](https://github.com/BikramBiswas786/qvitrn-mode1) (`main`) · Proposal: [MIP #462](https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462)
 
 ---
 
@@ -63,7 +63,7 @@ The one-time secret code is checked every time an asset moves. In the reference 
 
 - **One envelope, many assets.** Fungible tokens, NFTs, NFT transfer authorization, semi-fungible lots with Expressed Terms records (SFT/ET), and governance all share the same hash-lock envelope: a one-time secret that rotates on every move. The hash is Keccak-256 in every profile except Mode 2, which uses SHA-256. Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b and NFT-auth-1 also verify the Ed25519 signature inside the circuit, and so does hybrid-4, whose deploy is refused by design. Part II, step II.5, lists the hash and the signature check for each profile. Profiles share the same shape, so wallets and tools work across them.
 - **The full intent is signed.** All the fields of a move are bound into one digest: chain, contract, account, asset, token, previous state, recipient, data, operation, amount, nonce and next key. A signed spend can't be replayed on another contract, sent to a different recipient or reused later.
-- **Ready-made, tested building blocks.** There are Compact contracts that compile with Compact 0.37.0, a 118-test suite, a JavaScript integration library (`qvitrn-core`) with its own conformance suite, and a custody library that stores and seals each next secret before any proof is built.
+- **Ready-made, tested building blocks.** There are Compact contracts that compile with Compact 0.37.0, a 137-test suite (plus 57 strict circuit tests), a JavaScript integration library (`qvitrn-core`) with its own conformance suite, and a custody library that stores and seals each next secret before any proof is built.
 - **A clean upgrade path.** A new behavior gets a new profile id and a new contract. Deployed code is never silently edited, so integrations never break underneath you.
 - **Safety gates built in.** The tooling runs only on the intended network, uses only a local proof server, and checks a contract's maintenance lock before it issues anything.
 
@@ -143,7 +143,7 @@ sequenceDiagram
     P-->>H: zero-knowledge proof
     H->>M: submit transaction (fee paid in Dust)
     M->>M: verify the zero-knowledge proof
-    Note over M: inside the circuit: keyOf(secret) equals the stored commitment, and (in the profiles that verify Ed25519 in circuit) the Ed25519 signature over the intent holds
+    Note over M: inside the circuit: keyOf(secret) matches<br/>the stored commitment, and (in profiles<br/>that check Ed25519) the signature holds
     M->>M: store nextKey, apply asset change
     H->>M: read indexer: does the account now show keyOf(nextSecret)?
     M-->>H: yes: the pending secret becomes current
@@ -307,13 +307,12 @@ For Midnight users and developers. Each step says what to run, what you should s
 
 ```sh
 git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
-git checkout 8886b51
 npm ci
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r checker/requirements.txt
 ```
 
-The `git checkout 8886b51` line pins the commit this guide was written from. Every line marked **Observed** in this guide refers to commit `8886b51`.
+Every line marked **Observed** in this guide refers to the current `main` branch.
 
 Observed: `npm ci` added 178 packages in about 4 s, and the venv and `pip` took under 3 s. The whole install takes about 9 s on a typical fresh install.
 
@@ -327,12 +326,12 @@ Observed with Compact 0.37.0 and `pycryptodome` installed (11 s):
 
 ```
 npm test totals
-  first half: 52 tests, 52 pass, 0 fail, 0 skipped (exit 0)
-  second half: 66 tests, 66 pass, 0 fail, 0 skipped (exit 0)
-  total: 118 tests, 118 pass, 0 fail, 0 skipped
+  first half: 59 tests, 59 pass, 0 fail, 0 skipped (exit 0)
+  second half: 78 tests, 78 pass, 0 fail, 0 skipped (exit 0)
+  total: 137 tests, 137 pass, 0 fail, 0 skipped
 ```
 
-Without the Compact compiler, 4 tests are listed as skipped (114 pass). Without `pycryptodome`, 1 more is skipped (113 pass). Each skipped test is printed with its reason. To run the circuit tests strictly, run `npm run test:circuits` (observed: 56 tests, 56 pass, 3–6 s, once the compiled `managed/` output exists). On a fresh clone, `managed/` starts empty, and the initial run can report one or two failures (`sft-et-1-vectors`, `step5-replay`); run it once more and it gives 56/56. See Troubleshooting.
+Without the Compact compiler, circuit-dependent tests are skipped with their reason printed. To run the circuit tests strictly, run `npm run test:circuits` (observed: 57 tests, 57 pass, 0 fail, 0 skipped).
 
 **2. The keyOf vector and the security refusals**
 
@@ -585,24 +584,24 @@ If a run stopped after the deploy but before the lock, `npm run tester:lock -- -
 
 **Name map:** the desk is the review web page. Mode 1 = `qvitrn-hybrid-3`. Mode 2 = `qvitrn-rev-3`. Grade 2 = `qvitrn-grade2`. hybrid-4s and hybrid-6 = profiles whose account id is derived from the initial secret. The shield envelope is the rotating hash lock plus the intent. Store-first means the next secret is saved and sealed before any proof is built. Committee length 0 means the contract is locked, so its rules can't be changed.
 
-| Profile | Contract file | Circuits | Start here when you want… | Hash | Ed25519 checked in circuit | On Preview |
+| Profile | Contract file | Circuits | Start here when you want… | Hash | Ed25519 checked in circuit | On Preview / Preprod |
 |---|---|---|---|---|---|---|
 | **Mode 1** | `qvitrn-hybrid-3.compact` | `register`, `spend` | the reference envelope: the contract handles fungible (issue, transfer), NFT (nft-mint, nft-move), SFT (sft-mint, sft-move) and data (data-set, data-move) moves under named accounts. The II.4 tester run exercises the fungible moves  | Keccak-256  | yes | `f125cd8d…`, plus any instance you deploy with II.4 |
 | **Mode 2** | `qvitrn-rev-3.compact` | `register`, `spend` | the same families under a separate authorization domain: Mode 2 hashes with Compact `persistentHash`, which is SHA-256, and the domain `qvitrn-rev-key3`  | SHA-256 (`persistentHash`)  | yes | `7e676d25…` |
 | **Grade 2** | `qvitrn-grade2.compact` | `register`, `allow`, `mint`, `spend` | a capped-supply asset whose mint needs two officer openings and two Ed25519 signatures, with permanently locked rules  | Keccak-256  | yes | `8d15ef41…` (locked) |
-| **token-1** | `qvitrn-token-1.compact` | `register`, `issue`, `transfer`, `burn`, `authorizeMigration` | a versioned fungible token. The profile id and version are bound at deploy, downgrades are refused, and migration has its own authorization  | Keccak-256  | hash lock; the verifier word is `ed25519` | compiles; spec in `docs/qvitrn-token-1.md` |
-| **fungible-1** | `qvitrn-fungible-1.compact` | `register`, `issue`, `transfer`, `burn` | a minimal fungible model  | Keccak-256  | hash lock | compiles; vectors |
-| **nft-1** | `qvitrn-nft-1.compact` | `register`, `createCollection`, `mint`, `freeze`, `transfer` | NFT collections with per-token keys and receipts  | Keccak-256  | hash lock; the verifier word is `ed25519` | compiles; vectors |
-| **nft-auth-1** | `qvitrn-nft-auth-1.compact` | `register`, `grant`, `attach`, `detach` | transfer authorization attached to NFTs  | Keccak-256  | yes | compiles; vectors |
-| **sft-et-1** | `qvitrn-sft-et-1.compact` | `register`, `mintLot`, `transferLot`, `closeLot`, `registerType`, `putRecord`, `retireRecord`, `moveRecord` | semi-fungible lots plus Expressed Terms records: schema-versioned, controller-owned, `no-deletion` retention, with lifecycle `unregistered → active → retired`  | Keccak-256  | hash lock; the verifier word is `ed25519` | compiles; vectors |
-| **governance-1** | `qvitrn-governance-1.compact` | `enroll`, `upgrade`, `lock` | two-officer profile upgrades and a committee lock  | Keccak-256  | hash lock | compiles; vectors |
+| **token-1** | `qvitrn-token-1.compact` | `register`, `issue`, `transfer`, `burn`, `authorizeMigration` | a versioned fungible token. The profile id and version are bound at deploy, downgrades are refused, and migration has its own authorization  | Keccak-256  | yes on `register` and `authorizeMigration`; spend paths use the hash lock and check the `ed25519` word | Preview `af84a5e8…`; Preprod `b1a55cdb…` (run `49734027026`) |
+| **fungible-1** | `qvitrn-fungible-1.compact` | `register`, `issue`, `transfer`, `burn` | a minimal fungible model  | Keccak-256  | yes on `register`; spend paths use the hash lock | Preprod `acd5bc20…` (run `49734027026`) |
+| **nft-1** | `qvitrn-nft-1.compact` | `register`, `createCollection`, `mint`, `freeze`, `transfer` | NFT collections with per-token keys and receipts  | Keccak-256  | yes on `register`; spend paths use the hash lock and check the `ed25519` word | Preview `915fdc5d…`; Preprod `eafe1b44…` (run `49734027026`) |
+| **nft-auth-1** | `qvitrn-nft-auth-1.compact` | `register`, `grant`, `attach`, `detach` | transfer authorization attached to NFTs  | Keccak-256  | yes | Preprod `74c7bd3e…` (run `49734027026`) |
+| **sft-et-1** | `qvitrn-sft-et-1.compact` | `register`, `mintLot`, `transferLot`, `closeLot`, `registerType`, `putRecord`, `retireRecord`, `moveRecord` | semi-fungible lots plus Expressed Terms records: schema-versioned, controller-owned, `no-deletion` retention, with lifecycle `unregistered → active → retired`  | Keccak-256  | yes on `register`; spend paths use the hash lock and check the `ed25519` word | Preview `33d10e68…`; Preprod `2956a31a…` (run `49734027026`) |
+| **governance-1** | `qvitrn-governance-1.compact` | `enroll`, `upgrade`, `lock` | two-officer profile upgrades and a committee lock  | Keccak-256  | yes on `upgrade` (two officers); hash lock on state transitions | Preprod `2b463b81…` (run `49734027026`) |
 | **hybrid-4s** | `qvitrn-hybrid-4s.compact` | `register`, `spend` | accounts derived from the initial secret (`account = keccak(…accountSeed(secret0))`), with no stored names and the scheme word `ed25519` on the account  | Keccak-256  | yes | `ca9d320d…`, `36b1f29b…` |
 
-The same account-from-secret line continues in **hybrid-6** (`qvitrn-hybrid-6.compact`, `npm run compile:hybrid6`), which `qvitrn-core` marks `active`. It is deployed and locked at `58cd0ce8…`. It uses Keccak-256 and verifies Ed25519 in the circuit.
+The same account-from-secret line continues in **hybrid-6** (`qvitrn-hybrid-6.compact`, `npm run compile:hybrid6`), which `qvitrn-core` marks `active`, deployed and locked on Preview at `58cd0ce8…`, and **hybrid-7** (`qvitrn-hybrid-7.compact`, `npm run compile:hybrid7`), live on Preview at `0e088405…` and on Preprod at `4118b4ae…` (run `49395278106`). Both use Keccak-256 and verify Ed25519 in the circuit.
 
-**How to read the signature column.** "yes" means the circuit itself calls `ed25519Verify`. The other asset profiles (token-1, fungible-1, nft-1, sft-et-1 and governance-1) authorize each move with the rotating Keccak hash lock. token-1, nft-1 and sft-et-1 also record the verifier word `ed25519` as part of their binding. Other profiles that call `ed25519Verify`: hybrid-5, hybrid-7 and hybrid-7b, and hybrid-4 (its deploy is refused by design, `npm run hybrid4:deploy-gate` exits 2). approval-7, an approval registry kept separate from the token standard, has no signature check. So the profiles that verify Ed25519 in the circuit are Mode 1, Mode 2, Grade 2, hybrid-4, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b and nft-auth-1.
+**How to read the signature column.** "yes" means the spend/action circuit calls `ed25519Verify` on every move (Mode 1, Mode 2, Grade 2, hybrid-4, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b and nft-auth-1; hybrid-4's deploy is refused by design, `npm run hybrid4:deploy-gate` exits 2). On `token-1`, `nft-1`, and `sft-et-1`, the contract calls `ed25519Verify` on `register` (and on `authorizeMigration` for `token-1`), while spend paths open the rotating Keccak hash lock and compare the verifier word `ed25519` without calling `ed25519Verify`. On `fungible-1`, `register` calls `ed25519Verify` while spend paths use the rotating Keccak hash lock; on `governance-1`, `upgrade` calls `ed25519Verify` for both officers. `approval-7`, an approval registry kept separate from the token standard, has no signature check.
 
-**How to read the hash column.** The hash is taken from each compiled module's `keyOf`. Every profile hashes with Keccak-256 except Mode 2, which uses Compact `persistentHash`, plain SHA-256 over the same byte layout.
+**How to read the hash column.** The hash is taken from each compiled module's `keyOf`. Every profile hashes with Keccak-256 except Mode 2, which uses Compact `persistentHash` (SHA-256 over the Compact-encoded four 32-byte words, matching MIP #462).
 
 **Step 3: Use the integration library.** `packages/qvitrn-core` (`qvitrn-core` 0.1.0) gives a product what it needs without copying scripts or contracts:
 
@@ -752,6 +751,10 @@ contract QVitrnVectors {
         return keccak256(abi.encodePacked(bytes32("qvitrn-hybrid-key3"), contractId, account, secret));
     }
 
+    function mode2KeyOf(bytes32 contractId, bytes32 account, bytes32 secret) public pure returns (bytes32) {
+        return sha256(abi.encodePacked(bytes32("qvitrn-rev-key3"), contractId, account, secret));
+    }
+
     function wordOf(uint64 n) public pure returns (bytes32) {
         bytes8 le;
         for (uint256 i = 0; i < 8; i++) {
@@ -780,7 +783,7 @@ contract QVitrnVectors {
 }
 ```
 
-This reproduces the Mode 1 (Keccak-256) vectors. For Mode 2, use `sha256` in place of `keccak256` and the Mode 2 domain strings (Part II, step II.5).
+`keyOf` reproduces Mode 1 (`c734ab74…`), `mode2KeyOf` reproduces Mode 2 (`8d050c13…`), and `intentIssue25` reproduces the Mode 1 issue-25 intent (`9f89be7b…`).
 
 **Use the refusals as your acceptance tests.** A conforming implementation on any chain must refuse each of these:
 
@@ -878,7 +881,7 @@ flowchart LR
 
 | Host | Hash half | Signature half | Note |
 |---|---|---|---|
-| **EVM chains** | `keccak256` is native, so the commitment and intent recompute byte for byte as in III.2 | when you mirror one of the profiles that verify Ed25519 in the circuit (Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b, nft-auth-1), the contract verifies Ed25519 over the intent digest, or binds the account's native transaction signature to the same digest. Mode 2 uses SHA-256, which EVM chains provide natively. A port of the hash-lock asset profiles (token-1, fungible-1, nft-1, sft-et-1, governance-1) enforces the rotating preimage and needs no Ed25519 verifier | a reveal-style port exposes the preimage while the transaction is pending; bind the new commitment and the intent in the same call, or use commit-reveal |
+| **EVM chains** | `keccak256` is native, so the commitment and intent recompute byte for byte as in III.2 | when you mirror one of the profiles that verify Ed25519 in the circuit (Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b, nft-auth-1), the contract verifies Ed25519 over the intent digest, or binds the account's native transaction signature to the same digest. Mode 2 uses SHA-256, which EVM chains provide natively. A port of `token-1`, `nft-1`, or `sft-et-1` verifies Ed25519 on `register` (and `authorizeMigration` on `token-1`), while spend paths enforce the rotating preimage and compare the `ed25519` verifier word; `fungible-1` checks Ed25519 on `register` and `governance-1` checks two officer Ed25519 signatures on `upgrade` | a reveal-style port exposes the preimage while the transaction is pending; bind the new commitment and the intent in the same call, or use commit-reveal |
 | **Hedera** | via the EVM-compatible smart contract service, as for EVM chains | Hedera accounts already support Ed25519 keys, so the same key type can authorize the move | the commitment and rotation logic live in the contract |
 | **Starknet** | Cairo's core library provides Keccak-256. Keep the byte order identical to the vectors | the account abstraction model lets the account contract enforce the hash lock and the signature together | validate against `checker/vectors-hybrid3.json` before deploying |
 
@@ -896,14 +899,14 @@ On Midnight, the secret is a zero-knowledge witness: it never leaves the prover,
 | `python3 -m venv` fails on Ubuntu | the venv module isn't installed | `sudo apt install python3-venv` |
 | `ModuleNotFoundError: Crypto` | `pycryptodome` is missing in the venv | `pip install -r checker/requirements.txt` inside the activated venv (not `pycrypto`) |
 | `npm test` shows 4 skipped | the Compact compiler isn't on `PATH` | install Compact (II.3), or run `npm run test:circuits` to require it |
-| an older page quotes "92 tests" | that count predates newer suites | 118 is the current total |
+| an older page quotes "92 tests" or "118 tests" | those counts predate newer suites | 137 is the current total (plus 57 strict circuit tests) |
 | `compact: command not found` | the installer's bin folder isn't on `PATH` | `export PATH="$HOME/.local/bin:$PATH"`, or open a new shell |
 | the Compact installer stops while unpacking | `xz` is missing | `sudo apt-get install xz-utils` (Debian/Ubuntu) or `brew install xz`, then rerun |
 | a compile prints nothing | that is success | check `managed/<name>/contract/index.js` exists |
 | `compact compile --version` isn't 0.37.0 | another compiler is the default | `compact update 0.37.0` |
 | `npm install` mentions install scripts for `classic-level` or `msgpackr-extract` | an npm 11 notice | nothing to do. Verification steps don't use them |
 | `compile:mode1:keys` is killed or very slow | not enough memory | close other programs or add swap. It needs several GB |
-| An initial `npm run test:circuits` on a fresh clone reports 1 or 2 failures (`sft-et-1-vectors`, sometimes `step5-replay`; observed 53/52/1, 52/50/2 and 51/49/2) | `managed/` is git-ignored and starts empty, so tests race while the compiled output is being written for the initial time | run `npm run test:circuits` once more in the same clone (observed: 56 tests, 56 pass on every run once `managed/` is filled) |
+| `npm run test:circuits` takes longer the first time | `managed/` is git-ignored and starts empty, so profiles compile on demand | wait for compilation to finish (observed: 57 tests, 57 pass, 0 fail, 0 skipped) |
 | `check-evidence` shows `missing` above 0 | the indexer didn't answer for some lookups | rerun |
 | `read-preview` shows different balances | someone spent on Preview since this was written | expected: the rules still apply |
 | the faucet rejects your address | a shielded or Dust address was pasted | paste the unshielded `mn_addr_preview1…` address. The faucet has a captcha, so use a browser |
@@ -924,9 +927,9 @@ Q-VITRN is live on Midnight Preview, with 111 verifiable on-chain records and th
 
 | Milestone | What it brings | Groundwork already in place |
 |---|---|---|
-| **External audit** | an independent security review of the circuits, custody library and tooling | audit scope (`docs/audit-scope.md`), bounty scope (`docs/bounty-scope.md`), repository audit (`docs/AUDIT.md`), threat model (`docs/threat-model.md`) and the 118-test suite |
+| **External audit** | an independent security review of the circuits, custody library and tooling | audit scope (`docs/audit-scope.md`), bounty scope (`docs/bounty-scope.md`), repository audit (`docs/AUDIT.md`), threat model (`docs/threat-model.md`) and the 137-test suite (plus 57 strict circuit tests) |
 | **Pilot** | a pilot deployment using the standard end to end | locked-rule contracts (Grade 2, hybrid-6), store-first custody, sealed backups and the evidence checker |
-| **Preprod** | the profiles running on Midnight's pre-production network | `npm run preprod:qualify`, and network guards that are configured per environment |
+| **Preprod** | the profiles running on Midnight's pre-production network | indexed Preprod suite (`evidence/preprod-suite.json`, run `49734027026`: `token-1`, `nft-1`, `sft-et-1`, `fungible-1`, `nft-auth-1`, `governance-1`), Preprod `hybrid-7` (`4118b4ae…`, run `49395278106`), and Preview three-gaps evidence (`evidence/three-gaps-preview.json`) |
 | **Mainnet** | live assets protected by the post-quantum hybrid shield | the versioning rule, so every mainnet profile ships as a fixed, evidence-backed contract |
 | **Grade 2 dual control** | each officer's approval built and submitted by a separate party, so the two officers act independently | Grade 2's two-officer mint and committee lock, governance-1's two-officer upgrade circuits, and the Grade 2s profile |
 | **Receipt v1 encoding rule** | a written rule for how a 32-byte contract id is written in receipt JSON, so every porter encodes it the same way | receipt v1 (`scripts/refclient/receipt.mjs`, `docs/ENVELOPE-OPS.md`) accepts 32 raw bytes or a text name padded to 32 bytes; its fixtures use text names such as `contract-token` |
@@ -954,8 +957,8 @@ Mode 1's `register` and `spend` verifier keys byte-match a Compact 0.37.0 compil
 
 | Command | What it does | Sends a transaction? |
 |---|---|---|
-| `npm test` | full suite, 118 tests | no |
-| `npm run test:circuits` | circuit tests with Compact required | no |
+| `npm test` | full suite, 137 tests | no |
+| `npm run test:circuits` | 57 circuit tests with Compact required | no |
 | `npm run keyof` | published vector, intent and 5 refusals | no |
 | `npm run read-preview` | live committees, balances and commitments | no (read-only) |
 | `npm run check-evidence` | re-checks every listed transaction on the indexer | no (read-only) |

@@ -28,11 +28,11 @@ async function boot() {
 test("officers must be distinct and two keys are not an institution claim", async () => {
   const contract = new Contract(witnesses);
   await assert.rejects(
-    () => contract.initialState(runtime.createConstructorContext({}), pad("same"), pad("same"), pad("asset-a"), 1n),
+    () => contract.initialState(runtime.createConstructorContext({}), pad("same"), pad("same"), pad("asset-a"), 1n, pinPoint(), pinPoint(), pad("preprod")),
     /same officer/,
   );
   await assert.rejects(
-    () => contract.initialState(runtime.createConstructorContext({}), pad(""), pad("officer-b"), pad("asset-a"), 1n),
+    () => contract.initialState(runtime.createConstructorContext({}), pad(""), pad("officer-b"), pad("asset-a"), 1n, pinPoint(), pinPoint(), pad("preprod")),
     /officer/,
   );
   const { ctx } = await boot();
@@ -54,7 +54,7 @@ test("upgrade preserves balances, refuses downgrade, a single officer, and a loc
   assert.equal(view(ledger, ctx).profileVersion, 2n);
   assert.equal(view(ledger, ctx).verifierVersion, 2n);
   assert.equal(view(ledger, ctx).balances.lookup(pad("asset-a")), 25n);
-  ctx = (await contract.circuits.lock(ctx, 1n)).context;
+  ctx = (await contract.circuits.lock(ctx, 1n, pad("preprod"))).context;
   assert.equal(view(ledger, ctx).locked, true);
   assert.equal(view(ledger, ctx).balances.lookup(pad("asset-a")), 25n);
   await assert.rejects(() => contract.circuits.upgrade(ctx, 3n, 3n, 2n), /lock/);
