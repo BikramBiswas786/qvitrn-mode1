@@ -1,0 +1,16 @@
+{
+  "name": "qvitrn-migration-shield-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Q-VITRN Cross-Chain Migration Tool (Migration Shield + Mithril): verifies Cardano Preprod / Midnight Preview continuity digests, Mithril finality certificates, exit receipts, and live read-only contract states.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "verify-migration": "node verify-migration.mjs",
+    "verify-live": "node verify-live.mjs",
+    "verify-bundle": "node verify-bundle.mjs",
+    "test": "node --test test/migration-shield.test.mjs"
+  }
+}
