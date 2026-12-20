@@ -19,11 +19,11 @@ export const ICON = {
 
 let fpSeq = 0;
 // First 6 ... last 4, copy, expand.
-export function fingerprint(full) {
+export function fingerprint(full, copyLabel = "Copy full hash") {
   const id = "fp-" + ++fpSeq;
   const shortText = full.slice(0, 6) + "…" + full.slice(-4);
   return '<span class="fp"><code class="fp__short" title="' + esc(full) + '">' + esc(shortText) + "</code> " +
-    '<button type="button" class="fp__btn copyhash" data-hash="' + esc(full) + '" aria-label="Copy full hash">Copy</button> ' +
+    '<button type="button" class="fp__btn copyhash" data-hash="' + esc(full) + '" aria-label="' + esc(copyLabel) + '">Copy</button> ' +
     '<button type="button" class="fp__btn" aria-expanded="false" aria-controls="' + id + '">Show all</button> ' +
     '<code class="fp__full mono" id="' + id + '" hidden>' + esc(full) + "</code></span>";
 }
@@ -101,9 +101,9 @@ export function receiptHtml({ tx, entered, recorded, call }) {
     '<dt><span class="term" data-term="block">Block</span></dt><dd>' + tx.block.height + "</dd>" +
     '<dt>Transaction <span class="term" data-term="hash">hash</span></dt><dd>' + fingerprint(tx.hash) + "</dd>" +
     "<dt>Contract</dt><dd>" + esc(name) + " · " + fingerprint(act.address) + "</dd></dl></div>" +
-    '<div class="receipt__actions"><a class="btn btn--primary" href="' + EXPLORER + esc(tx.hash) + '" target="_blank" rel="noopener noreferrer">Check this transaction</a>' +
+    '<div class="receipt__actions"><a class="btn btn--primary" href="' + EXPLORER + esc(tx.hash) + '" target="_blank" rel="noopener noreferrer" aria-describedby="rc-note">Check this transaction</a>' +
     '<button type="button" class="btn btn--secondary copyhash" data-hash="' + esc(tx.hash) + '">Copy full hash</button></div>' +
-    '<p class="receipt__note">Opens the Midnight Preview <span class="term" data-term="explorer">explorer</span> in a new tab and copies the full hash. If the explorer asks you to wait, paste the hash into its search box. The explorer adds 0x and shows UTC; it is the same transaction.</p></article>';
+    '<p class="receipt__note" id="rc-note">Opens the Midnight Preview <span class="term" data-term="explorer">explorer</span> in a new tab and copies the full hash. If the explorer asks you to wait, paste the hash into its search box. The explorer adds 0x and shows UTC; it is the same transaction.</p></article>';
 }
 
 export const loadingHtml = () => '<div class="state" aria-busy="true"><div class="spinner" role="progressbar" aria-label="Checking"></div><p class="state__title">Asking the public indexer…</p><span class="skeleton"></span></div>';

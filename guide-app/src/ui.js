@@ -8,6 +8,8 @@ const root = document.documentElement;
 const themeBtn = $("#themeToggle");
 if (themeBtn) {
   themeBtn.hidden = false;
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+  themeBtn.setAttribute("aria-pressed", String(isDark()));
   themeBtn.addEventListener("click", () => {
     const dark = root.dataset.theme ? root.dataset.theme === "dark" : !matchMedia("(prefers-color-scheme: light)").matches;
     root.dataset.theme = dark ? "light" : "dark";
@@ -18,12 +20,39 @@ if (themeBtn) {
 // Toast
 const toast = $("#uiToast");
 let toastTimer;
+let toastReturn = null;
+function hideToast() {
+  clearTimeout(toastTimer);
+  toast.hidden = true;
+  if (toastReturn && document.contains(toastReturn)) toastReturn.focus();
+  toastReturn = null;
+}
 function say(text) {
   if (!toast) return;
-  toast.textContent = text;
+  toast.replaceChildren();
+  const msg = document.createElement("span");
+  msg.className = "toast__text";
+  msg.textContent = text;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "toast__close";
+  close.setAttribute("aria-label", "Close message");
+  close.textContent = "\u00d7";
+  close.addEventListener("click", hideToast);
+  toast.append(msg, close);
   toast.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 6000);
+}
+if (toast) {
+  // Reading time: the message stays while the pointer rests on it or focus is inside it.
+  const pause = () => clearTimeout(toastTimer);
+  const resume = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 6000); };
+  toast.addEventListener("mouseenter", pause);
+  toast.addEventListener("mouseleave", resume);
+  toast.addEventListener("focusin", pause);
+  toast.addEventListener("focusout", resume);
+  toast.addEventListener("keydown", (e) => { if (e.key === "Escape" && !toast.hidden) hideToast(); });
 }
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; }
@@ -42,6 +71,7 @@ document.addEventListener("click", (e) => {
   if (!a) return;
   const m = (a.getAttribute("href") || "").match(/([0-9a-f]{64})/i);
   if (!m) return;
+  toastReturn = a;
   copyText(m[1]).then((ok) => { if (ok) say("Hash copied, paste it into the search box if the explorer asks."); });
 });
 
@@ -63,8 +93,10 @@ if (input) {
       if (count) count.textContent = "";
       return;
     }
+    // Once the box no longer holds a phrase, the warning and the invalid state clear together,
+    // including when the user empties the box again.
     input.removeAttribute("aria-invalid");
-    if (guard && v) guard.hidden = true;
+    if (guard) guard.hidden = true;
     if (!count) return;
     if (!v) { count.textContent = ""; return; }
     const kind = /^00[0-9a-f]{64}$/i.test(v) ? "looks like an evidence identifier" : /^[0-9a-f]{64}$/i.test(v) ? "looks like a transaction hash" : "an identifier has 66 characters, a hash has 64";
@@ -72,13 +104,18 @@ if (input) {
   };
   input.addEventListener("input", update);
   input.addEventListener("paste", () => setTimeout(update, 0));
+  // The guard empties the box itself, so typing or deleting in the empty box fires no input event.
+  // Any edit key or a new focus in the box then clears the warning and aria-invalid.
+  const clearIfEmpty = () => { if (input.getAttribute("aria-invalid") === "true" && !input.value && !looksLikePhrase(input.value)) update(); };
+  input.addEventListener("keydown", (e) => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Delete") setTimeout(clearIfEmpty, 0); });
+  input.addEventListener("focus", clearIfEmpty);
 }
 
 // Move focus to a fresh lookup result so screen readers and keyboards land on it.
 const result = $("#lookupResult");
 if (result) {
   new MutationObserver(() => {
-    const card = result.querySelector(".found, .warn, p");
+    const card = result.querySelector(".verdict, .state, .found, .warn, p");
     if (!card || card.textContent.startsWith("Asking")) return;
     card.setAttribute("tabindex", "-1");
     card.focus({ preventScroll: false });

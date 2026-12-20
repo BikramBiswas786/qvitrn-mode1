@@ -37,8 +37,11 @@ const contractName = (a) => CONTRACT_NAMES[a] || "contract " + a.slice(0, 8) + "
 const advanced = $("#advanced");
 function setAdvanced(on) {
   advanced.checked = on;
+  advanced.setAttribute("aria-checked", String(on));
   document.body.classList.toggle("show-advanced", on);
 }
+// The Advanced switch reports its state from the first paint, and whenever it changes.
+advanced.setAttribute("aria-checked", String(advanced.checked));
 advanced.addEventListener("change", () => {
   setAdvanced(advanced.checked);
   if (!advanced.checked && ["build", "hold", "prove"].includes(current)) show("verify");
@@ -49,7 +52,11 @@ function show(view, { push = true } = {}) {
   if (["build", "hold", "prove"].includes(view)) setAdvanced(true);
   current = view;
   $$(".view").forEach((v) => v.classList.toggle("hidden", v.id !== "v-" + view));
-  $$("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  $$("#nav button").forEach((b) => {
+    const on = b.dataset.view === view;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
   if (push) history.replaceState(null, "", "#/" + view);
   if (view === "guide") startDiagrams();
   if (view === "evidence") loadEvidence();
@@ -70,8 +77,11 @@ document.addEventListener("click", (e) => {
     if (a.dataset.scroll) { e.preventDefault(); return document.getElementById(a.dataset.scroll)?.scrollIntoView({ block: "start" }); }
     const href = a.getAttribute("href") || "";
     if (href.startsWith("#") && !href.startsWith("#/") && href.length > 1) {
-      e.preventDefault();
-      return gotoGuide(decodeURIComponent(href.slice(1)));
+      const id = decodeURIComponent(href.slice(1));
+      if (id === "main") { e.preventDefault(); return skipToMain(); }
+      const target = document.getElementById(id);
+      if (target && $("#guide").contains(target)) { e.preventDefault(); return gotoGuide(id); }
+      // Any other in-page link keeps its normal behaviour and never switches the view.
     }
   }
   const copy = e.target.closest(".copy");
@@ -79,16 +89,29 @@ document.addEventListener("click", (e) => {
   const ch = e.target.closest(".copyhash");
   if (ch) copyCode(ch, ch.dataset.hash);
 });
+// The skip link moves focus into the main content and leaves the view and the address as they are.
+function skipToMain() {
+  const main = document.getElementById("main");
+  if (!main) return;
+  if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+  main.focus();
+}
+// Only a known view (#/name) or a guide heading anchor changes what is shown. #main and unknown hashes leave the page as it is.
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith("/")) {
     const v = h.slice(1);
     if (document.getElementById("v-" + v)) return show(v, { push: false });
-  } else if (h && document.getElementById(h) && $("#guide").contains(document.getElementById(h))) {
-    return gotoGuide(h);
+    return show(current, { push: false });
   }
-  show("verify", { push: false });
+  if (h && h !== "main") {
+    const target = document.getElementById(h);
+    if (target && $("#guide").contains(target)) return gotoGuide(h);
+  }
+  if (h === "main") { history.replaceState(null, "", location.pathname + location.search); skipToMain(); }
+  show(current, { push: false });
 }
+window.addEventListener("hashchange", route);
 
 async function copyCode(btn, given) {
   const text = given ?? btn.parentElement.querySelector("pre").innerText;
@@ -253,6 +276,8 @@ function renderKeys() {
 let evidenceLoaded = false;
 let evidenceIndex = {};
 let evidenceCalls = {};
+// A short name for one evidence row, used in the accessible names of its buttons.
+const rowLabel = (run, c) => [c.step, c.op, c.account ? "account " + c.account : "", run.label].filter(Boolean).join(", ") + (c.tx ? ", identifier " + c.tx.slice(0, 8) + "…" : "");
 async function loadEvidence() {
   if (evidenceLoaded) return;
   evidenceLoaded = true;
@@ -270,8 +295,8 @@ async function loadEvidence() {
         calls.map((c) => {
           const rec = c.tx ? evidenceIndex[c.tx] : null;
           const what = [c.step, c.op, c.account ? "account " + c.account : "", c.amount ? "amount " + c.amount : "", c.entryPoint].filter(Boolean).join(" · ");
-          const recCell = rec ? "block " + rec.height + "<br>" + fingerprint(rec.hash) + "<br>" + timeHtml(rec.timestamp) : '<span class="small">no identifier recorded</span>';
-          const btn = c.tx ? '<button type="button" class="btn btn--secondary btn--sm check" data-tx="' + esc(c.tx) + '">Check this transaction</button><div class="checkOut" aria-live="polite"></div>' : "";
+          const recCell = rec ? "block " + rec.height + "<br>" + fingerprint(rec.hash, "Copy full hash for " + rowLabel(run, c)) + "<br>" + timeHtml(rec.timestamp) : '<span class="small">no identifier recorded</span>';
+          const btn = c.tx ? '<button type="button" class="btn btn--secondary btn--sm check" data-tx="' + esc(c.tx) + '" aria-label="Check this transaction: ' + esc(rowLabel(run, c)) + '">Check this transaction</button><div class="checkOut" aria-live="polite"></div>' : "";
           return "<tr><td>" + esc(what) + '</td><td class="mono">' + (c.tx ? short(c.tx) : "") + "</td><td>" + recCell + "</td><td>" + btn + "</td></tr>";
         }).join("") + "</tbody></table></div></article>";
     }).join("");
@@ -317,7 +342,9 @@ function renderProfiles() {
       "<p><strong>Porting to an EVM chain</strong></p><ul>" + portingNote(p).map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul></details></td></tr>").join("") +
     "</tbody></table></div>";
 }
-$$(".filter").forEach((b) => b.addEventListener("click", () => { $$(".filter").forEach((x) => x.classList.toggle("active", x === b)); renderProfiles(); }));
+function syncFilters() { $$(".filter").forEach((x) => x.setAttribute("aria-pressed", String(x.classList.contains("active")))); }
+$$(".filter").forEach((b) => b.addEventListener("click", () => { $$(".filter").forEach((x) => x.classList.toggle("active", x === b)); syncFilters(); renderProfiles(); }));
+syncFilters();
 
 // ---------- guide search ----------
 let searchTimer;

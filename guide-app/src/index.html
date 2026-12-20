@@ -84,7 +84,7 @@
 
   <h2 id="lookup">Check a transaction</h2>
   <div class="card card--lookup">
-    <p class="small">Paste a public transaction identifier from <code>runs.json</code> (33 bytes, starts with <code>00</code>) or an indexer transaction hash (32 bytes) from EVIDENCE. The page asks the public Midnight Preview indexer directly, using public values./p>
+    <p class="small">Paste a public transaction identifier from <code>runs.json</code> (33 bytes, starts with <code>00</code>) or an indexer transaction hash (32 bytes) from EVIDENCE. The page asks the public Midnight Preview indexer directly, using public values.</p>
     <form id="lookupForm" class="row" autocomplete="off">
       <label for="lookupInput" class="field__label">Transaction identifier or hash</label>
       <div class="input-group">
@@ -136,7 +136,7 @@
   <div class="prose wallet">
     <p class="eyebrow">Get a wallet</p>
     <h2>Set up Lace on Preview</h2>
-    <p class="lead">Lace is the browser wallet for Midnight. Three short steps, all in your browser, no terminal.</p>
+    <p class="lead">Lace is the browser wallet for Midnight. A few short steps, all in your browser, no terminal.</p>
     <ol class="progress" aria-label="Setup steps">
       <li class="progress__step progress__step--current"><span class="progress__num">Step 1 of 3</span>Install Lace</li>
       <li class="progress__step"><span class="progress__num">Step 2 of 3</span>Switch it to Preview</li>
@@ -166,8 +166,16 @@
       </ol>
       <p class="small">Connecting Lace to this page is on the <a href="#/roadmap" data-view-link="roadmap">Roadmap</a>. When it arrives, connecting shares your wallet's public address with this page. It can't move funds without your approval in Lace.</p>
     </div>
+    <div class="card step">
+      <h3><span class="step__num" aria-hidden="true">4</span> Copy your Preview address from Lace</h3>
+      <p>Open Lace and copy your public Preview address. It starts with <code>mn_addr_preview1…</code>. This is the address you share to receive test funds, such as from the faucet above. It is public, so sharing it is safe.</p>
+    </div>
+    <div class="card step">
+      <h3><span class="step__num" aria-hidden="true">5</span> Turn on Dust in Lace <span class="pill pill--info">We're confirming this step</span></h3>
+      <p><span class="term" data-term="dust">Dust (shown as tDUST on Preview)</span> builds up from your tNIGHT once you switch it on in Lace. Dust pays the network fees for every move.</p>
+    </div>
     <h3>What Lace is for</h3>
-    <p>Lace holds the fee wallet: the tNIGHT and the tDUST that pay network fees. Q-VITRN balances live as accounts inside a Q-VITRN contract, behind the hash lock. Sending with Q-VITRN is done by a developer with the sender in the guide's <a href="#ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting" data-goto="ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting">step II.4</a>, which keeps every secret on your own computer.</p>
+    <p>Lace holds the fee wallet: the tNIGHT and the tDUST that pay network fees. Q-VITRN balances live as accounts inside a Q-VITRN contract, behind the hash lock. Sending with Q-VITRN is done by a developer with the sender in the guide's <a href="#ii4-from-wallet-to-a-transfer-of-your-own-about-30-to-90-minutes-mostly-waiting" data-goto="ii4-from-wallet-to-a-transfer-of-your-own-about-30-to-90-minutes-mostly-waiting">step II.4</a>, which keeps every secret on your own computer.</p>
     <p class="trust-inline"><strong>This app never asks for your recovery phrase or keys. Your wallet keeps them.</strong></p>
   </div>
 </section>
@@ -255,7 +263,7 @@ npm run proof-server:check        # expected: PASS proof server 9.0.2 at http://
       <li>The next secret is stored and sealed before any proof starts (store-first).</li>
       <li>For a new contract: deploy → seal the deploy key → lock the committee to empty → read the lock back → then create assets.</li>
     </ul>
-    <p>The full run is in the guide, <a href="#ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting" data-goto="ii4-wallet-to-first-transfer-about-30-to-90-minutes-mostly-waiting">step II.4</a>.</p>
+    <p>The full run is in the guide, <a href="#ii4-from-wallet-to-a-transfer-of-your-own-about-30-to-90-minutes-mostly-waiting" data-goto="ii4-from-wallet-to-a-transfer-of-your-own-about-30-to-90-minutes-mostly-waiting">step II.4</a>.</p>
   </article>
 </section>
 
