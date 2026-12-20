@@ -814,7 +814,7 @@ npm run spend -- transfer --account holder-… --to recipient-… --amount 1</co
 <td>a versioned fungible token. The profile id and version are bound at deploy, downgrades are refused, and migration has its own authorization</td>
 <td>Keccak-256</td>
 <td>yes on <code>register</code> and <code>authorizeMigration</code>; spend paths use the hash lock and check the <code>ed25519</code> word</td>
-<td>Preview <code>af84a5e8…</code>; Preprod <code>b1a55cdb…</code> (run <code>49734027026</code>)</td>
+<td>Preview <code>af84a5e8…</code> (no indexed burn on <code>af84a5e8…</code>; separate side-probe burn <code>01918bdf…</code>, block <code>514611</code>); Preprod <code>b1a55cdb…</code> (run <code>49734027026</code>)</td>
 </tr>
 <tr>
 <td><strong>fungible-1</strong></td>
@@ -1297,7 +1297,7 @@ contract QVitrnVectors {
 </thead>
 <tbody><tr>
 <td><strong>External audit</strong></td>
-<td>an independent security review of the circuits, custody library and tooling</td>
+<td>an independent security review of the spend circuits, Keccak-plus-Ed25519 gate, Hybrid-7 verifier hatch, Keel bind, custody library and tooling (not yet commissioned or complete)</td>
 <td>audit scope (<code>docs/audit-scope.md</code>), bounty scope (<code>docs/bounty-scope.md</code>), repository audit (<code>docs/AUDIT.md</code>), threat model (<code>docs/threat-model.md</code>) and the 137-test suite (plus 57 strict circuit tests)</td>
 </tr>
 <tr>
@@ -1306,9 +1306,9 @@ contract QVitrnVectors {
 <td>locked-rule contracts (Grade 2, hybrid-6), store-first custody, sealed backups and the evidence checker</td>
 </tr>
 <tr>
-<td><strong>Preprod</strong></td>
-<td>the profiles running on Midnight&#39;s pre-production network</td>
-<td>indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>: <code>token-1</code>, <code>nft-1</code>, <code>sft-et-1</code>, <code>fungible-1</code>, <code>nft-auth-1</code>, <code>governance-1</code>), Preprod <code>hybrid-7</code> (<code>4118b4ae…</code>, run <code>49395278106</code>), and Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>)</td>
+<td><strong>Preprod &amp; Preview governance</strong></td>
+<td>the profiles running on Midnight Preprod and Preview</td>
+<td>indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>: <code>token-1</code>, <code>nft-1</code>, <code>sft-et-1</code>, <code>fungible-1</code>, <code>nft-auth-1</code>, <code>governance-1</code>), Preprod <code>hybrid-7</code> (<code>4118b4ae…</code>, run <code>49395278106</code>), Preview three-gaps mechanism proofs (<code>evidence/three-gaps-preview.json</code>: <code>reader-7</code> <code>91c9370f…</code> and <code>continuity-pin</code> <code>ac46d932…</code> stay untouched), Preview 2-of-3 <code>auth-pin</code> (<code>evidence/auth-pin-preview.json</code>, <code>d14a2b39…</code>, blocks <code>626600</code>, <code>626607</code>, <code>626922</code>, <code>627019</code>, <code>627138</code>), and Preview <code>token-1</code> side probe (<code>evidence/side-probe-token1.json</code>, <code>01918bdf…</code>, block <code>514611</code>; original <code>af84a5e8…</code> still has no indexed burn)</td>
 </tr>
 <tr>
 <td><strong>Mainnet</strong></td>
@@ -1595,13 +1595,15 @@ contract QVitrnVectors {
 <section id="v-evidence" class="view hidden">
   <div class="prose">
     <h2>Evidence receipts</h2>
-    <p>Published Preview runs from <code>evidence/runs.json</code> alongside indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>), Preprod <code>hybrid-7</code> (<code>evidence/preprod-hybrid7.json</code>, run <code>49395278106</code>), and Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>). On Mode 1 and Mode 2, higher-level actions such as <code>issue</code> and <code>transfer</code> call the single <code>spend</code> contract entrypoint on chain. <strong>Check this transaction</strong> queries the public Preview indexer live.</p>
+    <p>Published Preview runs from <code>evidence/runs.json</code> alongside indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>), Preprod <code>hybrid-7</code> (<code>evidence/preprod-hybrid7.json</code>, run <code>49395278106</code>), Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>), Preview 2-of-3 <code>auth-pin</code> (<code>evidence/auth-pin-preview.json</code>, contract <code>d14a2b39…</code>), and the separate Preview <code>token-1</code> side probe (<code>evidence/side-probe-token1.json</code>, contract <code>01918bdf…</code>; original Preview <code>af84a5e8…</code> still has no indexed burn). On Mode 1 and Mode 2, higher-level actions such as <code>issue</code> and <code>transfer</code> call the single <code>spend</code> contract entrypoint on chain. <strong>Check this transaction</strong> queries the public Preview indexer live.</p>
     <p class="row small" id="evidenceFilters">Show:
       <button type="button" class="filter ev-filter active" data-ev="all">All</button>
       <button type="button" class="filter ev-filter" data-ev="preview">Preview runs</button>
       <button type="button" class="filter ev-filter" data-ev="preprod-suite">Preprod suite</button>
       <button type="button" class="filter ev-filter" data-ev="preprod-hybrid7">Preprod hybrid-7</button>
       <button type="button" class="filter ev-filter" data-ev="three-gaps">Three-gaps Preview</button>
+      <button type="button" class="filter ev-filter" data-ev="auth-pin">Auth-pin Preview</button>
+      <button type="button" class="filter ev-filter" data-ev="side-probe">Token-1 side probe</button>
     </p>
     <p><button type="button" id="checkAll">Check all visible Preview receipts</button> <span id="checkAllStatus" class="small" aria-live="polite"></span></p>
   </div>
@@ -1828,7 +1830,7 @@ contract QVitrnVectors {
 </thead>
 <tbody><tr>
 <td><strong>External audit</strong></td>
-<td>an independent security review of the circuits, custody library and tooling</td>
+<td>an independent security review of the spend circuits, Keccak-plus-Ed25519 gate, Hybrid-7 verifier hatch, Keel bind, custody library and tooling (not yet commissioned or complete)</td>
 <td>audit scope (<code>docs/audit-scope.md</code>), bounty scope (<code>docs/bounty-scope.md</code>), repository audit (<code>docs/AUDIT.md</code>), threat model (<code>docs/threat-model.md</code>) and the 137-test suite (plus 57 strict circuit tests)</td>
 </tr>
 <tr>
@@ -1837,9 +1839,9 @@ contract QVitrnVectors {
 <td>locked-rule contracts (Grade 2, hybrid-6), store-first custody, sealed backups and the evidence checker</td>
 </tr>
 <tr>
-<td><strong>Preprod</strong></td>
-<td>the profiles running on Midnight&#39;s pre-production network</td>
-<td>indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>: <code>token-1</code>, <code>nft-1</code>, <code>sft-et-1</code>, <code>fungible-1</code>, <code>nft-auth-1</code>, <code>governance-1</code>), Preprod <code>hybrid-7</code> (<code>4118b4ae…</code>, run <code>49395278106</code>), and Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>)</td>
+<td><strong>Preprod &amp; Preview governance</strong></td>
+<td>the profiles running on Midnight Preprod and Preview</td>
+<td>indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>: <code>token-1</code>, <code>nft-1</code>, <code>sft-et-1</code>, <code>fungible-1</code>, <code>nft-auth-1</code>, <code>governance-1</code>), Preprod <code>hybrid-7</code> (<code>4118b4ae…</code>, run <code>49395278106</code>), Preview three-gaps mechanism proofs (<code>evidence/three-gaps-preview.json</code>: <code>reader-7</code> <code>91c9370f…</code> and <code>continuity-pin</code> <code>ac46d932…</code> stay untouched), Preview 2-of-3 <code>auth-pin</code> (<code>evidence/auth-pin-preview.json</code>, <code>d14a2b39…</code>, blocks <code>626600</code>, <code>626607</code>, <code>626922</code>, <code>627019</code>, <code>627138</code>), and Preview <code>token-1</code> side probe (<code>evidence/side-probe-token1.json</code>, <code>01918bdf…</code>, block <code>514611</code>; original <code>af84a5e8…</code> still has no indexed burn)</td>
 </tr>
 <tr>
 <td><strong>Mainnet</strong></td>

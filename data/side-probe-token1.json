@@ -1,0 +1,199 @@
+{
+  "gate": "side-probe",
+  "closes_step_8b": false,
+  "original_contract": "af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef",
+  "profile": "qvitrn-token-1",
+  "profile_version": 1,
+  "network": "preview",
+  "deployment": "side-probe",
+  "source_commit": "5fca4797e928346a4dac1696a1e501a68fc8510e",
+  "contract_source_sha256": "5e4ac668d52a50ac910b7b4355aca49b8cf422f89b1faa046da6fa3606a27154",
+  "contract_address": "01918bdf23c0af6ec86bd85c96daea135c5536f67bd7f50a8b6c87fcf2786bb4",
+  "deploy_tx": "0015edd71ad547d4ce6254c319710fb8914a0035d85774a55dba6433aef1b5a69a",
+  "block": 514537,
+  "indexer_hash": "90ffaf91481ef328c1cd0c8dee14103b29a78f4cf94d7a9a420edd14b46a7078",
+  "compact": "0.37.0",
+  "proof_server": "9.0.2",
+  "submission_path": "websocket",
+  "transactions_sent": true,
+  "deployment_count": 1,
+  "duplicate_of_step_8": false,
+  "secrets_in_artifact": false,
+  "lattice_verification": false,
+  "ed25519_signature_checked": false,
+  "burn_indexed": true,
+  "transactions": [
+    {
+      "name": "register minter",
+      "circuit": "register",
+      "tx": "00048c1fea78fd867850979d2475f6b0305eab828992aa9f4517ba454a319f7a36",
+      "indexer_identifier": "00609b6cb8b09a2c3ea12c008e0894eaddd837400547073fd0dcc3c9f689670e19",
+      "block": 514545,
+      "hash": "8d35fb4b6a6fd467a0006e288f8e5efa7ec9aea0064c28c78f6b1317580a84a8",
+      "status": "indexed"
+    },
+    {
+      "name": "register holder",
+      "circuit": "register",
+      "tx": "00c2895e1d933f06b9bd3b4f5b92f89140ad8a6c3933465c93a0e452fe67392a32",
+      "indexer_identifier": "004946c463a40e925e1571b2195a8e09d9a07a4c172b4fbef3dd038626a856562a",
+      "block": 514551,
+      "hash": "95c4501d1d5a9bd316f782298e928ce13dc86b0df9eba4b64245d2c7b832d527",
+      "status": "indexed"
+    },
+    {
+      "name": "issue",
+      "circuit": "issue",
+      "tx": "009f4f046f9536ceda5ca21752efe825fcae06e86bc3583335b17bbaf06943943b",
+      "indexer_identifier": "006148aa29332cc819f3d4e488092f435f9719635fd290bac7c7e02cf5248977df",
+      "block": 514587,
+      "hash": "1d7160bfd246e429e9d31c829b32a99628407b06968a3fca9e0c3632c3c5302c",
+      "status": "indexed"
+    },
+    {
+      "name": "transfer",
+      "circuit": "transfer",
+      "tx": "00278550f7d94538f33ac1796306556bd9c6d720df3cd826f1c9db1200770c3f32",
+      "indexer_identifier": "001a56a916dfdfae293d0949d94de8b4767365d3912c79b28dcdb6877780538690",
+      "block": 514599,
+      "hash": "d4258e8328d8a0737fd8e933a518826a54e9444ec694ab231e9898a52ef32121",
+      "status": "indexed"
+    },
+    {
+      "name": "burn",
+      "circuit": "burn",
+      "tx": "00ea8003b487e18a2b97d26fbce0678675d75e4521fef4ef595d11b323a1a012bc",
+      "indexer_identifier": "00c34984da804c0a6f0a80e8b50b26be597f34624bca7059fb1ba507f92c38cf99",
+      "block": 514611,
+      "hash": "7ee4a88044ee9dd0da56522f0ad9b0ac1a15646a20c03a5845f75f16d3ab8a59",
+      "status": "indexed"
+    }
+  ],
+  "refusals": [
+    {
+      "name": "zero amount",
+      "status": "refused",
+      "expect": "amount",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong version",
+      "status": "refused",
+      "expect": "version",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong chain",
+      "status": "refused",
+      "expect": "chain",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong contract",
+      "status": "refused",
+      "expect": "contract",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong verifier",
+      "status": "refused",
+      "expect": "verifier",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong family",
+      "status": "refused",
+      "expect": "family",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong issuer",
+      "status": "refused",
+      "expect": "issuer",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong secret",
+      "status": "refused",
+      "expect": "auth",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "stale state",
+      "status": "refused",
+      "expect": "stale",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "replay",
+      "status": "refused",
+      "expect": "replay",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "wrong profile",
+      "status": "refused",
+      "expect": "profile",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "self transfer",
+      "status": "refused",
+      "expect": "same account",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "unregistered recipient",
+      "status": "refused",
+      "expect": "recipient",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    },
+    {
+      "name": "supply cap",
+      "status": "refused",
+      "expect": "supply",
+      "indexer_record": false,
+      "reason": "proof rejected before submission",
+      "state_unchanged": true
+    }
+  ],
+  "statement": "Side probe. A fresh qvitrn-token-1 contract registered two accounts, issued 4 against cap 10, transferred 1, and burned 1. Issued stayed 4. Burned is 1. Refusals were rejected before submission and left state unchanged. This does not close Step 8B on af84a5e8. Not a lattice check. Not an Ed25519 signature check.",
+  "state_readback": {
+    "profile": "qvitrn-token-1",
+    "version": "1",
+    "minter": "2",
+    "user": "1",
+    "issued": "4",
+    "burned": "1",
+    "cap": "10",
+    "minterNonce": "3",
+    "migration": false
+  },
+  "refusal_note": "Each refusal failed inside the local proof before a transaction existed, so there is no indexer row for it. The contract state was read before and after. It did not change."
+}
