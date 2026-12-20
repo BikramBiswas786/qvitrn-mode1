@@ -1,0 +1,54 @@
+{
+  "profile": "auth-pin",
+  "network": "preview",
+  "notEdited": {
+    "reader7": "91c9370fe6b65e7ddcbeafebad6e399879f6f9ce8a18b513c707e80c5cc1d8ff",
+    "continuityPin": "ac46d9329068d45b67796b50d09008302c86ce5455837f1dfb1ea8b3f34351c6",
+    "token1": "af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef"
+  },
+  "contract": "d14a2b3910c3c882b2e9bcb50a8d9c43a564c9c44d15315e409d182165b8498e",
+  "deployTx": "00e631dbd460abd4e37b6a2e894943ecd2b89ac29a98bf86b1502ddc387571958d",
+  "deployBlock": 626600,
+  "handoffTx": "009a0a4d6d1310233e9a1bcdf0879ced5c92a8f2f6b0617e2f5a396401009941c2",
+  "committee": {
+    "length": 3,
+    "threshold": 2
+  },
+  "replace": {
+    "tx": "00040e398d3ece5a1ef27538720665e3adb439ba28114914b9cb5245dafb734f34",
+    "block": 626922,
+    "hash": "c918ee081579620796a0d7ea7236412c43387f7d783ae3867bff22c4f0e30f63",
+    "seats": [
+      0,
+      1
+    ]
+  },
+  "record": {
+    "tx": "00bd88d5c7a3219e1a96dfdb91ebbeba3f4c4cb24cfb354583f3c0a23a4b50528d",
+    "block": 627019,
+    "hash": "33289681241e6497db8b9eece9f8947a1f54c97f047eebdccdc2b9943d6b5365",
+    "seats": [
+      1,
+      2
+    ],
+    "receipt": "4e801b75f28f7d2a625c7b88c740bbb4ae675db5272df4ef159d6198fddc83df"
+  },
+  "bind": {
+    "tx": "00b98dd9e1ffcf67c96fe3f5a22a0e53ca40290e0faf76901cf059650f5a852692",
+    "block": 627138,
+    "hash": "dbf5fa5465eb7e1519641025f812ede7f400d81032262d242e0e2cb5de7b7f92",
+    "seats": [
+      0,
+      2
+    ],
+    "digest": "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f",
+    "spentTx": "d35a603da1c8e888cdc60aac4001fd2070bc1bac20e7b0a6d6fb68f3fdf735cb",
+    "bound": "08a36527c0e57804c42e126e2a9bffddb0379e0058898277e8bf3bd99d400fe4"
+  },
+  "publicKeys": [
+    "29b0a5d5f86826a1db7408dd09e386fb8df36b3d9b7fef75ae5e709e363b2750",
+    "69c02fc20cd6f2ffd41a502db0a83ac0892e673a35bd00ca98aaaa835530315a",
+    "374ffc697c68bf1923023131479788994a6c46d324e8f17a00619abac693ec45"
+  ],
+  "claims": "New contract. 2-of-3 maintenance handoff, then a circuit replace signed by two distinct seats, then record and bind signed after that replace. reader-7 and continuity-pin were not edited and remain mechanism proofs. Not ML-DSA. Not an external audit. Not mainnet."
+}
