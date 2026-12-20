@@ -142,8 +142,12 @@ function startDiagrams() {
   document.head.appendChild(s);
 }
 
-// ---------- hover notes ----------
+// ---------- glossary notes (WCAG 1.4.13: hoverable, dismissible, persistent) ----------
 const tip = $("#tip");
+let tipOwner = null;      // the term button whose note is open
+let tipDismissed = null;  // a term closed with Escape stays closed until the pointer or focus leaves it
+let tipHideTimer = 0;
+let tipOverTip = false;
 function placeTip(el) {
   tip.textContent = TERMS[el.dataset.term] || "";
   tip.classList.remove("hidden");
@@ -153,21 +157,75 @@ function placeTip(el) {
   let left = r.left + window.scrollX;
   if (left + w > window.scrollX + window.innerWidth - 8) left = window.scrollX + window.innerWidth - 8 - w;
   tip.style.left = Math.max(8, left) + "px";
-  tip.style.top = r.bottom + window.scrollY + 6 + "px";
+  // flush with the term's bottom edge, so the pointer can move onto the note without crossing a gap
+  tip.style.top = r.bottom + window.scrollY + "px";
+}
+function openTip(el) {
+  if (tipDismissed === el) return;
+  clearTimeout(tipHideTimer);
+  if (tipOwner && tipOwner !== el) tipOwner.removeAttribute("aria-describedby");
+  tipOwner = el;
+  placeTip(el);
+  el.setAttribute("aria-describedby", "tip");
+}
+function closeTip() {
+  clearTimeout(tipHideTimer);
+  tip.classList.add("hidden");
+  if (tipOwner) tipOwner.removeAttribute("aria-describedby");
+  tipOwner = null;
+}
+// small grace period so moving the pointer between the term and its note keeps the note open
+function scheduleCloseTip() {
+  clearTimeout(tipHideTimer);
+  tipHideTimer = setTimeout(() => {
+    if (tipOverTip) return;
+    if (tipOwner && (tipOwner.matches(":hover") || document.activeElement === tipOwner)) return;
+    closeTip();
+  }, 300);
+}
+if (tip) {
+  tip.addEventListener("mouseenter", () => { tipOverTip = true; clearTimeout(tipHideTimer); });
+  tip.addEventListener("mouseleave", () => { tipOverTip = false; scheduleCloseTip(); });
+  tip.addEventListener("click", (e) => e.stopPropagation());
 }
 function initTerms(root = document) {
-  $$(".term", root).forEach((el) => {
-    el.tabIndex = 0;
-    el.setAttribute("title", TERMS[el.dataset.term] || "");
-    el.setAttribute("aria-label", el.textContent + ": " + (TERMS[el.dataset.term] || ""));
-    el.addEventListener("mouseenter", () => { el.removeAttribute("title"); placeTip(el); });
-    el.addEventListener("focus", () => placeTip(el));
-    el.addEventListener("click", (e) => { e.stopPropagation(); placeTip(el); });
-    el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
-    el.addEventListener("blur", () => tip.classList.add("hidden"));
+  $$(".term", root).forEach((node) => {
+    let el = node;
+    if (el.tagName !== "BUTTON") {
+      // a real button: keyboard focus, Enter/Space and the button role come for free
+      const b = document.createElement("button");
+      b.type = "button";
+      for (const a of node.attributes) b.setAttribute(a.name, a.value);
+      b.innerHTML = node.innerHTML;
+      node.replaceWith(b);
+      el = b;
+    }
+    if (el.dataset.tipReady) return;
+    el.dataset.tipReady = "1";
+    el.removeAttribute("title");
+    el.removeAttribute("aria-label");
+    el.addEventListener("mouseenter", () => openTip(el));
+    el.addEventListener("mouseleave", () => { if (tipDismissed === el) tipDismissed = null; scheduleCloseTip(); });
+    el.addEventListener("focus", () => openTip(el));
+    el.addEventListener("blur", () => { if (tipDismissed === el) tipDismissed = null; if (tipOwner === el && !tipOverTip) scheduleCloseTip(); });
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (tipOwner === el) return; // already open from hover or focus: a click or tap keeps it open
+      tipDismissed = null;
+      openTip(el);
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && tipOwner === el) { e.stopPropagation(); tipDismissed = el; closeTip(); }
+    });
   });
 }
-document.addEventListener("click", () => tip.classList.add("hidden"));
+document.addEventListener("click", (e) => { if (!(tip && tip.contains(e.target))) closeTip(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !tipOwner) return;
+  const owner = tipOwner;
+  if (owner.matches(":hover") || document.activeElement === owner || tipOverTip) tipDismissed = owner;
+  closeTip();
+});
 
 // ---------- indexer ----------
 const TX_FIELDS = "hash block { height timestamp } contractActions { __typename address ... on ContractCall { entryPoint } } ... on RegularTransaction { transactionResult { status } }";

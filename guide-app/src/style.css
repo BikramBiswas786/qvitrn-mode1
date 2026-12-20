@@ -796,3 +796,11 @@ img, svg, video { max-width: 100%; }
   .tagline { white-space: normal; overflow: visible; text-overflow: clip; max-width: none; }
   .adv { white-space: normal; }
 }
+
+/* Glossary term triggers are buttons (WCAG 1.4.13); they keep the dotted inline look of .term. */
+button.term { appearance: none; -webkit-appearance: none; background: none; border: 0; border-bottom: 2px dotted var(--accent); border-radius: 2px; padding: 0; margin: 0; color: inherit; font: inherit; line-height: inherit; letter-spacing: inherit; text-align: inherit; display: inline; cursor: help; }
+button.term:hover, button.term:focus-visible { color: var(--accent); }
+/* The note touches its term, so the pointer can move onto it; a little padding keeps the text clear. */
+#tip.tip { margin-top: 0; }
+/* Keyboard-focusable scroll regions (code, diagrams, tables). */
+[data-scroll-region]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
