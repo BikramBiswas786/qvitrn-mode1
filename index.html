@@ -129,7 +129,7 @@
   <article id="guide" class="prose">
 <h1 id="q-vitrn-guide-book">Q-VITRN Guide Book</h1>
 <p><strong>The post-quantum hybrid token and asset standard on Midnight: from a new wallet to building your own asset</strong></p>
-<p>By Bikram Biswas · Edition of 13 December 2026 · Reference implementation: <a href="https://github.com/BikramBiswas786/qvitrn-mode1" target="_blank" rel="noopener noreferrer">BikramBiswas786/qvitrn-mode1</a> at commit <code>8886b51</code> · Proposal: <a href="https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462" target="_blank" rel="noopener noreferrer">MIP #462</a></p>
+<p>By Bikram Biswas · Edition of December 2026 · Reference implementation: <a href="https://github.com/BikramBiswas786/qvitrn-mode1" target="_blank" rel="noopener noreferrer">BikramBiswas786/qvitrn-mode1</a> (<code>main</code>) · Proposal: <a href="https://github.com/midnightntwrk/midnight-improvement-proposals/pull/462" target="_blank" rel="noopener noreferrer">MIP #462</a></p>
 <hr>
 <h2 id="which-path-are-you">Which path are you?</h2>
 <div class="table-wrap"><table>
@@ -200,7 +200,7 @@
 <ul>
 <li><strong>One envelope, many assets.</strong> Fungible tokens, NFTs, NFT transfer authorization, semi-fungible lots with Expressed Terms records (SFT/ET), and governance all share the same hash-lock envelope: a one-time secret that rotates on every move. The hash is Keccak-256 in every profile except Mode 2, which uses SHA-256. Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b and NFT-auth-1 also verify the Ed25519 signature inside the circuit, and so does hybrid-4, whose deploy is refused by design. Part II, step II.5, lists the hash and the signature check for each profile. Profiles share the same shape, so wallets and tools work across them.</li>
 <li><strong>The full intent is signed.</strong> All the fields of a move are bound into one digest: chain, contract, account, asset, token, previous state, recipient, data, operation, amount, nonce and next key. A signed spend can&#39;t be replayed on another contract, sent to a different recipient or reused later.</li>
-<li><strong>Ready-made, tested building blocks.</strong> There are Compact contracts that compile with Compact 0.37.0, a 118-test suite, a JavaScript integration library (<code>qvitrn-core</code>) with its own conformance suite, and a custody library that stores and seals each next secret before any proof is built.</li>
+<li><strong>Ready-made, tested building blocks.</strong> There are Compact contracts that compile with Compact 0.37.0, a 137-test suite (plus 57 strict circuit tests), a JavaScript integration library (<code>qvitrn-core</code>) with its own conformance suite, and a custody library that stores and seals each next secret before any proof is built.</li>
 <li><strong>A clean upgrade path.</strong> A new behavior gets a new profile id and a new contract. Deployed code is never silently edited, so integrations never break underneath you.</li>
 <li><strong>Safety gates built in.</strong> The tooling runs only on the intended network, uses only a local proof server, and checks a contract&#39;s maintenance lock before it issues anything.</li>
 </ul>
@@ -340,7 +340,7 @@
     P--&gt;&gt;H: zero-knowledge proof
     H-&gt;&gt;M: submit transaction (fee paid in Dust)
     M-&gt;&gt;M: verify the zero-knowledge proof
-    Note over M: inside the circuit: keyOf(secret) equals the stored commitment, and (in the profiles that verify Ed25519 in circuit) the Ed25519 signature over the intent holds
+    Note over M: inside the circuit: keyOf(secret) matches&lt;br/&gt;the stored commitment, and (in profiles&lt;br/&gt;that check Ed25519) the signature holds
     M-&gt;&gt;M: store nextKey, apply asset change
     H-&gt;&gt;M: read indexer: does the account now show keyOf(nextSecret)?
     M--&gt;&gt;H: yes: the pending secret becomes current</pre></div>
@@ -579,20 +579,19 @@ rehearsal.json ok</code></pre></div>
 <h3 id="ii2-reproduce-the-standard-in-two-minutes-sends-nothing">II.2 Reproduce the standard in two minutes (sends nothing)</h3>
 <p><strong>Why:</strong> you confirm the cryptography, the live chain state and every published transaction yourself.</p>
 <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code class="lang-sh">git clone https://github.com/BikramBiswas786/qvitrn-mode1.git &amp;&amp; cd qvitrn-mode1
-git checkout 8886b51
 npm ci
 python3 -m venv .venv &amp;&amp; . .venv/bin/activate
 pip install -r checker/requirements.txt</code></pre></div>
-<p>The <code>git checkout 8886b51</code> line pins the commit this guide was written from. Every line marked <strong>Observed</strong> in this guide refers to commit <code>8886b51</code>.</p>
+<p>Every line marked <strong>Observed</strong> in this guide refers to the current <code>main</code> branch.</p>
 <p>Observed: <code>npm ci</code> added 178 packages in about 4 s, and the venv and <code>pip</code> took under 3 s. The whole install takes about 9 s on a typical fresh install.</p>
 <p><strong>1. The test suite</strong></p>
 <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code class="lang-sh">npm test</code></pre></div>
 <p>Observed with Compact 0.37.0 and <code>pycryptodome</code> installed (11 s):</p>
 <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>npm test totals
-  first half: 52 tests, 52 pass, 0 fail, 0 skipped (exit 0)
-  second half: 66 tests, 66 pass, 0 fail, 0 skipped (exit 0)
-  total: 118 tests, 118 pass, 0 fail, 0 skipped</code></pre></div>
-<p>Without the Compact compiler, 4 tests are listed as skipped (114 pass). Without <code>pycryptodome</code>, 1 more is skipped (113 pass). Each skipped test is printed with its reason. To run the circuit tests strictly, run <code>npm run test:circuits</code> (observed: 56 tests, 56 pass, 3–6 s, once the compiled <code>managed/</code> output exists). On a fresh clone, <code>managed/</code> starts empty, and the initial run can report one or two failures (<code>sft-et-1-vectors</code>, <code>step5-replay</code>); run it once more and it gives 56/56. See Troubleshooting.</p>
+  first half: 59 tests, 59 pass, 0 fail, 0 skipped (exit 0)
+  second half: 78 tests, 78 pass, 0 fail, 0 skipped (exit 0)
+  total: 137 tests, 137 pass, 0 fail, 0 skipped</code></pre></div>
+<p>Without the Compact compiler, circuit-dependent tests are skipped with their reason printed. To run the circuit tests strictly, run <code>npm run test:circuits</code> (observed: 57 tests, 57 pass, 0 fail, 0 skipped).</p>
 <p><strong>2. The keyOf vector and the security refusals</strong></p>
 <div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code class="lang-sh">npm run keyof</code></pre></div>
 <p>Observed:</p>
@@ -778,7 +777,7 @@ npm run spend -- transfer --account holder-… --to recipient-… --amount 1</co
 <th>Start here when you want…</th>
 <th>Hash</th>
 <th>Ed25519 checked in circuit</th>
-<th>On Preview</th>
+<th>On Preview / Preprod</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -814,8 +813,8 @@ npm run spend -- transfer --account holder-… --to recipient-… --amount 1</co
 <td><code>register</code>, <code>issue</code>, <code>transfer</code>, <code>burn</code>, <code>authorizeMigration</code></td>
 <td>a versioned fungible token. The profile id and version are bound at deploy, downgrades are refused, and migration has its own authorization</td>
 <td>Keccak-256</td>
-<td>hash lock; the verifier word is <code>ed25519</code></td>
-<td>compiles; spec in <code>docs/qvitrn-token-1.md</code></td>
+<td>yes on <code>register</code> and <code>authorizeMigration</code>; spend paths use the hash lock and check the <code>ed25519</code> word</td>
+<td>Preview <code>af84a5e8…</code>; Preprod <code>b1a55cdb…</code> (run <code>49734027026</code>)</td>
 </tr>
 <tr>
 <td><strong>fungible-1</strong></td>
@@ -823,8 +822,8 @@ npm run spend -- transfer --account holder-… --to recipient-… --amount 1</co
 <td><code>register</code>, <code>issue</code>, <code>transfer</code>, <code>burn</code></td>
 <td>a minimal fungible model</td>
 <td>Keccak-256</td>
-<td>hash lock</td>
-<td>compiles; vectors</td>
+<td>yes on <code>register</code>; spend paths use the hash lock</td>
+<td>Preprod <code>acd5bc20…</code> (run <code>49734027026</code>)</td>
 </tr>
 <tr>
 <td><strong>nft-1</strong></td>
@@ -832,8 +831,8 @@ npm run spend -- transfer --account holder-… --to recipient-… --amount 1</co
 <td><code>register</code>, <code>createCollection</code>, <code>mint</code>, <code>freeze</code>, <code>transfer</code></td>
 <td>NFT collections with per-token keys and receipts</td>
 <td>Keccak-256</td>
-<td>hash lock; the verifier word is <code>ed25519</code></td>
-<td>compiles; vectors</td>
+<td>yes on <code>register</code>; spend paths use the hash lock and check the <code>ed25519</code> word</td>
+<td>Preview <code>915fdc5d…</code>; Preprod <code>eafe1b44…</code> (run <code>49734027026</code>)</td>
 </tr>
 <tr>
 <td><strong>nft-auth-1</strong></td>
@@ -842,7 +841,7 @@ npm run spend -- transfer --account holder-… --to recipient-… --amount 1</co
 <td>transfer authorization attached to NFTs</td>
 <td>Keccak-256</td>
 <td>yes</td>
-<td>compiles; vectors</td>
+<td>Preprod <code>74c7bd3e…</code> (run <code>49734027026</code>)</td>
 </tr>
 <tr>
 <td><strong>sft-et-1</strong></td>
@@ -850,8 +849,8 @@ npm run spend -- transfer --account holder-… --to recipient-… --amount 1</co
 <td><code>register</code>, <code>mintLot</code>, <code>transferLot</code>, <code>closeLot</code>, <code>registerType</code>, <code>putRecord</code>, <code>retireRecord</code>, <code>moveRecord</code></td>
 <td>semi-fungible lots plus Expressed Terms records: schema-versioned, controller-owned, <code>no-deletion</code> retention, with lifecycle <code>unregistered → active → retired</code></td>
 <td>Keccak-256</td>
-<td>hash lock; the verifier word is <code>ed25519</code></td>
-<td>compiles; vectors</td>
+<td>yes on <code>register</code>; spend paths use the hash lock and check the <code>ed25519</code> word</td>
+<td>Preview <code>33d10e68…</code>; Preprod <code>2956a31a…</code> (run <code>49734027026</code>)</td>
 </tr>
 <tr>
 <td><strong>governance-1</strong></td>
@@ -859,8 +858,8 @@ npm run spend -- transfer --account holder-… --to recipient-… --amount 1</co
 <td><code>enroll</code>, <code>upgrade</code>, <code>lock</code></td>
 <td>two-officer profile upgrades and a committee lock</td>
 <td>Keccak-256</td>
-<td>hash lock</td>
-<td>compiles; vectors</td>
+<td>yes on <code>upgrade</code> (two officers); hash lock on state transitions</td>
+<td>Preprod <code>2b463b81…</code> (run <code>49734027026</code>)</td>
 </tr>
 <tr>
 <td><strong>hybrid-4s</strong></td>
@@ -872,9 +871,9 @@ npm run spend -- transfer --account holder-… --to recipient-… --amount 1</co
 <td><code>ca9d320d…</code>, <code>36b1f29b…</code></td>
 </tr>
 </tbody></table></div>
-<p>The same account-from-secret line continues in <strong>hybrid-6</strong> (<code>qvitrn-hybrid-6.compact</code>, <code>npm run compile:hybrid6</code>), which <code>qvitrn-core</code> marks <code>active</code>. It is deployed and locked at <code>58cd0ce8…</code>. It uses Keccak-256 and verifies Ed25519 in the circuit.</p>
-<p><strong>How to read the signature column.</strong> &quot;yes&quot; means the circuit itself calls <code>ed25519Verify</code>. The other asset profiles (token-1, fungible-1, nft-1, sft-et-1 and governance-1) authorize each move with the rotating Keccak hash lock. token-1, nft-1 and sft-et-1 also record the verifier word <code>ed25519</code> as part of their binding. Other profiles that call <code>ed25519Verify</code>: hybrid-5, hybrid-7 and hybrid-7b, and hybrid-4 (its deploy is refused by design, <code>npm run hybrid4:deploy-gate</code> exits 2). approval-7, an approval registry kept separate from the token standard, has no signature check. So the profiles that verify Ed25519 in the circuit are Mode 1, Mode 2, Grade 2, hybrid-4, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b and nft-auth-1.</p>
-<p><strong>How to read the hash column.</strong> The hash is taken from each compiled module&#39;s <code>keyOf</code>. Every profile hashes with Keccak-256 except Mode 2, which uses Compact <code>persistentHash</code>, plain SHA-256 over the same byte layout.</p>
+<p>The same account-from-secret line continues in <strong>hybrid-6</strong> (<code>qvitrn-hybrid-6.compact</code>, <code>npm run compile:hybrid6</code>), which <code>qvitrn-core</code> marks <code>active</code>, deployed and locked on Preview at <code>58cd0ce8…</code>, and <strong>hybrid-7</strong> (<code>qvitrn-hybrid-7.compact</code>, <code>npm run compile:hybrid7</code>), live on Preview at <code>0e088405…</code> and on Preprod at <code>4118b4ae…</code> (run <code>49395278106</code>). Both use Keccak-256 and verify Ed25519 in the circuit.</p>
+<p><strong>How to read the signature column.</strong> &quot;yes&quot; means the spend/action circuit calls <code>ed25519Verify</code> on every move (Mode 1, Mode 2, Grade 2, hybrid-4, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b and nft-auth-1; hybrid-4&#39;s deploy is refused by design, <code>npm run hybrid4:deploy-gate</code> exits 2). On <code>token-1</code>, <code>nft-1</code>, and <code>sft-et-1</code>, the contract calls <code>ed25519Verify</code> on <code>register</code> (and on <code>authorizeMigration</code> for <code>token-1</code>), while spend paths open the rotating Keccak hash lock and compare the verifier word <code>ed25519</code> without calling <code>ed25519Verify</code>. On <code>fungible-1</code>, <code>register</code> calls <code>ed25519Verify</code> while spend paths use the rotating Keccak hash lock; on <code>governance-1</code>, <code>upgrade</code> calls <code>ed25519Verify</code> for both officers. <code>approval-7</code>, an approval registry kept separate from the token standard, has no signature check.</p>
+<p><strong>How to read the hash column.</strong> The hash is taken from each compiled module&#39;s <code>keyOf</code>. Every profile hashes with Keccak-256 except Mode 2, which uses Compact <code>persistentHash</code> (SHA-256 over the Compact-encoded four 32-byte words, matching MIP #462).</p>
 <p><strong>Step 3: Use the integration library.</strong> <code>packages/qvitrn-core</code> (<code>qvitrn-core</code> 0.1.0) gives a product what it needs without copying scripts or contracts:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1012,6 +1011,10 @@ contract QVitrnVectors {
         return keccak256(abi.encodePacked(bytes32(&quot;qvitrn-hybrid-key3&quot;), contractId, account, secret));
     }
 
+    function mode2KeyOf(bytes32 contractId, bytes32 account, bytes32 secret) public pure returns (bytes32) {
+        return sha256(abi.encodePacked(bytes32(&quot;qvitrn-rev-key3&quot;), contractId, account, secret));
+    }
+
     function wordOf(uint64 n) public pure returns (bytes32) {
         bytes8 le;
         for (uint256 i = 0; i &lt; 8; i++) {
@@ -1038,7 +1041,7 @@ contract QVitrnVectors {
         ));
     }
 }</code></pre></div>
-<p>This reproduces the Mode 1 (Keccak-256) vectors. For Mode 2, use <code>sha256</code> in place of <code>keccak256</code> and the Mode 2 domain strings (Part II, step II.5).</p>
+<p><code>keyOf</code> reproduces Mode 1 (<code>c734ab74…</code>), <code>mode2KeyOf</code> reproduces Mode 2 (<code>8d050c13…</code>), and <code>intentIssue25</code> reproduces the Mode 1 issue-25 intent (<code>9f89be7b…</code>).</p>
 <p><strong>Use the refusals as your acceptance tests.</strong> A conforming implementation on any chain must refuse each of these:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1137,7 +1140,7 @@ contract QVitrnVectors {
 <tbody><tr>
 <td><strong>EVM chains</strong></td>
 <td><code>keccak256</code> is native, so the commitment and intent recompute byte for byte as in III.2</td>
-<td>when you mirror one of the profiles that verify Ed25519 in the circuit (Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b, nft-auth-1), the contract verifies Ed25519 over the intent digest, or binds the account&#39;s native transaction signature to the same digest. Mode 2 uses SHA-256, which EVM chains provide natively. A port of the hash-lock asset profiles (token-1, fungible-1, nft-1, sft-et-1, governance-1) enforces the rotating preimage and needs no Ed25519 verifier</td>
+<td>when you mirror one of the profiles that verify Ed25519 in the circuit (Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b, nft-auth-1), the contract verifies Ed25519 over the intent digest, or binds the account&#39;s native transaction signature to the same digest. Mode 2 uses SHA-256, which EVM chains provide natively. A port of <code>token-1</code>, <code>nft-1</code>, or <code>sft-et-1</code> verifies Ed25519 on <code>register</code> (and <code>authorizeMigration</code> on <code>token-1</code>), while spend paths enforce the rotating preimage and compare the <code>ed25519</code> verifier word; <code>fungible-1</code> checks Ed25519 on <code>register</code> and <code>governance-1</code> checks two officer Ed25519 signatures on <code>upgrade</code></td>
 <td>a reveal-style port exposes the preimage while the transaction is pending; bind the new commitment and the intent in the same call, or use commit-reveal</td>
 </tr>
 <tr>
@@ -1186,9 +1189,9 @@ contract QVitrnVectors {
 <td>install Compact (II.3), or run <code>npm run test:circuits</code> to require it</td>
 </tr>
 <tr>
-<td>an older page quotes &quot;92 tests&quot;</td>
-<td>that count predates newer suites</td>
-<td>118 is the current total</td>
+<td>an older page quotes &quot;92 tests&quot; or &quot;118 tests&quot;</td>
+<td>those counts predate newer suites</td>
+<td>137 is the current total (plus 57 strict circuit tests)</td>
 </tr>
 <tr>
 <td><code>compact: command not found</code></td>
@@ -1221,9 +1224,9 @@ contract QVitrnVectors {
 <td>close other programs or add swap. It needs several GB</td>
 </tr>
 <tr>
-<td>An initial <code>npm run test:circuits</code> on a fresh clone reports 1 or 2 failures (<code>sft-et-1-vectors</code>, sometimes <code>step5-replay</code>; observed 53/52/1, 52/50/2 and 51/49/2)</td>
-<td><code>managed/</code> is git-ignored and starts empty, so tests race while the compiled output is being written for the initial time</td>
-<td>run <code>npm run test:circuits</code> once more in the same clone (observed: 56 tests, 56 pass on every run once <code>managed/</code> is filled)</td>
+<td><code>npm run test:circuits</code> takes longer the first time</td>
+<td><code>managed/</code> is git-ignored and starts empty, so profiles compile on demand</td>
+<td>wait for compilation to finish (observed: 57 tests, 57 pass, 0 fail, 0 skipped)</td>
 </tr>
 <tr>
 <td><code>check-evidence</code> shows <code>missing</code> above 0</td>
@@ -1295,7 +1298,7 @@ contract QVitrnVectors {
 <tbody><tr>
 <td><strong>External audit</strong></td>
 <td>an independent security review of the circuits, custody library and tooling</td>
-<td>audit scope (<code>docs/audit-scope.md</code>), bounty scope (<code>docs/bounty-scope.md</code>), repository audit (<code>docs/AUDIT.md</code>), threat model (<code>docs/threat-model.md</code>) and the 118-test suite</td>
+<td>audit scope (<code>docs/audit-scope.md</code>), bounty scope (<code>docs/bounty-scope.md</code>), repository audit (<code>docs/AUDIT.md</code>), threat model (<code>docs/threat-model.md</code>) and the 137-test suite (plus 57 strict circuit tests)</td>
 </tr>
 <tr>
 <td><strong>Pilot</strong></td>
@@ -1305,7 +1308,7 @@ contract QVitrnVectors {
 <tr>
 <td><strong>Preprod</strong></td>
 <td>the profiles running on Midnight&#39;s pre-production network</td>
-<td><code>npm run preprod:qualify</code>, and network guards that are configured per environment</td>
+<td>indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>: <code>token-1</code>, <code>nft-1</code>, <code>sft-et-1</code>, <code>fungible-1</code>, <code>nft-auth-1</code>, <code>governance-1</code>), Preprod <code>hybrid-7</code> (<code>4118b4ae…</code>, run <code>49395278106</code>), and Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>)</td>
 </tr>
 <tr>
 <td><strong>Mainnet</strong></td>
@@ -1383,12 +1386,12 @@ contract QVitrnVectors {
 </thead>
 <tbody><tr>
 <td><code>npm test</code></td>
-<td>full suite, 118 tests</td>
+<td>full suite, 137 tests</td>
 <td>no</td>
 </tr>
 <tr>
 <td><code>npm run test:circuits</code></td>
-<td>circuit tests with Compact required</td>
+<td>57 circuit tests with Compact required</td>
 <td>no</td>
 </tr>
 <tr>
@@ -1545,9 +1548,11 @@ contract QVitrnVectors {
     <h2>Set up Lace on Preview</h2>
     <p class="lead">Lace is the browser wallet for Midnight. A few short steps, all in your browser, no terminal.</p>
     <ol class="progress" aria-label="Setup steps">
-      <li class="progress__step progress__step--current"><span class="progress__num">Step 1 of 3</span>Install Lace</li>
-      <li class="progress__step"><span class="progress__num">Step 2 of 3</span>Switch it to Preview</li>
-      <li class="progress__step"><span class="progress__num">Step 3 of 3</span>Come back here</li>
+      <li class="progress__step progress__step--current"><span class="progress__num">Step 1 of 5</span>Install Lace</li>
+      <li class="progress__step"><span class="progress__num">Step 2 of 5</span>Switch to Preview</li>
+      <li class="progress__step"><span class="progress__num">Step 3 of 5</span>Copy address</li>
+      <li class="progress__step"><span class="progress__num">Step 4 of 5</span>Get test coins</li>
+      <li class="progress__step"><span class="progress__num">Step 5 of 5</span>Turn on Dust</li>
     </ol>
     <div class="card step">
       <h3><span class="step__num" aria-hidden="true">1</span> Install Lace</h3>
@@ -1565,21 +1570,21 @@ contract QVitrnVectors {
       <p>In Lace's settings, choose the <strong>Preview</strong> network for Midnight. Preview uses free test coins: tNIGHT, and <span class="term" data-term="dust">Dust (shown as tDUST on Preview)</span> for fees.</p>
     </div>
     <div class="card step">
-      <h3><span class="step__num" aria-hidden="true">3</span> Come back here, with free test coins</h3>
+      <h3><span class="step__num" aria-hidden="true">3</span> Copy your Preview address from Lace</h3>
+      <p>Open Lace and copy your public unshielded Preview address. It starts with <code>mn_addr_preview1…</code> (use this address, not a shielded or Dust address). It is public, so sharing it to receive test funds is safe.</p>
+    </div>
+    <div class="card step">
+      <h3><span class="step__num" aria-hidden="true">4</span> Get free test coins from the faucet</h3>
       <ol>
-        <li>In Lace, copy your public Preview address. It starts with <code>mn_addr_preview1…</code> (use this address, not a shielded or Dust address).</li>
-        <li>Open the faucet: <a href="https://faucet.preview.midnight.network/" target="_blank" rel="noopener noreferrer">faucet.preview.midnight.network</a>.</li>
-        <li>Paste the address, solve the captcha and submit. Each request sends 5,000 tNIGHT, which usually arrives within a couple of minutes.</li>
+        <li>Open the Preview faucet: <a href="https://faucet.preview.midnight.network/" target="_blank" rel="noopener noreferrer">faucet.preview.midnight.network</a>.</li>
+        <li>Paste your <code>mn_addr_preview1…</code> address, solve the captcha and submit.</li>
+        <li>Each request sends 5,000 tNIGHT, which usually arrives in Lace within a couple of minutes.</li>
       </ol>
       <p class="small">Connecting Lace to this page is on the <a href="#/roadmap" data-view-link="roadmap">Roadmap</a>. When it arrives, connecting shares your wallet's public address with this page. It can't move funds without your approval in Lace.</p>
     </div>
     <div class="card step">
-      <h3><span class="step__num" aria-hidden="true">4</span> Copy your Preview address from Lace</h3>
-      <p>Open Lace and copy your public Preview address. It starts with <code>mn_addr_preview1…</code>. This is the address you share to receive test funds, such as from the faucet above. It is public, so sharing it is safe.</p>
-    </div>
-    <div class="card step">
-      <h3><span class="step__num" aria-hidden="true">5</span> Turn on Dust in Lace <span class="pill pill--info">We're confirming this step</span></h3>
-      <p><span class="term" data-term="dust">Dust (shown as tDUST on Preview)</span> builds up from your tNIGHT once you switch it on in Lace. Dust pays the network fees for every move.</p>
+      <h3><span class="step__num" aria-hidden="true">5</span> Turn on Dust in Lace</h3>
+      <p>Once your tNIGHT balance shows in Lace, open the <strong>Dust</strong> (or <strong>tDUST</strong>) view in Lace and register your tNIGHT UTXOs for Dust generation. <span class="term" data-term="dust">Dust (shown as tDUST on Preview)</span> then accrues automatically over a few minutes and pays network fees for Preview transactions. If you run the CLI flow (<code>npm run tester:run</code>), it registers Dust for your CLI fee wallet automatically.</p>
     </div>
     <h3>What Lace is for</h3>
     <p>Lace holds the fee wallet: the tNIGHT and the tDUST that pay network fees. Q-VITRN balances live as accounts inside a Q-VITRN contract, behind the hash lock. Sending with Q-VITRN is done by a developer with the sender in the guide's <a href="#ii4-from-wallet-to-a-transfer-of-your-own-about-30-to-90-minutes-mostly-waiting" data-goto="ii4-from-wallet-to-a-transfer-of-your-own-about-30-to-90-minutes-mostly-waiting">step II.4</a>, which keeps every secret on your own computer.</p>
@@ -1590,8 +1595,15 @@ contract QVitrnVectors {
 <section id="v-evidence" class="view hidden">
   <div class="prose">
     <h2>Evidence receipts</h2>
-    <p>Every published Preview transaction from <code>evidence/runs.json</code>. Each row shows the recorded indexer hash with a link to the explorer. <strong>Check this transaction</strong> asks the public indexer live. Times are shown in IST with UTC alongside. The explorer may ask you to wait between requests; the live check does not use it.</p>
-    <p><button type="button" id="checkAll">Check all receipts</button> <span id="checkAllStatus" class="small" aria-live="polite"></span></p>
+    <p>Published Preview runs from <code>evidence/runs.json</code> alongside indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>), Preprod <code>hybrid-7</code> (<code>evidence/preprod-hybrid7.json</code>, run <code>49395278106</code>), and Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>). On Mode 1 and Mode 2, higher-level actions such as <code>issue</code> and <code>transfer</code> call the single <code>spend</code> contract entrypoint on chain. <strong>Check this transaction</strong> queries the public Preview indexer live.</p>
+    <p class="row small" id="evidenceFilters">Show:
+      <button type="button" class="filter ev-filter active" data-ev="all">All</button>
+      <button type="button" class="filter ev-filter" data-ev="preview">Preview runs</button>
+      <button type="button" class="filter ev-filter" data-ev="preprod-suite">Preprod suite</button>
+      <button type="button" class="filter ev-filter" data-ev="preprod-hybrid7">Preprod hybrid-7</button>
+      <button type="button" class="filter ev-filter" data-ev="three-gaps">Three-gaps Preview</button>
+    </p>
+    <p><button type="button" id="checkAll">Check all visible Preview receipts</button> <span id="checkAllStatus" class="small" aria-live="polite"></span></p>
   </div>
   <div id="evidenceList"><p class="small">Loading…</p></div>
 </section>
@@ -1739,6 +1751,10 @@ contract QVitrnVectors {
         return keccak256(abi.encodePacked(bytes32(&quot;qvitrn-hybrid-key3&quot;), contractId, account, secret));
     }
 
+    function mode2KeyOf(bytes32 contractId, bytes32 account, bytes32 secret) public pure returns (bytes32) {
+        return sha256(abi.encodePacked(bytes32(&quot;qvitrn-rev-key3&quot;), contractId, account, secret));
+    }
+
     function wordOf(uint64 n) public pure returns (bytes32) {
         bytes8 le;
         for (uint256 i = 0; i &lt; 8; i++) {
@@ -1765,7 +1781,7 @@ contract QVitrnVectors {
         ));
     }
 }</code></pre></div>
-<p>This reproduces the Mode 1 (Keccak-256) vectors. For Mode 2, use <code>sha256</code> in place of <code>keccak256</code> and the Mode 2 domain strings (Part II, step II.5).</p>
+<p><code>keyOf</code> reproduces Mode 1 (<code>c734ab74…</code>), <code>mode2KeyOf</code> reproduces Mode 2 (<code>8d050c13…</code>), and <code>intentIssue25</code> reproduces the Mode 1 issue-25 intent (<code>9f89be7b…</code>).</p>
 <p><strong>Use the refusals as your acceptance tests.</strong> A conforming implementation on any chain must refuse each of these:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1813,7 +1829,7 @@ contract QVitrnVectors {
 <tbody><tr>
 <td><strong>External audit</strong></td>
 <td>an independent security review of the circuits, custody library and tooling</td>
-<td>audit scope (<code>docs/audit-scope.md</code>), bounty scope (<code>docs/bounty-scope.md</code>), repository audit (<code>docs/AUDIT.md</code>), threat model (<code>docs/threat-model.md</code>) and the 118-test suite</td>
+<td>audit scope (<code>docs/audit-scope.md</code>), bounty scope (<code>docs/bounty-scope.md</code>), repository audit (<code>docs/AUDIT.md</code>), threat model (<code>docs/threat-model.md</code>) and the 137-test suite (plus 57 strict circuit tests)</td>
 </tr>
 <tr>
 <td><strong>Pilot</strong></td>
@@ -1823,7 +1839,7 @@ contract QVitrnVectors {
 <tr>
 <td><strong>Preprod</strong></td>
 <td>the profiles running on Midnight&#39;s pre-production network</td>
-<td><code>npm run preprod:qualify</code>, and network guards that are configured per environment</td>
+<td>indexed Preprod suite (<code>evidence/preprod-suite.json</code>, run <code>49734027026</code>: <code>token-1</code>, <code>nft-1</code>, <code>sft-et-1</code>, <code>fungible-1</code>, <code>nft-auth-1</code>, <code>governance-1</code>), Preprod <code>hybrid-7</code> (<code>4118b4ae…</code>, run <code>49395278106</code>), and Preview three-gaps evidence (<code>evidence/three-gaps-preview.json</code>)</td>
 </tr>
 <tr>
 <td><strong>Mainnet</strong></td>
@@ -1863,7 +1879,7 @@ contract QVitrnVectors {
     <p class="row small">Show:
       <button type="button" class="filter active" data-ed="all">All profiles</button>
       <button type="button" class="filter" data-ed="yes">Ed25519 verified in the circuit</button>
-      <button type="button" class="filter" data-ed="word">Verifier word ed25519 in the binding</button>
+      <button type="button" class="filter" data-ed="word">Ed25519 on register + hash lock on spend</button>
       <button type="button" class="filter" data-ed="none">Hash lock</button>
     </p>
   </div>
@@ -1903,7 +1919,7 @@ contract QVitrnVectors {
 <tbody><tr>
 <td><strong>EVM chains</strong></td>
 <td><code>keccak256</code> is native, so the commitment and intent recompute byte for byte as in III.2</td>
-<td>when you mirror one of the profiles that verify Ed25519 in the circuit (Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b, nft-auth-1), the contract verifies Ed25519 over the intent digest, or binds the account&#39;s native transaction signature to the same digest. Mode 2 uses SHA-256, which EVM chains provide natively. A port of the hash-lock asset profiles (token-1, fungible-1, nft-1, sft-et-1, governance-1) enforces the rotating preimage and needs no Ed25519 verifier</td>
+<td>when you mirror one of the profiles that verify Ed25519 in the circuit (Mode 1, Mode 2, Grade 2, hybrid-4s, hybrid-5, hybrid-6, hybrid-7, hybrid-7b, nft-auth-1), the contract verifies Ed25519 over the intent digest, or binds the account&#39;s native transaction signature to the same digest. Mode 2 uses SHA-256, which EVM chains provide natively. A port of <code>token-1</code>, <code>nft-1</code>, or <code>sft-et-1</code> verifies Ed25519 on <code>register</code> (and <code>authorizeMigration</code> on <code>token-1</code>), while spend paths enforce the rotating preimage and compare the <code>ed25519</code> verifier word; <code>fungible-1</code> checks Ed25519 on <code>register</code> and <code>governance-1</code> checks two officer Ed25519 signatures on <code>upgrade</code></td>
 <td>a reveal-style port exposes the preimage while the transaction is pending; bind the new commitment and the intent in the same call, or use commit-reveal</td>
 </tr>
 <tr>

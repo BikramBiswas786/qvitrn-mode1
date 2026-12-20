@@ -666,11 +666,13 @@ blockquote { margin: var(--sp-4) 0; padding: var(--sp-3) var(--sp-4); border-lef
 .code.inline .copy { top: 4px; right: 4px; }
 .diagram { background: #ffffff; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3); overflow-x: auto; margin: var(--sp-3) 0; color: #111727; }
 .diagram pre.mermaid { margin: 0; font-size: var(--fs-xs); white-space: pre; }
+.diagram svg { max-width: 100%; height: auto; display: block; }
 
 /* Guide search */
 .guide-tools { position: sticky; top: 57px; z-index: 10; background: var(--bg); padding: var(--sp-2) 0; }
 #search { width: 100%; }
-#searchResults { max-height: 40vh; overflow: auto; }
+#searchResults { max-height: 36vh; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); margin-top: var(--sp-1); padding: var(--sp-2) var(--sp-3); }
+.search-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-1); }
 #searchResults:empty { display: none; }
 ol.results { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-8); margin: var(--sp-1) 0; }
 .hit { background: var(--wait-soft); outline: 2px solid var(--wait); }
