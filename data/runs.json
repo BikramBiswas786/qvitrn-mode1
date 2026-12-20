@@ -1,0 +1,767 @@
+{
+  "note": "Transaction identifiers copied from the RESULT / DONE lines of each run log. Check them with: npm run check-evidence",
+  "runs": [
+    {
+      "run": "47115974375",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47115974375",
+      "label": "hybrid-2 (superseded profile)",
+      "profile": "hybrid(default)",
+      "compiler": "0.36.1",
+      "contract": "926856bddaa9260693e2a9221ebc7c8c297c98b26a654de2e92a1a24b321287a",
+      "deployTx": "00bab8c3480cc04fcc9c7386b0afbb8fde7c2a673c33d218ab9cf5b8bae9bc4453",
+      "calls": [
+        {
+          "step": "register",
+          "account": "a",
+          "tx": "0024d9f5376aeb99dbbea7032e5f1a8ed3ee5d8a8487705a0ce3f9531ef8198892"
+        },
+        {
+          "step": "register",
+          "type": "ContractCall",
+          "entryPoint": "register",
+          "tx": "005b4f2b8893b86882c9dfe3027c87813167836a3d28a7041a55c4e474e9a65a56"
+        },
+        {
+          "step": "register",
+          "account": "user",
+          "tx": "006cc2f63f2303edbebb8d89bf711d13cd68b7d4a7b9a0a9bc2bd59855c0509d91"
+        },
+        {
+          "step": "spend",
+          "account": "a",
+          "op": "issue",
+          "amount": "25",
+          "tx": "0067cc55ec5bbe880ff67ca879cbb69affc83da1dda4e2173c540c3ee7a2d3e5c0"
+        },
+        {
+          "step": "spend",
+          "account": "a",
+          "op": "transfer",
+          "amount": "10",
+          "tx": "00e3e1180d3fcc7c90124e39b0ab9a3b3104d2eac968aea75a1678c9f9d871c093"
+        },
+        {
+          "step": "spend",
+          "account": "a",
+          "op": "nft-mint",
+          "amount": "0",
+          "tx": "008f920202cfc0c7b9195cd4373a4bbd3407fb7f9cc27a1c52d4f37a7347fbd751"
+        },
+        {
+          "step": "spend",
+          "account": "a",
+          "op": "nft-move",
+          "amount": "0",
+          "tx": "0008d2d2ec7adad64ad08e06e0557ba34f758a3a6006f166954b646f3c362f0da0"
+        },
+        {
+          "step": "spend",
+          "account": "a",
+          "op": "sft-mint",
+          "amount": "7",
+          "tx": "0000f5f7eb2a8004d9fda2c5a1955d8710ac4b252bbf0630c6157132316d9ca7cf"
+        },
+        {
+          "step": "spend",
+          "account": "a",
+          "op": "sft-move",
+          "amount": "3",
+          "tx": "005170dc53c3590f70180a489fea2da5bc94f9a32b6f2850dffc9cd39565409ae5"
+        },
+        {
+          "step": "spend",
+          "account": "a",
+          "op": "data-set",
+          "amount": "0",
+          "tx": "006c36194f3a9b48a2ff574a409e7be9161e7e19dda1ea385445af962e3c8bb713"
+        },
+        {
+          "step": "spend",
+          "account": "a",
+          "op": "data-move",
+          "amount": "0",
+          "tx": "00645ad8237758edea15d52aafc1cd4c6607048638576d0cf0733edd5e55849647"
+        },
+        {
+          "step": "spend",
+          "account": "b",
+          "op": "transfer",
+          "amount": "4",
+          "tx": "004b73e619b8272c5c692312f3a9882b9a8b882cc89f711ffdabe27634543b9391"
+        },
+        {
+          "step": "spend",
+          "account": "b",
+          "op": "nft-move",
+          "amount": "0",
+          "tx": "00525cc66c9c3a8c4c23556cdf18d9802f7aee4ad8d1b7453866e828654261d3da"
+        }
+      ]
+    },
+    {
+      "run": "47315331125",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47315331125",
+      "label": "Mode 1 earlier deploy (frozen example)",
+      "profile": "hybrid(default)",
+      "compiler": "0.36.1",
+      "contract": "b458df1847f5b5f07a070f1a01a5e309a50c7c5ce6e0f68aefda01c680880cbc",
+      "deployTx": "0047d841bacbee0e2a3a5ea31a80bd104417849863da87656c782f1f8589c71798",
+      "calls": [
+        {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00c146462b54e4db7e6c4eac1c13e7af9e4a19180d2b0e1f746081a618775c5e19"
+        },
+        {
+          "step": "register",
+          "tx": "003749130c0e92d6a82cc116022a542a357af4338f9830ce0a30422b5533ad02cd"
+        },
+        {
+          "step": "issue",
+          "tx": "00628d68c41ba7c5d67165131942c82096a86f0929a9fde620b4d5fc9d13fba2cc"
+        },
+        {
+          "step": "register",
+          "type": "ContractCall",
+          "entryPoint": "register",
+          "tx": "005931518f908f1d858f152bfe323b05a014b7ba34ed78091210771392b0cbf724"
+        }
+      ]
+    },
+    {
+      "run": "47347481270",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47347481270",
+      "label": "Mode 1 deploy and lifecycle",
+      "profile": "hybrid(default)",
+      "compiler": "0.36.1",
+      "contract": "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c",
+      "deployTx": "0054dd0e2a7b88bc49096b8281673f373e9f6084e551f9e3cec694b6afacae5a52",
+      "calls": [
+        {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00df811decb28e5e54f65b3630631b86781179ef273e80985a47578f56e48d0e6b"
+        },
+        {
+          "step": "register",
+          "tx": "00ea7261c7744bc76fda386ca1bdc09c9f0960f3bd8a95d437e28ebc2fad80c9da"
+        },
+        {
+          "step": "issue",
+          "tx": "0064fea128f190aa0a90b61a323eed3f1b8538604cf7a63eb881916bae0c2c1e3c"
+        },
+        {
+          "step": "register-account-user",
+          "tx": "00afdd612d39a229fed083b90daf213d45f3e7f440aed6f84520efe41420ba8d80"
+        },
+        {
+          "step": "nft-mint",
+          "tx": "0015e4b4da8e16f8ffb532463cfda0242c0b59586d194de4e19286c7fc61bab667"
+        },
+        {
+          "step": "sft-mint",
+          "tx": "007c5717d7101e58dc4adfa468f1c4af03b47815ba277c1406509badd3f15eb44d"
+        },
+        {
+          "step": "data-set",
+          "tx": "00529d9a1f3963d43f31f6e3b431383de41237a2901def746e085f46fe9882a789"
+        },
+        {
+          "step": "transfer",
+          "tx": "000f237ce4a20baf0be390d6a7c80adcdb8ed937cdc677a75974aeef3ffcbbfeda"
+        },
+        {
+          "step": "nft-move",
+          "tx": "00a120316acbcc8f9a58b98ad36b1d795adcafd7d4b077b850b14e5361eac16882"
+        },
+        {
+          "step": "sft-move",
+          "tx": "00291cc02c8e4db813cc0efa03e1703d320f768de51f978f6a02b01de80d41669d"
+        },
+        {
+          "step": "data-move",
+          "tx": "0085ae37ed7df5d2c6f9252c2648968cc539b55827f12bfb3fcf62502720bd2851"
+        },
+        {
+          "step": "register-only",
+          "tx": "000dac97dc8521671be618731366367f615c37bd7bbe01f19f40339949ca8b242c"
+        }
+      ]
+    },
+    {
+      "run": "47417212317",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47417212317",
+      "label": "Mode 2 deploy and lifecycle",
+      "profile": "rev",
+      "compiler": "0.36.1",
+      "contract": "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2",
+      "deployTx": "0035968e97eddc4b89f34acfc7d7c30fff1e1421d7f30478b18a9ae733ce2c2040",
+      "calls": [
+        {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00ada2026f9d25bf564df694cadc43c2d0892e36764b534e880a397bd35b6a4216"
+        },
+        {
+          "step": "register",
+          "tx": "001885c8cf7360fc9a7b648b5aae422f7cf5ae54978fa4fd40dc0e2fbfb24c81a4"
+        },
+        {
+          "step": "issue",
+          "tx": "00dee83acf1f83ffd037fe79664c6705b483ff2b6c5791785e55459940b76890db"
+        },
+        {
+          "step": "register-account-user",
+          "tx": "00e3c047c5bb596eabe6242d86d691a0993eadde216cbf7435810ccb0752bcaf16"
+        },
+        {
+          "step": "nft-mint",
+          "tx": "006fc75585c01c0350e48a5470b6bf6d56c1481acaeedeb680a85f679dfd064fbd"
+        },
+        {
+          "step": "sft-mint",
+          "tx": "00302f847395c8359de8921a74bf69ff83b6c25079e70e4e647e36cc08b8654b13"
+        },
+        {
+          "step": "data-set",
+          "tx": "00aa5312aa8074dee916eb569ae298e24f833ffe3de1ff130257b6a5776b265cca"
+        },
+        {
+          "step": "transfer",
+          "tx": "00c2bb83ca4854b1f3bdd5ccaab36809029e8482a7eeeaeb22d00dade661cb1219"
+        },
+        {
+          "step": "nft-move",
+          "tx": "000c4ae3fabd049b97d0e2bc58678ef63e114ba25d9fdf83d79288fed3b9d8cb47"
+        },
+        {
+          "step": "sft-move",
+          "tx": "00a6096da61955c265e9335628911e7ed9f43bcc97638203ba9c1773fb28e7d90c"
+        },
+        {
+          "step": "data-move",
+          "tx": "005fb7a5938772d3a5e326ba0704702c364c263a027814859ffdb65d3b3862e152"
+        },
+        {
+          "step": "register",
+          "type": "ContractCall",
+          "entryPoint": "register",
+          "tx": "0070206b95599583d9a51d54cee0f518400828d2188e2a95e05ca8f5df84cd2146"
+        }
+      ]
+    },
+    {
+      "run": "47433490084",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47433490084",
+      "label": "Mode 1 holder spend",
+      "profile": "holder",
+      "compiler": "0.36.1",
+      "contract": "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c",
+      "deployTx": null,
+      "calls": [
+        {
+          "step": "user-transfer",
+          "account": "account-user",
+          "op": "transfer",
+          "amount": "1",
+          "to": "account-a",
+          "tx": "009c71e8d6724303a42e15569f4359e5e4b9f1e5382b5bb195e6bcd70cfb03248c"
+        }
+      ]
+    },
+    {
+      "run": "47451198954",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47451198954",
+      "label": "Grade 2 earlier deploy (0.36.1)",
+      "profile": "grade2",
+      "compiler": "0.36.1",
+      "contract": "2cfa360b1f11af206668a7fcbde90aa86a4f5b14e5a5313aa7c5b48b99f06ab6",
+      "deployTx": "0080f1fffad853fa837f83efcda5e687d97d943d560cbc8cd09f9024c425a77aa3",
+      "calls": [
+        {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "005645b06ddb2944a53e4bc35ccedf246282db9a1c63f7242503467a1044422045"
+        },
+        {
+          "step": "register-officer-a",
+          "tx": "009df2a077720a9af5703a8e99266a67b63cf0478a70fd050942b5c441b3638064"
+        },
+        {
+          "step": "register-officer-b",
+          "tx": "002249df1fb59c4ed2df63078dde4d17e3e3a0523056182d50f933fa9fbc9c57ef"
+        },
+        {
+          "step": "register-account-user",
+          "tx": "00adac85d9608d09bbbc520cf92436acf632f934f3bf58ad8deb52d17b0e94fc41"
+        },
+        {
+          "step": "allow-account-user",
+          "tx": "00424c2129469080892f9255fea67dedf310ac5a67c45a8ccadc83fd85c93b50d1"
+        },
+        {
+          "step": "mint-issue-1",
+          "tx": "00746288aa2773ec2dc954831ee965e38995a87e9baca885a22d12d7b4bc401725"
+        },
+        {
+          "step": "holder-transfer-1",
+          "tx": "00f4a26f7e00716b547b9b7fe90323d0af1acd63d28fff22d9152bc3aaa91d5021"
+        }
+      ]
+    },
+    {
+      "run": "47494175099",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47494175099",
+      "label": "Mode 2 holder spend",
+      "profile": "rev-holder",
+      "compiler": "0.36.1",
+      "contract": "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2",
+      "deployTx": null,
+      "calls": [
+        {
+          "step": "user-transfer",
+          "account": "account-user",
+          "op": "transfer",
+          "amount": "1",
+          "to": "account-a",
+          "tx": "00a2620da484e7d777c367c47a8279f491d2182eff46dd9066d6df1eac017e22e6"
+        }
+      ]
+    },
+    {
+      "run": "47573209450",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47573209450",
+      "label": "Mode 2 holder spend",
+      "profile": "rev-holder",
+      "compiler": "0.37.0",
+      "contract": "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2",
+      "deployTx": null,
+      "calls": [
+        {
+          "step": "user-transfer",
+          "account": "account-user",
+          "op": "transfer",
+          "amount": "1",
+          "to": "account-a",
+          "tx": "00f1f004eb7354b3102f95a6d62b9f6d6ac25f433d06c545b5f7c318f7490ad32f"
+        }
+      ]
+    },
+    {
+      "run": "47501202557",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47501202557",
+      "label": "Grade 2 separated deploy (0.36.1)",
+      "profile": "grade2",
+      "compiler": "0.36.1",
+      "contract": "17e5377d9d9f4bab239c85769cd47fb94af7e1780784447a92701f78e2bc1668",
+      "deployTx": "009c8c38932887b7ae52bbb54bdf82d2c43eded073d5f02af5e10586cb46329a2a",
+      "calls": [
+        {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00dc0bc35180234943f60fb3e82158abbcfc9b3c8da04b403758528a3de832b96c"
+        },
+        {
+          "step": "register-officer-a",
+          "tx": "00563cd8a73309260e6cd1ef2349fd50bf066bf6e9c53a16d2a445e4f9bd42dc83"
+        },
+        {
+          "step": "register-officer-b",
+          "tx": "00c708e4bbb2eeb068ab3fec2c085e8c67b3ddcea716dffa3f5657799d3fc8c81a"
+        },
+        {
+          "step": "register-compliance",
+          "tx": "002ac9a92a8ee3208d8938e5b344550d0b282ef832fb8bde1562289493684f58eb"
+        },
+        {
+          "step": "register-account-user",
+          "tx": "00f039679e3ea85fb43f07da55846053316b23fa54668fe3cde01be462f7c77113"
+        },
+        {
+          "step": "allow-account-user",
+          "tx": "004618878a1561afa10f61cede2d693cd4a154b9ba21390343a84c3dea36e4a1d0"
+        },
+        {
+          "step": "mint-issue-1",
+          "tx": "0050072168fafaf11e3f8b9f249f216d5df15d23b94d095b13b1ddee6658e2e872"
+        },
+        {
+          "step": "holder-transfer-1",
+          "tx": "00b619aa6e060313988d7a59902d751a2af809c8fb6e61959eb130e62a844e6b13"
+        }
+      ]
+    },
+    {
+      "run": "47509190751",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47509190751",
+      "label": "Grade 2 deploy (0.37.0)",
+      "profile": "grade2",
+      "compiler": "0.37.0",
+      "contract": "8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a",
+      "deployTx": "0099d25d516d07e1222dc8235296470075c759173f5a2df91c1c537ee3f26a3f9c",
+      "calls": [
+        {
+          "step": "maintenance-authority-update",
+          "type": "ContractUpdate",
+          "tx": "00d86bed7b4681f1015d9d92189db133525e88b91a205aeab5d4a63ad185debe9c"
+        },
+        {
+          "step": "register-officer-a",
+          "tx": "0011bb51d47f52b0ac818c80802fb479f239311eed9cb6d35b938a470876b4e4b9"
+        },
+        {
+          "step": "register-officer-b",
+          "tx": "001a9b633da7b4a318d1b1a6fe43155094e7c98b78a08729d8e47f10d6028c48b9"
+        },
+        {
+          "step": "register-compliance",
+          "tx": "00d77224bbbb4e80c3e781063683594f45a5fcf5835d1ab7e51cfe3fd3710aa1b4"
+        },
+        {
+          "step": "register-account-user",
+          "tx": "001b3210f9c2836bdc4fda7f374d53ca196144fb75646368033396662640e614bd"
+        },
+        {
+          "step": "allow-account-user",
+          "tx": "00c037dee175d0c6c87cc991d6c700e32334d4b432d737851d8d3b97d497c7ce0a"
+        },
+        {
+          "step": "mint-issue-1",
+          "tx": "00921edf0f81709ee6620aa88c446f46508760840641f131ed053618f1855a8e90"
+        },
+        {
+          "step": "holder-transfer-1",
+          "tx": "00525e4572d62979f9b17710063d8f64a272d2aad7b264cc6edfb07e108b897cc9"
+        }
+      ]
+    },
+    {
+      "run": "47515337015",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47515337015",
+      "label": "hash-only phone measurement circuit (not Mode 1)",
+      "profile": "phone",
+      "compiler": "0.37.0",
+      "contract": "a2f93b275e557bf7f7ccc6e74f721eeac1f1a906af1564c6b31ecdfb36aae31f",
+      "deployTx": "00cea8d1c3062d82473197e69b3f24d9ef978281f5f232b8165ebfc83d316e4c38",
+      "calls": [
+        {
+          "step": "register-a",
+          "tx": "0070dd1aaf3a8a42c6b05aa97f5f66cc3ff19c84154730417776ffde6531202bcb"
+        },
+        {
+          "step": "register-b",
+          "tx": "006c8656f155d69e6b8fc786fd245cca7f98499c275245ef2650c7efd474bca61a"
+        },
+        {
+          "step": "transfer-0",
+          "tx": "001d9f583d4268f506cc633d5239ca690860284d5bf6ae880b1cb8fff1b9efb80e"
+        }
+      ]
+    },
+    {
+      "run": "47535183818",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47535183818",
+      "label": "Mode 1 desk spend (store before proof)",
+      "profile": "desk",
+      "compiler": "0.37.0",
+      "contract": "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c",
+      "deployTx": null,
+      "calls": [
+        {
+          "step": "user-transfer",
+          "amount": "1",
+          "to": "account-a",
+          "tx": "00106ab5718be6cee068f24ba6b1139c13db9a10ce7952696ac9e5bc0d5bb92537",
+          "account": "account-user",
+          "op": "transfer"
+        }
+      ]
+    },
+    {
+      "run": "47565937779",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47565937779",
+      "label": "Mode 1 desk spend",
+      "profile": "desk",
+      "compiler": "0.37.0",
+      "contract": "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c",
+      "deployTx": null,
+      "calls": [
+        {
+          "step": "user-transfer",
+          "account": "account-user",
+          "op": "transfer",
+          "amount": "1",
+          "to": "account-a",
+          "tx": "0033e4740461ccceb839f5658d52a77c2f93276709b34a5c1889af69667819d8d8"
+        }
+      ]
+    },
+    {
+      "run": "47799434065",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47799434065",
+      "label": "hybrid-4s Option S register and issue on the existing Preview deploy",
+      "profile": "hybrid4s",
+      "compiler": "0.37.0",
+      "contract": "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39",
+      "deployTx": "004b94e3119978bab8568f985a84b85b0e6742889e52bb2b84aca58a6419d5b4d8",
+      "calls": [
+        {
+          "step": "register",
+          "account": "accountOf(secret0)",
+          "tx": "000637e5b3e03d793549854c39cf8cad34db8e72c8c86d13194d38e5dac383348b"
+        },
+        {
+          "step": "issue",
+          "account": "accountOf(secret0)",
+          "op": "issue",
+          "amount": "25",
+          "tx": "002bfa2febbbee8270a0041ddf19fc1fedde28987cfc452c8b9caedad0080ffc6b"
+        }
+      ]
+    },
+    {
+      "run": "47877376507",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47877376507",
+      "label": "hybrid-4s continue: register-holder, transfer 1, nft-mint on the original contract",
+      "profile": "hybrid4s",
+      "compiler": "0.37.0",
+      "contract": "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39",
+      "deployTx": null,
+      "calls": [
+        {
+          "step": "register-holder",
+          "tx": "00c3d161d511345b481455321e8993a3a31637a47e12dcd5cbab9f2378177ec1f0"
+        },
+        {
+          "step": "transfer",
+          "op": "transfer",
+          "amount": "1",
+          "tx": "00056678f02d611dc7ac55e5e0f66e365000b1fe80f8dd5c96d92d4ab30cc07a31"
+        },
+        {
+          "step": "nft-mint",
+          "op": "nft-mint",
+          "tx": "00e65857a41f541f6817015574972f5b45146a4961b939853a3a3e193b6aaa10d9"
+        }
+      ]
+    },
+    {
+      "run": "47885973884",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/47885973884",
+      "label": "hybrid-4s second Preview deploy with register, issue, transfer, and nft-mint",
+      "profile": "hybrid4s",
+      "compiler": "0.37.0",
+      "contract": "36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a",
+      "deployTx": "0060f252c0cccb0ebfa11df0c059672a592f10f503a90a94d2b7bd7b381d6d7d71",
+      "calls": [
+        {
+          "step": "register",
+          "tx": "002bc386e43e2da6d907b36c791d7b5ce041a72c61d4405de27d949937f48febab"
+        },
+        {
+          "step": "issue",
+          "op": "issue",
+          "amount": "25",
+          "tx": "00f7e59f2d0666c89b1df053133e6429a881f5bdb83b50da429b154693d931fcdd"
+        },
+        {
+          "step": "register-holder",
+          "tx": "00b5b2ab85c5fe185d0832b7ee6b57254bdf497b5c5e800a444b67fa9a331e0c2b"
+        },
+        {
+          "step": "transfer",
+          "op": "transfer",
+          "amount": "1",
+          "tx": "0070e981d3840239482cdd79c30ebb62c0b8bbc1cb1ef40830201cc923f9691c68"
+        },
+        {
+          "step": "nft-mint",
+          "op": "nft-mint",
+          "tx": "0081d16934d48bef4c7413c9620410d462876b29f4f6ba1e981ae75c8e6456da52"
+        }
+      ]
+    },
+    {
+      "run": "48101188095",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48101188095",
+      "label": "hybrid-5 Preview deploy and immutable maintenance lock",
+      "profile": "hybrid5",
+      "compiler": "0.37.0",
+      "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      "deployTx": "0034c9ba3c49eaaf4c9dbb499cca7e0b407c852471c35fb287ca0f4f8d5731ed99",
+      "calls": [
+        {
+          "step": "maintenance-update",
+          "tx": "009a3742cda1b33fe0aa924644410a28e9de7f88910eb66436dd89b2fbe89e6010"
+        }
+      ]
+    },
+    {
+      "run": "48142905520",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48142905520",
+      "label": "hybrid-5 register, issue, register-holder, transfer",
+      "profile": "hybrid5",
+      "compiler": "0.37.0",
+      "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      "calls": [
+        {
+          "step": "register",
+          "tx": "009f723ab86bb785f4b92c69f59beb4c226bd517af9b43cb63a124554fd08f94c1",
+          "indexerHash": "243dcd970d8192f5564d6724a31c065f191b86ea4be38a5668cad61023487850"
+        },
+        {
+          "step": "issue",
+          "op": "issue",
+          "amount": "25",
+          "tx": "0018b3a685c778a80cdbe03e133f3d1a8b793d73dcacfc23f8f3c5462574817d3e",
+          "indexerHash": "af666d5f7cc94b2104802f79494558988f6c8ffc89f18a6c56b86c5962287a0b"
+        },
+        {
+          "step": "register-holder",
+          "tx": "001f298fee051ea9c46652467f7fcb8e83648ff5a9470c46347bf231b4fc9b7d52",
+          "indexerHash": "322e60b5fb8482c35dd2ad50005e7402ff01555846a68eee5fd2d48a8e7fca8a"
+        },
+        {
+          "step": "transfer",
+          "op": "transfer",
+          "amount": "1",
+          "tx": "0042e280492a81edc2042e944cff22df584ebe83dac9a5b2c8d2df038a7e6ab055",
+          "indexerHash": "b689840892b95dd9e831935755df6bc93f8494501616603de297a22941548ded"
+        }
+      ]
+    },
+    {
+      "run": "48179492391",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48179492391",
+      "label": "hybrid-5 nft-mint spend. The script lost the id; the indexer has the call.",
+      "profile": "hybrid5",
+      "compiler": "0.37.0",
+      "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      "calls": [
+        {
+          "step": "spend",
+          "op": "nft-mint",
+          "tx": "0079a2af1983f4f6b967b350f35c22b71d7f68228c96bd6841466440df9bba2467",
+          "indexerHash": "b15f0df8daadcc3488e920501d1c86862bbadedce7872745bc5de8efad97cab4"
+        }
+      ]
+    },
+    {
+      "run": "48184308524",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48184308524",
+      "label": "hybrid-5 nft-move, sft mint and move, data set and move, and a seed-only recovery transfer",
+      "profile": "hybrid5",
+      "compiler": "0.37.0",
+      "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      "calls": [
+        {
+          "step": "spend",
+          "op": "nft-move",
+          "amount": "0",
+          "tx": "00498a2c9a682e37ca0995be395c7e633969d49dd46c8e12f96843a95a9f6e7e71",
+          "indexerHash": "d2e3adaadaab263b5d23691fc0a8f475975ceb909cb2af8fe368c3ac1d7ddf61"
+        },
+        {
+          "step": "spend",
+          "op": "sft-mint",
+          "amount": "7",
+          "tx": "00a12e012984db5e6dbba5be93a7e0bfcdfc33962ba01ab0b417932899b66b42a3",
+          "indexerHash": "99d15026eee8640d242de7c4d2e586f2729bb55f07480241a37b1bc7a90d9b8c"
+        },
+        {
+          "step": "spend",
+          "op": "sft-move",
+          "amount": "3",
+          "tx": "00b7530c6ffd49f7e79f42e6e7bc68256f376832b352ede8142b4e2780b6a004af",
+          "indexerHash": "c4fd676fe89c758f803e271f94b10ac2ba3fdcaa1d5734ae49ace87fdc4be687"
+        },
+        {
+          "step": "spend",
+          "op": "data-set",
+          "amount": "0",
+          "tx": "006979c10d82e84ba4fc174add1fa82224cae23f4f3e10a6180120b961e568a238",
+          "indexerHash": "8c4c2bc0193ced2c69297e17507c63844579c2822b98aa23e951e167fa61c208"
+        },
+        {
+          "step": "spend",
+          "op": "data-move",
+          "amount": "0",
+          "tx": "00337b93b7ad09dcf9d097f7d4bb6fcec8487ad35bad5ce952d2628d370f6fb213",
+          "indexerHash": "5508937c320f31608c195ec797d55676259194e2910435a892cd7d75f23081e8"
+        },
+        {
+          "step": "spend",
+          "op": "recover-transfer",
+          "amount": "1",
+          "tx": "00ac2e5103834c5b89e0d3ff61b08f4b178513b362e3ee5037c05f6abaaf4fddeb",
+          "indexerHash": "b90a07a14027d20b82dad87f4f2ec690a369e01472d64e5f8fdb3db5fb44580c"
+        }
+      ]
+    },
+    {
+      "run": "48184541626",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48184541626",
+      "label": "Grade 2s deploy. The job was cancelled after the address printed because the process did not exit. The contract is on the indexer.",
+      "profile": "grade2s",
+      "compiler": "0.37.0",
+      "contract": "949d4b7abd0008f71413d4d95c240e061faa168c69a052a4419fd7d29b42e5b6",
+      "deployTx": "00578145483459c65daf50b73f0a8843b3e2d92e300bc39bc5f7d19178941ba1d1",
+      "calls": []
+    },
+    {
+      "run": "48249070197",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48249070197",
+      "label": "hybrid-5 seed-only recovery on GitHub-hosted Ubuntu 22.04. Second measurement. Not a rewrite of run 48184308524.",
+      "profile": "hybrid5",
+      "compiler": "0.37.0",
+      "contract": "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e",
+      "calls": [
+        {
+          "step": "spend",
+          "op": "recover-transfer",
+          "amount": "1",
+          "tx": "00c85abd34919c2ec95627861b69606ec49d407cd5bd6c296aca6905f363c07eda",
+          "indexerHash": "29ec12457b5189efe0b09276a8b3e3149710438d3daafe3db1a6893c2f92ec67"
+        }
+      ]
+    },
+    {
+      "run": "48310650017",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48310650017",
+      "label": "hybrid-6 Preview deploy and immutable maintenance lock. idOf left authorityTx null. The indexer ContractUpdate identifier is recorded. No issue and no spend.",
+      "profile": "hybrid6",
+      "compiler": "0.37.0",
+      "contract": "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df",
+      "deployTx": "00a30fe28deb9fb93c0bcdceae3c865a2670262f11f15c011afb95f0f50d854319",
+      "calls": [
+        {
+          "step": "maintenance-update",
+          "tx": "00a19d8032669f15fc7d168849aef4c3c1659d078d27f42ec501d2fbbb039e5513",
+          "indexerHash": "7dc13e70a98873b18dc225283f197071066ad3ea8b45df1aecefaab2ebfb4e61"
+        }
+      ]
+    },
+    {
+      "run": "48319799409",
+      "url": "https://github.com/BikramBiswas786/qvitrn-prove-run/actions/runs/48319799409",
+      "label": "hybrid-6 register and issue 25. The script stored the indexer hash; the lookup identifier is the last segment. No self-move.",
+      "profile": "hybrid6",
+      "compiler": "0.37.0",
+      "contract": "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df",
+      "calls": [
+        {
+          "step": "register",
+          "tx": "00a7fe90eb321037e0cedd4099f48038d1ee48c14e4ade7fc6b6d961142dbaa5b1",
+          "indexerHash": "019d7dcf1bc17a03030b5272a54d8fa977da31b996ce0a8f66e3a5d51319c9e2"
+        },
+        {
+          "step": "issue",
+          "op": "issue",
+          "amount": "25",
+          "tx": "002b6f1b350c12de05158d1e2c0a53649bdf1d93ac706c3806b41796d53d498fa2",
+          "indexerHash": "4f96e43ebd7db73f2307e428871b8259e6ee7e9f2ea19a6e3a2cbf5da0ba68f4"
+        }
+      ]
+    }
+  ]
+}
