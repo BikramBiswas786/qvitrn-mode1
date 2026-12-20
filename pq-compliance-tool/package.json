@@ -1,0 +1,16 @@
+{
+  "name": "qvitrn-pq-compliance-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Q-VITRN Enterprise PQ Compliance Receipt Tool: generates and verifies deterministic NIST CNSA 2.0 / DORA audit-ready evidence bundles for token-1, nft-1, and sft-et-1 asset profiles.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "generate-receipt": "node generate-receipt.mjs",
+    "verify-live": "node verify-live.mjs",
+    "verify-bundle": "node verify-bundle.mjs",
+    "test": "node --test test/pq-compliance.test.mjs"
+  }
+}
