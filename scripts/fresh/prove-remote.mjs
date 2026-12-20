@@ -13,7 +13,7 @@ const outPath = process.argv[5];
 if (!mode || !contract || (mode === "prove" && (!inPath || !outPath)) || (mode === "compile" && !outPath)) {
   throw new Error("usage: prove-remote.mjs prove <contract> <unproven> <unbound> | compile <contract> <managed-dir>");
 }
-const allowed = new Set(["exit-book", "exit-link", "move-pin", "intent-pin", "holder-exit", "reader-7", "reader-link", "continuity-pin"]);
+const allowed = new Set(["exit-book", "exit-link", "move-pin", "intent-pin", "holder-exit", "reader-7", "reader-link", "continuity-pin", "auth-pin"]);
 if (!allowed.has(contract)) throw new Error("refused contract");
 if (mode !== "prove" && mode !== "compile") throw new Error("refused mode");
 

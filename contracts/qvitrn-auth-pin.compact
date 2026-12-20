@@ -1,0 +1,152 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Production-authorized reader and continuity pin.
+// New contract. It does not edit reader-7 91c9370f… or continuity-pin ac46d932….
+// Those two stay mechanism proofs: record and bind there take no signature.
+// Here, replace, record, and bind each require two distinct seats of a 2-of-3
+// Ed25519 committee. record and bind are refused while generation is 0.
+// The indexed record and bind are therefore post-rekey calls.
+// The Compact proof is an elliptic-curve zk-SNARK. Not ML-DSA. Not mainnet.
+// This file does not spend Cardano and does not move ADA.
+
+export ledger seat0: Curve25519Point;
+export ledger seat1: Curve25519Point;
+export ledger seat2: Curve25519Point;
+export ledger verifierWord: Bytes<32>;
+export ledger generation: Uint<64>;
+export ledger exitReceipt: Map<Bytes<32>, Bytes<32>>;
+export ledger bound: Bytes<32>;
+export ledger spentTx: Bytes<32>;
+export ledger digest: Bytes<32>;
+
+constructor(key0: Curve25519Point, key1: Curve25519Point, key2: Curve25519Point) {
+  assert(!(disclose(key0) == disclose(key1)), "dup");
+  assert(!(disclose(key0) == disclose(key2)), "dup");
+  assert(!(disclose(key1) == disclose(key2)), "dup");
+  seat0 = disclose(key0);
+  seat1 = disclose(key1);
+  seat2 = disclose(key2);
+  verifierWord = pad(32, "ed25519");
+  generation = 0;
+  bound = pad(32, "");
+  spentTx = pad(32, "");
+  digest = pad(32, "");
+}
+
+export pure circuit wordOf(value: Uint<64>): Bytes<32> {
+  return keccak256<Uint<64>>(value);
+}
+
+export pure circuit actionMessage(
+  action: Bytes<32>,
+  contractId: Bytes<32>,
+  left: Bytes<32>,
+  right: Bytes<32>,
+  generationWord: Bytes<32>
+): Bytes<32> {
+  return keccak256<Vector<5, Bytes<32>>>([action, contractId, left, right, generationWord]);
+}
+
+export pure circuit midnightBound(firewall: Bytes<32>, keelDigest: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<2, Bytes<32>>>([firewall, keelDigest]);
+}
+
+circuit seatMatches(index: Uint<64>, pk: Curve25519Point): [] {
+  const seat = disclose(index);
+  assert(seat < 3, "seat");
+  if (seat == 0) {
+    assert(pk == seat0, "seat");
+  }
+  if (seat == 1) {
+    assert(pk == seat1, "seat");
+  }
+  if (seat == 2) {
+    assert(pk == seat2, "seat");
+  }
+}
+
+circuit twoOf(
+  message: Bytes<32>,
+  indexA: Uint<64>,
+  sigA: Ed25519Signature,
+  pkA: Curve25519Point,
+  indexB: Uint<64>,
+  sigB: Ed25519Signature,
+  pkB: Curve25519Point
+): [] {
+  assert(disclose(indexA) != disclose(indexB), "same seat");
+  seatMatches(indexA, pkA);
+  seatMatches(indexB, pkB);
+  assert(ed25519Verify<32>(message, sigA, pkA), "signature A");
+  assert(ed25519Verify<32>(message, sigB, pkB), "signature B");
+}
+
+export circuit replace(
+  nextWord: Bytes<32>,
+  indexA: Uint<64>,
+  sigA: Ed25519Signature,
+  pkA: Curve25519Point,
+  indexB: Uint<64>,
+  sigB: Ed25519Signature,
+  pkB: Curve25519Point
+): [] {
+  const next = disclose(nextWord);
+  const here = disclose(kernel.self().bytes);
+  assert(next != pad(32, ""), "empty verifier");
+  assert(next != verifierWord, "same verifier");
+  const message = actionMessage(pad(32, "replace"), here, verifierWord, next, wordOf(generation));
+  twoOf(message, indexA, sigA, pkA, indexB, sigB, pkB);
+  verifierWord = next;
+  const nextGeneration = generation + 1;
+  assert(nextGeneration > generation, "overflow");
+  generation = disclose(nextGeneration as Uint<64>);
+}
+
+export circuit record(
+  receipt: Bytes<32>,
+  indexA: Uint<64>,
+  sigA: Ed25519Signature,
+  pkA: Curve25519Point,
+  indexB: Uint<64>,
+  sigB: Ed25519Signature,
+  pkB: Curve25519Point
+): [] {
+  const body = disclose(receipt);
+  const here = disclose(kernel.self().bytes);
+  assert(generation == 1, "before rekey");
+  assert(verifierWord == pad(32, "ed25519-2"), "verifier");
+  assert(body != pad(32, ""), "empty receipt");
+  assert(!exitReceipt.member(body), "recorded");
+  const message = actionMessage(pad(32, "record"), here, body, verifierWord, wordOf(generation));
+  twoOf(message, indexA, sigA, pkA, indexB, sigB, pkB);
+  exitReceipt.insert(body, body);
+}
+
+export circuit bind(
+  firewall: Bytes<32>,
+  keelDigest: Bytes<32>,
+  spent: Bytes<32>,
+  indexA: Uint<64>,
+  sigA: Ed25519Signature,
+  pkA: Curve25519Point,
+  indexB: Uint<64>,
+  sigB: Ed25519Signature,
+  pkB: Curve25519Point
+): [] {
+  const firewallPublic = disclose(firewall);
+  const digestPublic = disclose(keelDigest);
+  const spentPublic = disclose(spent);
+  const here = disclose(kernel.self().bytes);
+  assert(generation == 1, "before rekey");
+  assert(verifierWord == pad(32, "ed25519-2"), "verifier");
+  assert(bound == pad(32, ""), "already");
+  assert(digestPublic != pad(32, ""), "digest");
+  assert(spentPublic != pad(32, ""), "spent");
+  const message = actionMessage(pad(32, "bind"), here, firewallPublic, digestPublic, wordOf(generation));
+  twoOf(message, indexA, sigA, pkA, indexB, sigB, pkB);
+  digest = digestPublic;
+  spentTx = spentPublic;
+  bound = disclose(midnightBound(firewallPublic, digestPublic));
+}

@@ -10,7 +10,7 @@ on:
         required: true
         default: ""
       contract:
-        description: exit-book, exit-link, move-pin, intent-pin, holder-exit, reader-7, reader-link, or continuity-pin
+        description: exit-book, exit-link, move-pin, intent-pin, holder-exit, reader-7, reader-link, continuity-pin, or auth-pin
         required: true
         default: ""
       mode:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CONTRACT" in
-            exit-book|exit-link|move-pin|intent-pin|holder-exit|reader-7|reader-link|continuity-pin) ;;
+            exit-book|exit-link|move-pin|intent-pin|holder-exit|reader-7|reader-link|continuity-pin|auth-pin) ;;
             *) echo "refused contract"; exit 1 ;;
           esac
           echo "src=contracts/qvitrn-${CONTRACT}.compact" >> "$GITHUB_OUTPUT"
