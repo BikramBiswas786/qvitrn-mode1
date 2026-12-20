@@ -87,7 +87,7 @@ await build({ entryPoints: [here("./src/app.js").pathname], bundle: true, format
 cpSync(here("./src/style.css"), here("./dist/style.css"));
 cpSync(here("./src/_headers"), here("./dist/_headers"));
 cpSync(here("../evidence/runs.json"), here("./dist/data/runs.json"));
-for (const ev of ["preprod-suite.json", "preprod-hybrid7.json", "three-gaps-preview.json"]) cpSync(here("../evidence/" + ev), here("./dist/data/" + ev));
+for (const ev of ["preprod-suite.json", "preprod-hybrid7.json", "three-gaps-preview.json", "auth-pin-preview.json", "side-probe-token1.json"]) cpSync(here("../evidence/" + ev), here("./dist/data/" + ev));
 cpSync(here("./content/evidence-index.json"), here("./dist/data/evidence-index.json"));
 cpSync(here("./node_modules/mermaid/dist/mermaid.min.js"), here("./dist/vendor/mermaid.min.js"));
 console.log("built dist/: index.html " + html.length + " bytes");

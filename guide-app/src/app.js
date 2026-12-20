@@ -341,11 +341,13 @@ async function loadEvidence() {
   evidenceLoaded = true;
   const el = $("#evidenceList");
   try {
-    const [{ runs, byIdent }, preprodSuite, preprodH7, threeGaps] = await Promise.all([
+    const [{ runs, byIdent }, preprodSuite, preprodH7, threeGaps, authPin, sideProbe] = await Promise.all([
       evidenceBundle(),
       fetch("data/preprod-suite.json").then((r) => r.ok ? r.json() : null).catch(() => null),
       fetch("data/preprod-hybrid7.json").then((r) => r.ok ? r.json() : null).catch(() => null),
       fetch("data/three-gaps-preview.json").then((r) => r.ok ? r.json() : null).catch(() => null),
+      fetch("data/auth-pin-preview.json").then((r) => r.ok ? r.json() : null).catch(() => null),
+      fetch("data/side-probe-token1.json").then((r) => r.ok ? r.json() : null).catch(() => null),
     ]);
     evidenceCalls = byIdent;
     const previewHtml = runs.runs.map((run) => {
@@ -388,7 +390,35 @@ async function loadEvidence() {
         return "<tr><td><strong>" + esc(k) + '</strong></td><td class="mono">' + esc(short(info.contract || "")) + '</td><td class="small">' + esc(info.status || "indexed on Preview") + "</td></tr>";
       }).join("") + "</tbody></table></div></article>" : "";
 
-    el.innerHTML = previewHtml + preprodSuiteHtml + preprodH7Html + threeGapsHtml;
+    const authPinHtml = authPin ? (() => {
+      const rows = [
+        { call: "deploy", note: "New contract (reader-7 and continuity-pin were not edited)", tx: authPin.deployTx, block: authPin.deployBlock || 626600, hash: "" },
+        { call: "handoff", note: "Maintenance committee: " + (authPin.committee?.length || 3) + " keys, threshold " + (authPin.committee?.threshold || 2), tx: authPin.handoffTx, block: 626607, hash: "" },
+        authPin.replace ? { call: "replace", note: "Seats " + (authPin.replace.seats || []).join(" & ") + " rotate verifier word", tx: authPin.replace.tx, block: authPin.replace.block, hash: authPin.replace.hash } : null,
+        authPin.record ? { call: "record", note: "Seats " + (authPin.record.seats || []).join(" & ") + " post-replace call (seat 2 did not sign replace)", tx: authPin.record.tx, block: authPin.record.block, hash: authPin.record.hash } : null,
+        authPin.bind ? { call: "bind", note: "Seats " + (authPin.bind.seats || []).join(" & ") + " store Keel digest " + short(authPin.bind.digest || "") + " and Cardano Preprod tx " + short(authPin.bind.spentTx || ""), tx: authPin.bind.tx, block: authPin.bind.block, hash: authPin.bind.hash } : null,
+      ].filter(Boolean);
+      return '<article class="card run" data-ev-group="auth-pin"><h3>Preview 2-of-3 authorized reader and continuity pin (auth-pin)</h3>' +
+        '<p class="small">Network: Midnight Preview · contract <span class="mono">' + esc(short(authPin.contract || "")) + '</span> · <code>evidence/auth-pin-preview.json</code>. <code>reader-7</code> (<span class="mono">' + esc(short(authPin.notEdited?.reader7 || "")) + '</span>) and <code>continuity-pin</code> (<span class="mono">' + esc(short(authPin.notEdited?.continuityPin || "")) + '</span>) were not edited and remain mechanism proofs. Not ML-DSA. Not an external audit. Not mainnet.</p>' +
+        '<div class="table-wrap"><table><thead><tr><th>Call</th><th>Identifier</th><th>Recorded</th><th>Live check</th></tr></thead><tbody>' +
+        rows.map((r) => {
+          const recCell = "block " + esc(String(r.block)) + (r.hash ? "<br>" + fingerprint(r.hash, "Copy full hash for auth-pin " + r.call) : "");
+          const btn = r.tx ? '<button type="button" class="btn btn--secondary btn--sm check" data-tx="' + esc(r.tx) + '" aria-label="Check this transaction: auth-pin ' + esc(r.call) + ', identifier ' + esc(r.tx.slice(0, 8)) + '…">Check this transaction</button><div class="checkOut" aria-live="polite"></div>' : "";
+          return "<tr><td><strong>" + esc(r.call) + '</strong><br><span class="small">' + esc(r.note) + '</span></td><td class="mono">' + esc(short(r.tx || "")) + "</td><td>" + recCell + "</td><td>" + btn + "</td></tr>";
+        }).join("") + "</tbody></table></div></article>";
+    })() : "";
+
+    const sideProbeHtml = sideProbe ? '<article class="card run" data-ev-group="side-probe"><h3>Preview token-1 side probe (separate contract burn)</h3>' +
+      '<p class="small">Network: Midnight Preview · side-probe contract <span class="mono">' + esc(short(sideProbe.contract_address || "")) + '</span> (deploy block ' + esc(String(sideProbe.block || 514537)) + ') · <code>evidence/side-probe-token1.json</code>. Original Preview <code>token-1</code> (<span class="mono">' + esc(short(sideProbe.original_contract || "")) + '</span>) still has no indexed burn; this side probe does not close Step 8B on <span class="mono">af84a5e8…</span>.</p>' +
+      '<div class="table-wrap"><table><thead><tr><th>Call</th><th>Identifier</th><th>Recorded</th><th>Live check</th></tr></thead><tbody>' +
+      (sideProbe.transactions || []).map((t) => {
+        const txId = t.tx || "";
+        const recCell = "block " + esc(String(t.block || "")) + (t.hash ? "<br>" + fingerprint(t.hash, "Copy full hash for side-probe " + (t.name || t.circuit)) : "");
+        const btn = txId ? '<button type="button" class="btn btn--secondary btn--sm check" data-tx="' + esc(txId) + '" aria-label="Check this transaction: side-probe ' + esc(t.name || t.circuit || "") + ', identifier ' + esc(txId.slice(0, 8)) + '…">Check this transaction</button><div class="checkOut" aria-live="polite"></div>' : "";
+        return "<tr><td><strong>" + esc(t.name || t.circuit || "") + '</strong> · <span class="small">' + esc(t.circuit || "") + '</span></td><td class="mono">' + esc(short(txId)) + "</td><td>" + recCell + "</td><td>" + btn + "</td></tr>";
+      }).join("") + "</tbody></table></div></article>" : "";
+
+    el.innerHTML = previewHtml + preprodSuiteHtml + preprodH7Html + threeGapsHtml + authPinHtml + sideProbeHtml;
     $$(".check", el).forEach((b) => b.addEventListener("click", () => checkRow(b)));
     applyEvidenceFilter();
   } catch (e) {
