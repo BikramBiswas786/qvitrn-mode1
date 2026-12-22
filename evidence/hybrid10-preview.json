@@ -1,0 +1,20 @@
+{
+  "profile": "hybrid-10",
+  "network": "preview",
+  "contract": "6228c686d6a284f6acc457eed580bacb8fa04d9fbf68a7e024c34ad125583a19",
+  "deployTx": "005a532bafb2b191a5a71e3e5fbef83396676eb0893486f27feacb04f5250720bc",
+  "handoffTx": "00ed9e7f126cf603a74a78b2b263bca0a08bbce1b6ef996aaa993c3307909fabe6",
+  "block": 656452,
+  "hash": "1152ee074790e68e7c6268093150c28f7a21f6edcb07ddedc3c65eec680dd978",
+  "committee": {
+    "length": 3,
+    "threshold": 2,
+    "counter": 1
+  },
+  "registerMinterBlock": 656516,
+  "registerHolderBlock": 656546,
+  "issued": true,
+  "balance": "25",
+  "rotated": true,
+  "note": "Issue of 25 rotated the Keccak commitment. The next witness was not stored, so this address was not used for the transfer. The saved registration secret no longer opens the minter."
+}

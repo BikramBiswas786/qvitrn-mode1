@@ -1,0 +1,21 @@
+{
+  "profile": "hybrid-10",
+  "network": "preview",
+  "contract": "0bece586f23c3354c74ca0cd6f7af29f2cbf720d18c2e2ff1951d0b4336459e3",
+  "deployTx": "007204ca729889abd8e2b1fe1ee8eb6c3e439986d55f3f8d17889c9c622767",
+  "handoffTx": "00ce6f7d3615230e91d7c2f6f287a8105091dd38a1456a9a889f804cfa8a9e0808",
+  "block": 656675,
+  "hash": "dcec0da426fd694cf48382062dab8a5aed9f815f4bc9d19630dd6e3f9e215c7b",
+  "committee": { "length": 3, "threshold": 2, "counter": 1 },
+  "registerMinterBlock": 656735,
+  "registerHolderBlock": 656762,
+  "issueBlock": 656852,
+  "transferBlock": 656881,
+  "minterBalance": "15",
+  "holderBalance": "10",
+  "issued": true,
+  "rotated": true,
+  "originalSecretOpens": false,
+  "currentSecretOpens": true,
+  "note": "Spend does not call ed25519Verify. Issue of 25 rotated the commitment. Transfer of 10 rotated it again. Holder holds 10. Minter holds 15. Committee was 2-of-3 before the issue."
+}

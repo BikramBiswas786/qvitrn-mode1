@@ -1,0 +1,78 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// hybrid-10. A small rotating fungible profile.
+// The spend opens the current Keccak-256 commitment and a different next one.
+// It does not call ed25519Verify. The account id is the hash.
+// Deploy only with a committee of length at least 3 and threshold at least 2,
+// before any issue. Compact 0.37.0 has no post-quantum maintenance signature.
+// The Compact proof is an elliptic-curve zk-SNARK.
+
+witness pqSecret(): Bytes<32>;
+witness nextSecret(): Bytes<32>;
+
+export ledger keyHash: Map<Bytes<32>, Bytes<32>>;
+export ledger balances: Map<Bytes<32>, Uint<64>>;
+export ledger minterAccount: Bytes<32>;
+
+constructor(minterAccountIn: Bytes<32>) {
+  assert(disclose(minterAccountIn) != pad(32, ""), "empty minter");
+  minterAccount = disclose(minterAccountIn);
+}
+
+export pure circuit keyOf(contractId: Bytes<32>, account: Bytes<32>, secret: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<4, Bytes<32>>>([pad(32, "qvitrn-hybrid-key10"), contractId, account, secret]);
+}
+
+export pure circuit accountOf(secret0: Bytes<32>): Bytes<32> {
+  return keccak256<Vector<2, Bytes<32>>>([pad(32, "qvitrn-account10"), secret0]);
+}
+
+export circuit register(account: Bytes<32>, keyHashIn: Bytes<32>): [] {
+  const here = disclose(kernel.self().bytes);
+  const accountPublic = disclose(account);
+  const keyPublic = disclose(keyHashIn);
+  assert(accountOf(pqSecret()) == accountPublic, "account id");
+  assert(!keyHash.member(accountPublic), "already registered");
+  assert(keyPublic != pad(32, ""), "empty key");
+  assert(keyOf(here, accountPublic, pqSecret()) == keyPublic, "pq rejected");
+  keyHash.insert(accountPublic, keyPublic);
+}
+
+export circuit spend(account: Bytes<32>, recipient: Bytes<32>, op: Bytes<32>, amount: Uint<64>, nextKey: Bytes<32>): [] {
+  const accountPublic = disclose(account);
+  const recipientPublic = disclose(recipient);
+  const opPublic = disclose(op);
+  const amountPublic = disclose(amount);
+  const nextKeyPublic = disclose(nextKey);
+  const here = disclose(kernel.self().bytes);
+  assert(keyHash.member(accountPublic), "not registered");
+  const current = keyHash.lookup(accountPublic);
+  assert(keyOf(here, accountPublic, pqSecret()) == current, "pq rejected");
+  assert(keyOf(here, accountPublic, nextSecret()) == nextKeyPublic, "next open");
+  assert(nextKeyPublic != current, "reused key");
+  assert(nextKeyPublic != pad(32, ""), "next key");
+  const issue = pad(32, "issue");
+  const transfer = pad(32, "transfer");
+  assert(opPublic == issue || opPublic == transfer, "op");
+  if (opPublic == issue) {
+    assert(accountPublic == minterAccount, "not minter");
+    assert(amountPublic > 0, "amount");
+    const held = balances.member(accountPublic) ? balances.lookup(accountPublic) : 0;
+    assert(held + amountPublic >= held, "overflow");
+    balances.insert(accountPublic, disclose((held + amountPublic) as Uint<64>));
+  }
+  if (opPublic == transfer) {
+    assert(amountPublic > 0, "amount");
+    assert(recipientPublic != accountPublic, "same account");
+    assert(keyHash.member(recipientPublic), "recipient key");
+    const held = balances.member(accountPublic) ? balances.lookup(accountPublic) : 0;
+    assert(amountPublic <= held, "balance");
+    const dest = balances.member(recipientPublic) ? balances.lookup(recipientPublic) : 0;
+    assert(dest + amountPublic >= dest, "overflow");
+    balances.insert(accountPublic, disclose((held - amountPublic) as Uint<64>));
+    balances.insert(recipientPublic, disclose((dest + amountPublic) as Uint<64>));
+  }
+  keyHash.insert(accountPublic, disclose(nextKeyPublic));
+}
