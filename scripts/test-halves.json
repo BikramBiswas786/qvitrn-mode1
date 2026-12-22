@@ -10,6 +10,7 @@
     "scripts/hybrid5/seed-chain.test.mjs",
     "scripts/hybrid5/profile.test.mjs",
     "scripts/hybrid6-source.test.mjs",
+    "scripts/hybrid9-source.test.mjs",
     "scripts/hybrid7-source.test.mjs",
     "scripts/exit-1-source.test.mjs",
     "scripts/exit1-committee-public.test.mjs",
