@@ -1,6 +1,6 @@
 # hybrid-9
 
-Not deployed. Not an edit of hybrid-6 `58cd0ce8…`, token-1, nft-1, sft-et-1, or fungible-1.
+Preview `9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e`. Deploy block 654042. Committee handed to 2-of-3 at block 654071, before any issue. Not an edit of hybrid-6 `58cd0ce8…`, token-1, nft-1, sft-et-1, or fungible-1.
 
 ## What this closes on our side
 
