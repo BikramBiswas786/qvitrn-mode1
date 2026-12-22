@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-22",
+  "purpose": "Preview fee wallet for a hybrid-9 deploy. Not a contract key. Not an edit of any deployed address.",
+  "network": "preview",
+  "unshieldedAddress": "mn_addr_preview17ms425dlv3aq6mcw6fv5wmqppsr40qh6yprzshnq830t049hcc4s0phavg",
+  "faucet": "https://faucet.preview.midnight.network/",
+  "file": "mode 0600 at ~/.qvitrn/hybrid9-preview.json. The seed is not in this file.",
+  "next": "Fund this address. Then set a 2-of-3 committee before any creating operation. hybrid9:deploy-gate exits 0 only for length >= 3 and threshold >= 2."
+}
