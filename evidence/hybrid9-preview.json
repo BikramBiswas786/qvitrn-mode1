@@ -1,0 +1,18 @@
+{
+  "profile": "hybrid-9",
+  "network": "preview",
+  "contract": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e",
+  "deployTx": "00fde26dcc1cadc4738d63f99ef6abf70e9216688602aa2a156f5d1ce511046143",
+  "handoffTx": "0054559828bed998c2787d9b15ada77633f2fd6226a63f60cd949f0dd3b353fa39",
+  "handoffHash": "7dc3b4ec192355b3db7392531eade183fd0ad4548d56a4437620b2eec604f21b",
+  "handoffBlock": 654071,
+  "indexerHash": "19e2a41f30c410a143e7f9f0e2b1b030ecc3004cb2860c52e592c539311e2728",
+  "block": 654042,
+  "committee": {
+    "length": 3,
+    "threshold": 2,
+    "counter": 1
+  },
+  "issued": false,
+  "claims": "New address. Rotating spend. Committee is 2-of-3 before any creating operation. Committee keys are classical. Not an edit of hybrid-6 or the four asset profiles. Not an audit. Not mainnet. Not post-quantum end to end."
+}
