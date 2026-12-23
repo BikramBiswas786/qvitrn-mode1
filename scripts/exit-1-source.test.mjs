@@ -50,3 +50,45 @@ test("admit does not read another contract and issue stays on the minter account
   assert.match(exit1, /recipientPublic != accountPublic, "same account"/);
   assert.match(exit1, /held \+ amountPublic >= held, "overflow"/);
 });
+
+test("admit is keyed by receipt id, not by account, and does not move value", () => {
+  const admit = exit1.slice(exit1.indexOf("export circuit admit("), exit1.indexOf("export circuit bindKeel"));
+  const issue = exit1.slice(exit1.indexOf("export circuit issue("), exit1.indexOf("export circuit transfer("));
+  assert.match(admit, /admitted\.member\(receipt\), "replay"/);
+  assert.match(admit, /admitted\.insert\(receipt, disclose\(accountPublic\)\)/);
+  assert.doesNotMatch(admit, /admitted\.member\(accountPublic\)/);
+  assert.doesNotMatch(admit, /balances\.insert/);
+  assert.doesNotMatch(issue, /admitted/);
+  assert.doesNotMatch(issue, /admitId/);
+  assert.doesNotMatch(exit1, /export circuit burn/);
+  assert.doesNotMatch(exit1, /export circuit freeze/);
+  assert.match(exit1, /It does not move a balance/);
+  assert.match(exit1, /Not a hybrid profile/);
+  assert.match(exit1, /not that bytecode/);
+});
+
+test("two assets on one account are two receipt ids, and the same inputs replay", () => {
+  const account = new Uint8Array(32).fill(0x21);
+  const destination = new Uint8Array(32).fill(0x22);
+  const commitment = new Uint8Array(32).fill(0x23);
+  const assetA = pad32("fungible");
+  const assetB = pad32("nft");
+  const tokenA = new Uint8Array(32);
+  const tokenB = new Uint8Array(32).fill(0x44);
+  const id = (asset, token) =>
+    keccak_256(
+      Buffer.concat([
+        pad32("qvitrn-hybrid-exit7"),
+        account,
+        destination,
+        commitment,
+        asset,
+        token,
+      ]),
+    );
+  const first = id(assetA, tokenA);
+  const second = id(assetB, tokenB);
+  assert.equal(first.length, 32);
+  assert.notDeepEqual(Buffer.from(first), Buffer.from(second));
+  assert.deepEqual(Buffer.from(first), Buffer.from(id(assetA, tokenA)));
+});
