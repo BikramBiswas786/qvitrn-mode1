@@ -2,9 +2,13 @@
 
 This is the holder and issuer path. It is not a chain upgrade, not CIP-0206, and not an on-chain ML-DSA check.
 
-exit-1 is a **hash-lock profile**. It is not a hybrid. Hybrid, in this repo, means a spend that checks the Keccak-256 commitment **and** Ed25519. hybrid-7 does that. exit-1 does not. A hash-only route is the weakest spend path on an asset that also has one: do not present exit-1 as hybrid, and do not point a hybrid-7 balance at it until the holder has already exited.
+exit-1 is a **hash-lock profile**. It is not a hybrid. Hybrid, in this repo, means a spend that checks the Keccak-256 commitment **and** Ed25519.
 
-This tree does not contain a `qvitrn-hybrid-9.compact` or `qvitrn-hybrid-10.compact`. Do not describe a file that is not here as the both-checks profile. hybrid-7 is that profile today.
+- hybrid-7 does both, and it can replace its verifier under a 2-of-3 committee.
+- hybrid-9 (`contracts/qvitrn-hybrid-9.compact`) does both and rotates the Keccak commitment. Same account formula as hybrid-7 (`qvitrn-account-seed4` / `qvitrn-account4`). Key domain `qvitrn-hybrid-key9`, so a hybrid-7 commitment does not spend it. Preview `9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e`, deploy block 654042, 2-of-3 handoff block 654071, **before any issue**. `evidence/hybrid9-preview.json` records `issued: false`. Register, issue, and spend have not been indexed on that address.
+- hybrid-10 (`contracts/qvitrn-hybrid-10.compact`) rotates and does **not** check Ed25519. Account domain `qvitrn-account10`, not the hybrid-7 account id. It is a hash-only profile. Do not call it hybrid. Preview `0bece586f23c3354c74ca0cd6f7af29f2cbf720d18c2e2ff1951d0b4336459e3` indexed issue of 25 (block 656852) and transfer of 10 (block 656881): minter 15, holder 10, and the registration secret no longer opens the minter. An earlier address `6228c686…` was abandoned because the next witness was not stored. That is the backup failure, already observed.
+
+If Ed25519 verification stops being accepted, hybrid-7 and hybrid-9 spends stop, because both checks are required. exit-1 spends do not stop, and they also do not have the classical signature. That is the cover rule: the asset is only as safe as the weakest route that can still spend it. A hash-only route next to a hybrid route is the weak route. Do not add hybrid-10, or exit-1, as a second spend path on the same coins.
 
 ## What stays
 
@@ -65,6 +69,8 @@ What the circuit checks, and what is left if the Ed25519 check is gone. "Dropped
 | bindKeel | exit-1 | Minter Keccak, once | Already no Ed25519 | public digest only. Not a bridge |
 | burn | exit-1 | none | — | **Dropped.** hybrid-7 exit is the burn-shaped path, and it stays on hybrid-7 |
 | freeze | exit-1 | none | — | **Dropped.** No freeze circuit |
+| register, spend | hybrid-9 | Keccak, a different next commitment, and Ed25519 | Spend stops. Both are required. | Not indexed. Committee is set. No issue on `9b7d97f6…` |
+| register, issue, transfer | hybrid-10 | Keccak and a different next commitment. No Ed25519 | Already the case. This is the weak route. | Indexed. Issue 25, transfer 10, balances 15 and 10. Not a hybrid |
 
 hybrid-7 already keys `exitReceipt` by receipt id, so two assets can exit there. The one-receipt bug was only exit-1's `admitted` map. The indexed exit-1 address still has it.
 
@@ -75,6 +81,7 @@ token-1, nft-1, sft-et-1, and fungible-1 do not gain an exit-1 route by this fil
 - token-1 `authorizeMigration` sets a flag. It does not move a balance.
 - token-1 `issue`, `transfer`, and `burn` open on the Keccak preimage. The word `ed25519` on those paths is a label, not `ed25519Verify`, except `authorizeMigration` and `register`, which do verify Ed25519.
 - A holder of those assets stays on that contract, or trusts a minter to `issue` a new balance on a later profile. There is no silent migration onto exit-1 or hybrid-7.
+- hybrid-9 uses the same account id as hybrid-7 and a different key domain. It has no `admit` circuit and no indexed issue. Moving a hybrid-7 balance onto it is still an exit on hybrid-7 plus a minter issue the holder must trust. It is not an automatic route, and it does not survive the day Ed25519 stops verifying.
 
 ## Lost material
 
@@ -94,7 +101,8 @@ A master seed that derives every spend secret from the account and a counter wil
 - A profile meant to survive a proof-system or signature change with one key, two keys, or an empty committee. `node scripts/surviving-deploy-gate.mjs` is the check the tests call: hybrid-7, exit-1, and token-1 require three keys at threshold two.
 - Hybrid-6, or any other empty committee, as if it could take a new verifier later. It cannot. The gate accepts it only when the caller sets `locked`.
 - An edit of Mode 1, Mode 2, hybrid-6, or a live hybrid-7 address. Those stay as deployed. The way out is a new profile plus the exit receipt.
-- A hash-only profile under a hybrid name.
+- A hash-only profile under a hybrid name. hybrid-10 is the example already deployed. Call it hash-only.
+- hybrid-9 as if register, issue, and spend were already indexed. They are not. The address and the 2-of-3 handoff are indexed. The creating calls are not.
 
 ## What this does not do
 
