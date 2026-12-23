@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-23",
+  "compiler": "compact 0.37.0",
+  "host": "GitHub-hosted ubuntu-latest, MemTotal ~16,366,600 kB, SwapTotal ~19,922,936 kB",
+  "question": "Does keygen finish for a Lamport-Keccak one-time relation past the 4 GiB wall?",
+  "not_claimed": [
+    "not a committee",
+    "does not replace Midnight ledger Schnorr on VerifierKeyInsert",
+    "not a proof transcript",
+    "not deployed",
+    "not end-to-end post-quantum",
+    "proof wrapper is still an elliptic-curve zk-SNARK",
+    "below 128 message bits is a capacity test only"
+  ],
+  "prior_4gib": {
+    "source": "docs/wots-maint-rounds.json",
+    "48": "killed near 3.7 GiB, prover empty",
+    "64": "killed near 3.7 GiB, prover empty",
+    "128": "not run"
+  },
+  "rounds": [
+    {
+      "bits": 48,
+      "run": 51402953467,
+      "rc": 0,
+      "wall_seconds": 364,
+      "peak_rss_kb": 4978868,
+      "prover_bytes": 704679759,
+      "key_dir_bytes": 704922368,
+      "host_mem_kb": 16366600
+    },
+    {
+      "bits": 64,
+      "run": 51402959884,
+      "rc": 0,
+      "wall_seconds": 300,
+      "peak_rss_kb": 4979244,
+      "prover_bytes": 704690868,
+      "key_dir_bytes": 704999510,
+      "host_mem_kb": 16077508
+    },
+    {
+      "bits": 96,
+      "run": 51403428439,
+      "rc": 0,
+      "wall_seconds": 1174,
+      "peak_rss_kb": 9943912,
+      "prover_bytes": 1409356368,
+      "key_dir_bytes": 1409797723,
+      "host_mem_kb": 16366604
+    },
+    {
+      "bits": 128,
+      "run": 51402977272,
+      "rc": 0,
+      "wall_seconds": 1332,
+      "peak_rss_kb": 9944272,
+      "prover_bytes": 1409379031,
+      "key_dir_bytes": 1409955503,
+      "host_mem_kb": 16366596
+    }
+  ],
+  "stuck": [
+    "This is keygen. A node has not checked a proof of this relation.",
+    "The ledger still accepts only Schnorr for VerifierKeyInsert.",
+    "A 128-bit prefix is the first width worth discussing as a capacity result. It is still not a maintenance key."
+  ]
+}
