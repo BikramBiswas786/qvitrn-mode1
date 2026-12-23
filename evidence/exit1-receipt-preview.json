@@ -7,8 +7,17 @@
   "deployHash": "559c83c09f4576ef4e8fa3ca0caf616c15432437d3c3e361c70a04b15806ba51",
   "deployBlock": 662676,
   "handoffTx": "000d97002ed26fef558c9d7cc0e04c4d682c730cecd2bd5d7301dee0b9e18180b9",
-  "committee": { "length": 3, "threshold": 2 },
-  "registerTx": null,
-  "bindTx": null,
-  "claims": "Receipt-keyed admit. 2-of-3 before any creating call. Not the indexed 3f2287d2 bytecode. Not ML-DSA. Not a bridge. Not mainnet."
+  "committee": {
+    "length": 3,
+    "threshold": 2
+  },
+  "registerTx": "008bd0883f1168a773a41bda2730725eae6801f8bd34f7a9edd2efbe23dfe00805",
+  "bindTx": "00cc8283bb45fee1c2abf22e10178194c35399c752edea3c1b54173b26657bf93c",
+  "claims": "Receipt-keyed admit. 2-of-3 before any creating call. Register indexed at block 664364. bindKeel indexed at block 664428 with the same public Keel digest as the older exit-1. Not the indexed 3f2287d2 bytecode. Not ML-DSA. Not a bridge. Not mainnet. Hash-lock, not hybrid.",
+  "registerBlock": 664364,
+  "registerHash": "2a89a5a603dd44aff4084dafdc20136d383aa6aa1ae64bd29c74c4024c2b776b",
+  "updated": "2026-12-23T08:33:01.469Z",
+  "bindBlock": 664428,
+  "bindHash": "8e01ccc838d97cf7ece62f6ea67c2afb052114881bfe3ff7535530f648408e41",
+  "keelDigest": "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f"
 }

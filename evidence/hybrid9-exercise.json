@@ -31,12 +31,40 @@
       "tx": "009eca651acf8898cb8bc242c5b46592bb4f6c00fe5f3def2ede0be478b872db63",
       "block": 663828,
       "hash": "3fc00f8dd2a36af197b8291a33df2a3399244ef731fc1ff982171a7da7a4301c"
+    },
+    "nft-mint": {
+      "tx": "00ea30ac6bcb14d8c847322d3cf263e6216878c5a0a1e15ca7e1a72f4e37ee1b1b",
+      "block": 664578,
+      "hash": "f2f6d962b833a02cee38350c2231d8e8c205aee033394fe75b449a1feb8b9503"
     }
   },
-  "claims": "Both checks: Keccak-256 commitment and Ed25519. Issue rotated the commitment. Register-holder indexed at block 663758. Transfer of 10 indexed at block 663828 and rotated the commitment. After transfer the minter balance is 15 and the holder balance is 10. Committee was 2-of-3 before the issue. Not an audit. Not mainnet. Not end-to-end post-quantum. Committee keys remain classical.",
+  "claims": "Both checks: Keccak-256 commitment and Ed25519. Issue rotated the commitment. Register-holder indexed at block 663758. Transfer of 10 indexed at block 663828 and rotated the commitment. nft-mint indexed at block 664578. After transfer the minter balance is 15 and the holder balance is 10. Committee was 2-of-3 before the issue. Not an audit. Not mainnet. Not end-to-end post-quantum. Committee keys remain classical.",
+  "rejections": {
+    "wrong-secret": {
+      "where": "circuit, before a proof exists",
+      "result": "failed assert: pq rejected",
+      "submitted": false,
+      "note": "A spend built with a secret that does not open the current commitment is refused by the circuit. No unproven transaction is produced. State is unchanged. This is also the stale-commitment case."
+    },
+    "replay": {
+      "where": "node",
+      "code": 244,
+      "name": "ReplayProtectionViolation::IntentAlreadyExists",
+      "of": "00ea30ac6bcb14d8c847322d3cf263e6216878c5a0a1e15ca7e1a72f4e37ee1b1b",
+      "submitted": false,
+      "note": "The already-indexed nft-mint proven bytes were balanced and resubmitted. The node rejected them. State is unchanged."
+    },
+    "expired-ttl": {
+      "where": "node",
+      "code": 228,
+      "name": "TransactionApplication::IntentTtlExpired",
+      "submitted": false,
+      "note": "An earlier proven transfer sat past its intent TTL and was rejected on submit. State is unchanged."
+    }
+  },
   "reads": {
     "minterBalance": "15",
     "holderBalance": "10"
   },
-  "updated": "2026-12-23T07:27:37.900Z"
+  "updated": "2026-12-23T08:49:27.206Z"
 }
