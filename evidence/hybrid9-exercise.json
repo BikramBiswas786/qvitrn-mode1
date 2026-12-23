@@ -2,7 +2,11 @@
   "profile": "hybrid-9",
   "network": "preview",
   "contract": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e",
-  "committee": { "length": 3, "threshold": 2, "setBeforeIssue": true },
+  "committee": {
+    "length": 3,
+    "threshold": 2,
+    "setBeforeIssue": true
+  },
   "steps": {
     "register-minter": {
       "tx": "00d49a33b3ed924193c694e2e47605c75f135fbeb42c1987ffe9e6c8a2510ace08",
@@ -17,7 +21,22 @@
       "entryPoint": "spend",
       "op": "issue",
       "amount": 25
+    },
+    "register-holder": {
+      "tx": "0038212fd091235cfa65fdf3dca47d0066a582d6035a0ff0d448345b7166bc4c70",
+      "block": 663758,
+      "hash": "16602f7c3880cf3b435945bb74207c71d9ac1582ccdf72ceabd9c5031a683632"
+    },
+    "transfer": {
+      "tx": "009eca651acf8898cb8bc242c5b46592bb4f6c00fe5f3def2ede0be478b872db63",
+      "block": 663828,
+      "hash": "3fc00f8dd2a36af197b8291a33df2a3399244ef731fc1ff982171a7da7a4301c"
     }
   },
-  "claims": "Both checks: Keccak-256 commitment and Ed25519. Issue rotated the commitment. Committee was 2-of-3 before this issue. Not an audit. Not mainnet. Not end-to-end post-quantum."
+  "claims": "Both checks: Keccak-256 commitment and Ed25519. Issue rotated the commitment. Register-holder indexed at block 663758. Transfer of 10 indexed at block 663828 and rotated the commitment. After transfer the minter balance is 15 and the holder balance is 10. Committee was 2-of-3 before the issue. Not an audit. Not mainnet. Not end-to-end post-quantum. Committee keys remain classical.",
+  "reads": {
+    "minterBalance": "15",
+    "holderBalance": "10"
+  },
+  "updated": "2026-12-23T07:27:37.900Z"
 }
