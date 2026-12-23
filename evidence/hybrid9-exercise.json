@@ -1,0 +1,23 @@
+{
+  "profile": "hybrid-9",
+  "network": "preview",
+  "contract": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e",
+  "committee": { "length": 3, "threshold": 2, "setBeforeIssue": true },
+  "steps": {
+    "register-minter": {
+      "tx": "00d49a33b3ed924193c694e2e47605c75f135fbeb42c1987ffe9e6c8a2510ace08",
+      "hash": "b39e74586be27ab959d021c590bbffc023af298874fa12d0710a46f0b055804c",
+      "block": 662602,
+      "entryPoint": "register"
+    },
+    "issue": {
+      "tx": "00a8abcd4cee7a44999d4a451928e9946c14d9c49666aaafca5cb2b71e8e2289b2",
+      "hash": "da90b2e25ce698311d281884b455f07f4874b5daced44d490ce34916ee452b50",
+      "block": 662858,
+      "entryPoint": "spend",
+      "op": "issue",
+      "amount": 25
+    }
+  },
+  "claims": "Both checks: Keccak-256 commitment and Ed25519. Issue rotated the commitment. Committee was 2-of-3 before this issue. Not an audit. Not mainnet. Not end-to-end post-quantum."
+}

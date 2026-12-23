@@ -7,6 +7,8 @@ import { randomBytes } from "node:crypto";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 import { createUnprovenCallTx } from "@midnightntwrk/midnight-js-contracts";
+import { ContractState } from "@midnightntwrk/ledger-v9";
+import * as ocrt from "@midnightntwrk/onchain-runtime-v4";
 import { REPO_ROOT } from "./tester/wallet-file.mjs";
 import { previewConfigFromEnv } from "./tester/preview.mjs";
 import { openWallet, contractProviders, indexerLookup, log, idOf, balances, sleep } from "./tester/midnight.mjs";
@@ -103,9 +105,11 @@ const stored = providers.privateStateProvider.forContract(address);
 if (!(await stored.get("hybrid9"))) await stored.set("hybrid9", {});
 
 async function readAccount(account) {
-  const state = await providers.publicDataProvider.queryContractState(address);
-  if (!state) return null;
-  const view = ledger(state.data);
+  const read = await providers.publicDataProvider.queryContractState(address);
+  if (!read?.contractState?.deserialize) return null;
+  const decoded = read.contractState.deserialize({ v9: ContractState });
+  const charged = new ocrt.ChargedState(ocrt.StateValue.decode(decoded.data.state.encode()));
+  const view = ledger(charged);
   return {
     registered: Boolean(view.keyHash.member(account)),
     key: view.keyHash.member(account) ? hexOf(view.keyHash.lookup(account)) : null,

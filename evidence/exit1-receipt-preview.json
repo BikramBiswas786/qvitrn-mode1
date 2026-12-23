@@ -1,0 +1,14 @@
+{
+  "profile": "exit-1",
+  "network": "preview",
+  "note": "New deploy of the receipt-id source. Not an edit of 3f2287d2. admit is keyed by receipt id. Hash-lock, not hybrid.",
+  "contract": "97f47baf09d551ef20ee5c69cb706eac80d164db2729a426cd1ea36e947a97ce",
+  "deployTx": "00d29514d253a837fc51ac4c10423a8a5e318223eeea29279084f229e8d4ef2dc3",
+  "deployHash": "559c83c09f4576ef4e8fa3ca0caf616c15432437d3c3e361c70a04b15806ba51",
+  "deployBlock": 662676,
+  "handoffTx": "000d97002ed26fef558c9d7cc0e04c4d682c730cecd2bd5d7301dee0b9e18180b9",
+  "committee": { "length": 3, "threshold": 2 },
+  "registerTx": null,
+  "bindTx": null,
+  "claims": "Receipt-keyed admit. 2-of-3 before any creating call. Not the indexed 3f2287d2 bytecode. Not ML-DSA. Not a bridge. Not mainnet."
+}
