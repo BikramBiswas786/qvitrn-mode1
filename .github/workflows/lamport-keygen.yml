@@ -1,0 +1,90 @@
+name: lamport keygen measure
+# Keygen only. No wallet. No deploy. No proof server.
+# Records k, peak RSS, prover size, and time for a Lamport-Keccak
+# one-time relation at the requested bit width.
+# This is a capacity measurement. It is not a committee and not a spend.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type measure
+        required: true
+        default: ""
+      bits:
+        description: 48, 64, 96, or 128
+        required: true
+        default: "48"
+permissions:
+  contents: read
+  actions: write
+jobs:
+  measure:
+    if: ${{ inputs.confirm == 'measure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: swap
+        run: |
+          sudo fallocate -l 16G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          free -h
+          grep -E 'MemTotal|SwapTotal' /proc/meminfo
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: generate and keygen
+        env:
+          BITS: ${{ inputs.bits }}
+        run: |
+          set -euo pipefail
+          case "$BITS" in
+            48|64|96|128) ;;
+            *) echo "refused bits"; exit 1 ;;
+          esac
+          node scripts/gen-wots-maint.mjs "$BITS" "/tmp/wots-${BITS}.compact"
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact --version
+          mkdir -p "/tmp/managed-${BITS}"
+          # Sample RSS of the compact process while it runs.
+          (
+            while true; do
+              date +%s > /tmp/rss-tick
+              ps -eo rss,cmd --no-headers | awk '/compact|zkir/ {print $1}' | sort -n | tail -1 >> /tmp/rss-samples
+              sleep 2
+            done
+          ) &
+          SAMPLER=$!
+          START=$(date +%s)
+          set +e
+          /usr/bin/time -v compact compile "/tmp/wots-${BITS}.compact" "/tmp/managed-${BITS}" > /tmp/compile.log 2>&1
+          RC=$?
+          set -e
+          END=$(date +%s)
+          kill "$SAMPLER" 2>/dev/null || true
+          wait "$SAMPLER" 2>/dev/null || true
+          PEAK=$(awk 'BEGIN{m=0} {if($1+0>m) m=$1+0} END{print m}' /tmp/rss-samples 2>/dev/null || echo 0)
+          PROVER=$(find "/tmp/managed-${BITS}" -name 'prover*.bin' -o -name '*.prover' 2>/dev/null | head -1)
+          PROVER_BYTES=0
+          if [ -n "${PROVER:-}" ] && [ -f "$PROVER" ]; then PROVER_BYTES=$(wc -c < "$PROVER"); fi
+          KEY_DIR_BYTES=$(du -sb "/tmp/managed-${BITS}" 2>/dev/null | awk '{print $1}' || echo 0)
+          echo "bits=$BITS" | tee /tmp/result.txt
+          echo "rc=$RC" | tee -a /tmp/result.txt
+          echo "seconds=$((END-START))" | tee -a /tmp/result.txt
+          echo "peak_rss_kb=$PEAK" | tee -a /tmp/result.txt
+          echo "prover_bytes=$PROVER_BYTES" | tee -a /tmp/result.txt
+          echo "key_dir_bytes=$KEY_DIR_BYTES" | tee -a /tmp/result.txt
+          echo "host_mem=$(grep MemTotal /proc/meminfo)" | tee -a /tmp/result.txt
+          echo "host_swap=$(grep SwapTotal /proc/meminfo)" | tee -a /tmp/result.txt
+          tail -40 /tmp/compile.log | tee -a /tmp/result.txt
+          cat /tmp/result.txt
+          # Do not fail the job on a killed keygen. The measurement is the result.
+          exit 0
+      - name: upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lamport-${{ inputs.bits }}
+          path: /tmp/result.txt
+          retention-days: 7
