@@ -13,11 +13,16 @@
   },
   "registerTx": "008bd0883f1168a773a41bda2730725eae6801f8bd34f7a9edd2efbe23dfe00805",
   "bindTx": "00cc8283bb45fee1c2abf22e10178194c35399c752edea3c1b54173b26657bf93c",
-  "claims": "Receipt-keyed admit. 2-of-3 before any creating call. Register indexed at block 664364. bindKeel indexed at block 664428 with the same public Keel digest as the older exit-1. Not the indexed 3f2287d2 bytecode. Not ML-DSA. Not a bridge. Not mainnet. Hash-lock, not hybrid.",
+  "claims": "Receipt-keyed admit. 2-of-3 before any creating call. Register indexed at block 664364. bindKeel indexed at block 664428 with the same public Keel digest as the older exit-1. admit indexed at block 668194, receipt 26ffbbf2\u2026. Stores the receipt id and writes no balance. Not the indexed 3f2287d2 bytecode. Not ML-DSA. Not a bridge. Not mainnet. Hash-lock, not hybrid.",
   "registerBlock": 664364,
   "registerHash": "2a89a5a603dd44aff4084dafdc20136d383aa6aa1ae64bd29c74c4024c2b776b",
-  "updated": "2026-12-23T08:33:01.469Z",
+  "updated": "2026-12-23T15:23:19.868Z",
   "bindBlock": 664428,
   "bindHash": "8e01ccc838d97cf7ece62f6ea67c2afb052114881bfe3ff7535530f648408e41",
-  "keelDigest": "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f"
+  "keelDigest": "faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f",
+  "admitTx": "00f91df10b7702d877329918b8b826cf35fe6233f889c133b03a6286b247a54caa",
+  "admitBlock": 668194,
+  "admitHash": "6651a159e0b01b25ec1af6fd346fc1357701ca1c1d8c51fd635b0cb13b57c6fd",
+  "admitReceipt": "26ffbbf2680dc01869d8d637e87af68d3a465adab7703d4a5a789e7ae837bd0f",
+  "admitNote": "Public receipt fields. Not a hybrid-7 exit. admit does not move value. The checker and a later issue are trusted for any credit."
 }
