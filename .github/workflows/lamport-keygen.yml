@@ -35,6 +35,7 @@ jobs:
       - name: generate and keygen
         env:
           BITS: ${{ inputs.bits }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           case "$BITS" in
