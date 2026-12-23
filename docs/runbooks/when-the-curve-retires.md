@@ -5,7 +5,7 @@ This is the holder and issuer path. It is not a chain upgrade, not CIP-0206, and
 exit-1 is a **hash-lock profile**. It is not a hybrid. Hybrid, in this repo, means a spend that checks the Keccak-256 commitment **and** Ed25519.
 
 - hybrid-7 does both, and it can replace its verifier under a 2-of-3 committee.
-- hybrid-9 (`contracts/qvitrn-hybrid-9.compact`) does both and rotates the Keccak commitment. Same account formula as hybrid-7 (`qvitrn-account-seed4` / `qvitrn-account4`). Key domain `qvitrn-hybrid-key9`, so a hybrid-7 commitment does not spend it. Preview `9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e`, deploy block 654042, 2-of-3 handoff block 654071, **before any issue**. `evidence/hybrid9-preview.json` records `issued: false`. Register, issue, and spend have not been indexed on that address.
+- hybrid-9 (`contracts/qvitrn-hybrid-9.compact`) does both and rotates the Keccak commitment. Same account formula as hybrid-7 (`qvitrn-account-seed4` / `qvitrn-account4`). Key domain `qvitrn-hybrid-key9`, so a hybrid-7 commitment does not spend it. Preview `9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e`, deploy block 654042, 2-of-3 handoff block 654071, **before any issue**. `evidence/hybrid9-exercise.json` records the later creating calls: register-minter block 662602, issue of 25 block 662858, register-holder block 663758, transfer of 10 block 663828 (minter 15, holder 10, commitment rotated), nft-mint block 664578. A wrong secret is refused by the circuit (`pq rejected`) before a proof exists. A replay of the indexed nft-mint was refused by the node as 244. An expired intent was refused as 228. None of those refusals changed state.
 - hybrid-10 (`contracts/qvitrn-hybrid-10.compact`) rotates and does **not** check Ed25519. Account domain `qvitrn-account10`, not the hybrid-7 account id. It is a hash-only profile. Do not call it hybrid. Preview `0bece586f23c3354c74ca0cd6f7af29f2cbf720d18c2e2ff1951d0b4336459e3` indexed issue of 25 (block 656852) and transfer of 10 (block 656881): minter 15, holder 10, and the registration secret no longer opens the minter. An earlier address `6228c686…` was abandoned because the next witness was not stored. That is the backup failure, already observed.
 
 If Ed25519 verification stops being accepted, hybrid-7 and hybrid-9 spends stop, because both checks are required. exit-1 spends do not stop, and they also do not have the classical signature. That is the cover rule: the asset is only as safe as the weakest route that can still spend it. A hash-only route next to a hybrid route is the weak route. Do not add hybrid-10, or exit-1, as a second spend path on the same coins.
@@ -29,9 +29,9 @@ The deadline is operational:
 
 ## What a live hybrid-7 holder does
 
-The indexed exit contract on Midnight Preview is `3f2287d297fd78526404362eefdc186b7805797a5b55f13b9e67e80b38f7afbd`. Deploy block 610915. Maintenance authority is 2-of-3, counter 1. Evidence is [evidence/exit1-preview.json](../../evidence/exit1-preview.json).
+The indexed exit that still keys `admitted` on the **account** is `3f2287d297fd78526404362eefdc186b7805797a5b55f13b9e67e80b38f7afbd`. Deploy block 610915. One account can store only one receipt there. Evidence is [evidence/exit1-preview.json](../../evidence/exit1-preview.json).
 
-That indexed bytecode keyed `admitted` on the **account**. One account can store only one receipt there. The source in this tree now keys `admitted` on the **receipt id** and rejects a replay of that id. The source is not the indexed bytecode. A second asset on the live address is still refused until a new exit-1 deploy.
+The receipt-id source is a **new** Preview contract, not an edit of that address: `97f47baf09d551ef20ee5c69cb706eac80d164db2729a426cd1ea36e947a97ce`. Deploy `00d29514…` block 662676. 2-of-3 handoff `000d9700…`. Register `008bd088…` block 664364. `bindKeel` `00cc8283…` block 664428 stored the same public digest `faaffac2408b90269b4b997cbaefc5e255271aa2a376858d9242cc0c318f260f`. Evidence is [evidence/exit1-receipt-preview.json](../../evidence/exit1-receipt-preview.json). `admit` itself has not been indexed on `97f47baf…`. The source keys `admitted` on the receipt id and rejects a replay of that id. A second asset on the old address `3f2287d2…` is still refused.
 
 1. Stay on hybrid-7 while the Ed25519 gate is still accepted. The hash lock is already required on every spend and on `exit`.
 2. Exit the asset on hybrid-7. The exit is holder-signed. Fungible: the whole balance is set to zero. NFT and data: the item is locked to the `qvitrn-exited` sentinel. SFT: that lot is set to zero. It writes `exitReceipt[receipt]`. It does not credit another contract.
@@ -69,7 +69,7 @@ What the circuit checks, and what is left if the Ed25519 check is gone. "Dropped
 | bindKeel | exit-1 | Minter Keccak, once | Already no Ed25519 | public digest only. Not a bridge |
 | burn | exit-1 | none | — | **Dropped.** hybrid-7 exit is the burn-shaped path, and it stays on hybrid-7 |
 | freeze | exit-1 | none | — | **Dropped.** No freeze circuit |
-| register, spend | hybrid-9 | Keccak, a different next commitment, and Ed25519 | Spend stops. Both are required. | Not indexed. Committee is set. No issue on `9b7d97f6…` |
+| register, spend | hybrid-9 | Keccak, a different next commitment, and Ed25519 | Spend stops. Both are required. | Indexed. Register-minter 662602, issue 25 at 662858, transfer 10 at 663828 (minter 15 / holder 10), nft-mint 664578. Committee was 2-of-3 before the issue. |
 | register, issue, transfer | hybrid-10 | Keccak and a different next commitment. No Ed25519 | Already the case. This is the weak route. | Indexed. Issue 25, transfer 10, balances 15 and 10. Not a hybrid |
 
 hybrid-7 already keys `exitReceipt` by receipt id, so two assets can exit there. The one-receipt bug was only exit-1's `admitted` map. The indexed exit-1 address still has it.
@@ -81,7 +81,7 @@ token-1, nft-1, sft-et-1, and fungible-1 do not gain an exit-1 route by this fil
 - token-1 `authorizeMigration` sets a flag. It does not move a balance.
 - token-1 `issue`, `transfer`, and `burn` open on the Keccak preimage. The word `ed25519` on those paths is a label, not `ed25519Verify`, except `authorizeMigration` and `register`, which do verify Ed25519.
 - A holder of those assets stays on that contract, or trusts a minter to `issue` a new balance on a later profile. There is no silent migration onto exit-1 or hybrid-7.
-- hybrid-9 uses the same account id as hybrid-7 and a different key domain. It has no `admit` circuit and no indexed issue. Moving a hybrid-7 balance onto it is still an exit on hybrid-7 plus a minter issue the holder must trust. It is not an automatic route, and it does not survive the day Ed25519 stops verifying.
+- hybrid-9 uses the same account id as hybrid-7 and a different key domain. It now has an indexed issue and transfer on `9b7d97f6…`. It has no `admit` circuit. Moving a hybrid-7 balance onto it is still an exit on hybrid-7 plus a minter issue the holder must trust. It is not an automatic route, and it does not survive the day Ed25519 stops verifying.
 
 ## Lost material
 
@@ -102,8 +102,8 @@ A master seed that derives every spend secret from the account and a counter wil
 - Hybrid-6, or any other empty committee, as if it could take a new verifier later. It cannot. The gate accepts it only when the caller sets `locked`.
 - An edit of Mode 1, Mode 2, hybrid-6, or a live hybrid-7 address. Those stay as deployed. The way out is a new profile plus the exit receipt.
 - A hash-only profile under a hybrid name. hybrid-10 is the example already deployed. Call it hash-only.
-- hybrid-9 as if register, issue, and spend were already indexed. They are not. The address and the 2-of-3 handoff are indexed. The creating calls are not.
+- hybrid-9 as if it were hash-only, or as if the creating calls were still unsent. They are indexed. It is both checks.
 
 ## What this does not do
 
-exit-1 does not verify ML-DSA or SLH-DSA. The Compact proof is still an elliptic-curve zk-SNARK. The Keel digest is stored on this exit contract, and silence recovery uses that same digest. Nothing here is a bridge, and nothing here is mainnet. The receipt-id source fix is not on `3f2287d2…`.
+exit-1 does not verify ML-DSA or SLH-DSA. The Compact proof is still an elliptic-curve zk-SNARK. The Keel digest is stored on both exit contracts, and silence recovery uses that same digest. Nothing here is a bridge, and nothing here is mainnet. The receipt-id source is indexed on `97f47baf…`. It is not on `3f2287d2…`. `admit` has not been called on the new address.
