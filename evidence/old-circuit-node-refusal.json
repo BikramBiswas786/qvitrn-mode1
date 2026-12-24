@@ -4,12 +4,12 @@
   "compact": "0.37.0",
   "status": "node-refusal-recorded",
   "kind": "old-circuit-node-refusal",
-  "run": "51588027852",
+  "run": "51592364150",
   "host": "ubuntu-latest, 24 GB swap added, proof server 9.0.2 started, Preview indexer reachable",
   "compile": "both circuits compiled in that run (ed25519-v1 and keccak-v2). Verifier files were not uploaded.",
-  "reason": "Deploy, Schnorr 2-of-3 handoff, and the Ed25519 pay of 5 are indexed on run 51588027852. The verifier insert was not indexed. The node returned custom error 196 on that maintenance submit (dust double-spend). That is not a rejection of the Keccak verifier. The saved old circuit was not submitted.",
-  "nodeRejection": "not reached",
-  "swapError": "1010 Invalid Transaction: Custom error: 196",
+  "reason": "On f29d194b the Ed25519 pay of 5 indexed at block 681214 and the Schnorr 2-of-3 insert of the Keccak pay verifier indexed at block 681240. Balance stayed 5. The saved old-circuit pay, already proved, was refused by the node as custom error 115. An earlier attempt on 1ad1eb18 (run 51588027852) stopped at dust double-spend 196 before any verifier insert. That 196 is not this result.",
+  "nodeRejection": "115",
+  "swapError": null,
   "orphanedAddress": "6b1b829d7f4abd9f6d75ab0846e496ca566738279d86fda9693999938881f152",
   "orphanedDeployBlock": 678294,
   "orphanedNote": "Not recovered. Not this run.",
@@ -50,6 +50,14 @@
   "balanceAfterSwap": "5",
   "balancesUnchanged": true,
   "savedOldResult": "node refused",
-  "savedOldError": "Transaction submission error",
-  "savedOldLayer": "node, after a proof of the old circuit existed"
+  "savedOldError": "1010 Invalid Transaction: Custom error: 115",
+  "savedOldLayer": "node, after a proof of the old circuit existed",
+  "counterAfterSwap": 2,
+  "earlierAttempt": {
+    "run": "51588027852",
+    "address": "1ad1eb1804008c3caa519729381434c2a4e6d8ac7862353fca244ed5ec0d078c",
+    "deployBlock": 680927,
+    "edPayBlock": 680974,
+    "result": "verifier insert not indexed; node custom error 196 dust double-spend; old circuit not submitted"
+  }
 }
