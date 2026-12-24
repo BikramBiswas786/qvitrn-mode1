@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-24",
+  "status": "blocked",
+  "kind": "hybrid-9-envelopes",
+  "reason": "Not started. Missing repository secret: QVITRN_WALLET_SEED. token, nft, and sft-et envelopes were not deployed. The four older addresses were not touched.",
+  "addresses": "UNKNOWN",
+  "not_claimed": [
+    "not post-quantum end to end",
+    "committee keys remain classical Schnorr",
+    "not audited",
+    "not mainnet",
+    "not a result that build-on-hybrid-9 is done"
+  ]
+}
