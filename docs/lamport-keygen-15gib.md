@@ -34,4 +34,8 @@ A 256-bit action needs 256 Lamport hashes, or 67 Winternitz chains at w=16 (64 m
 
 A later `hash-approval-gate` test, with a real proof, a valid call, and the four refusals (wrong signature, tampered digest, key reuse, replay), is the next measurement. It stays a contract-level gate. Committee keys remain classical Schnorr.
 
+## 24 December 2026 recompile of the 64-bit gate
+
+Run [51553400754](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51553400754). Compact 0.37.0. Same source `contracts/qvitrn-hash-approval-gate-64.compact`. Compile exit 0. Wall 4:58.25. Peak RSS 4,979,172 kB. Prover 704,690,870 bytes. The log does not print k. Swap was not required to finish (`Swaps: 0` in `/usr/bin/time`). Deploy, approve, and the refusals did not run: the repository fee secret was missing. This row is a capacity measurement. It is not a committee and not a spend.
+
 Numbers: [docs/lamport-keygen-15gib.json](lamport-keygen-15gib.json).
