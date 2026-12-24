@@ -125,7 +125,7 @@ const EARLIER = [
     ],
     committee: { length: 3, threshold: 2, counter: 1 },
     run: "51595935740",
-    note: "Schnorr 2-of-3 is indexed. The deploy step never returned after that handoff. The run was cancelled. Private state died with the runner. No creating call. On the previous deploy, the wallet id was the second indexer identifier.",
+    note: "Schnorr 2-of-3 is indexed. Deploy tx 00e72813… and handoff tx 00185b2c… were written by the runner. The run was cancelled before any envelope prove. Private state died with the runner. No creating call.",
   },
 ];
 
