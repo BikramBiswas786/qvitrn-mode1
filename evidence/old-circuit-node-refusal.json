@@ -2,7 +2,7 @@
   "date": "2026-12-24",
   "sourceCommit": "a46a103",
   "compact": "0.37.0",
-  "status": "blocked",
+  "status": "deployed",
   "kind": "old-circuit-node-refusal",
   "run": "51553395191",
   "host": "ubuntu-latest, 24 GB swap added, proof server 9.0.2 started, Preview indexer reachable",
@@ -18,5 +18,27 @@
     "not a committee change of hybrid-7",
     "not audited",
     "not mainnet"
-  ]
+  ],
+  "address": "1ad1eb1804008c3caa519729381434c2a4e6d8ac7862353fca244ed5ec0d078c",
+  "deployTx": "0031f67698599020fb0bf9e541c9db811a51b8153038a0e2e6efc2001358b9db3a",
+  "deployBlock": 680927,
+  "not": [
+    "committee keys remain classical Schnorr",
+    "committee keys remain classical Schnorr",
+    "not end-to-end post-quantum",
+    "not an edit of hybrid-7 96da9258",
+    "not mainnet"
+  ],
+  "updated": "2026-12-24T12:56:36.407Z",
+  "handoffTx": "00561277324cf895634aefec82b1aaa63898d69493ebfd49c296bd78d445d1b8b1",
+  "committee": {
+    "length": 3,
+    "threshold": 2,
+    "counter": 1,
+    "kinds": "SCHNORR"
+  },
+  "edPayTx": "00a337891bd0b0d35700dfd763c39cb97d065bb8eb63feb5ea4369c3fd9f100c01",
+  "edPayBlock": 680974,
+  "balanceBeforeSwap": "5",
+  "balanceBeforeEdPay": "0"
 }
