@@ -331,6 +331,9 @@ if (!bag.swapTx) {
     new ledger.VerifierKeyInsert("pay", new ledger.ContractOperationVersionedVerifierKey("v4", vk)),
   ];
   seen = await authorityOf(config.indexer, bag.address);
+  log("resync before verifier insert");
+  try { await fee.wallet.waitForSyncedState(); } catch (error) { log(`resync ${safeError(error).slice(0, 120)}`); }
+  await sleep(20_000);
   let tx = null;
   let last = "none";
   for (let round = 1; round <= 8 && !tx; round += 1) {
@@ -347,9 +350,10 @@ if (!bag.swapTx) {
         log(`swap ${counter} ${last.slice(0, 200)}`);
       }
     }
-    if (!tx && /dust|Insufficient/i.test(last)) {
+    if (!tx) {
       log(`dust wait ${round}`);
-      await sleep(45_000);
+      await sleep(30_000);
+      try { await fee.wallet.waitForSyncedState(); } catch (error) { log(`resync ${safeError(error).slice(0, 120)}`); }
       seen = await authorityOf(config.indexer, bag.address);
     }
   }
