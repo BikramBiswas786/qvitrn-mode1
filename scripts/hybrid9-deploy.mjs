@@ -162,8 +162,24 @@ if (!(seen.committee?.length === 3 && Number(seen.threshold) === 2)) {
     nextAuthority,
     signers: [{ index: 0, signingKey: bag.deployKey }],
   });
-  log("submitting 2-of-3 handoff");
-  const handoffTx = await sendMaintenance(fee, update);
+  log("waiting for Dust before the handoff");
+  if (!(await waitForDust(fee, 1n, 8 * 60_000))) {
+    await registerForDust(fee).catch((error) => log(`dust register ${String(error?.message || error).slice(0, 140)}`));
+    if (!(await waitForDust(fee, 1n, 12 * 60_000))) throw new Error("Dust was not available for the handoff. Nothing further was sent.");
+  }
+  let handoffTx = null;
+  let last = "none";
+  for (let round = 1; round <= 6 && !handoffTx; round += 1) {
+    try {
+      handoffTx = await sendMaintenance(fee, update);
+    } catch (error) {
+      last = String(error?.message || error);
+      log(`handoff attempt ${round} ${last.slice(0, 180)}`);
+      try { await fee.wallet.waitForSyncedState(); } catch { /* resync is best-effort */ }
+      await sleep(30_000);
+    }
+  }
+  if (!handoffTx) throw new Error(`handoff refused: ${last.slice(0, 300)}`);
   bag.handoffTx = handoffTx;
   savePrivate(bag);
   log(`handoff submitted ${handoffTx}`);

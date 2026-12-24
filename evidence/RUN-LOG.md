@@ -17,3 +17,4 @@ Checkpoint file for the 24 December 2026 autonomous run. One line per finished t
 | 2026-12-24T13:00:00Z | T4 retry | partial, deploy 680927, handoff indexed, ed pay 680974 balance 5, verifier insert got node 196 dust double-spend, old circuit not submitted, run 51588027852 | 46cc711 |
 | 2026-12-24T13:07:00Z | T5 64-bit gate | pass on the log, deploy 680947, approve 681008, four circuit refusals, node replay 244, run 51588033274 | 9e3ad46 |
 | 2026-12-24T13:24:00Z | T4 old-circuit refusal | pass, contract f29d194b, swap block 681240, saved old circuit refused by the node as 115, run 51592364150 | d069125 |
+| 2026-12-24T13:33:00Z | T7 envelopes | partial, deploy a7ea0afe block 681347, handoff not sent (no Dust), one-key and not recoverable, no creating call, run 51594677969 | with the orphan record |
