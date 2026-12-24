@@ -127,6 +127,24 @@ const EARLIER = [
     run: "51595935740",
     note: "Schnorr 2-of-3 is indexed. Deploy tx 00e72813… and handoff tx 00185b2c… were written by the runner. The run was cancelled before any envelope prove. Private state died with the runner. No creating call.",
   },
+  {
+    address: "8f87867a937310b809be23badfc1160e690c27649684d37fc48da64eb317fcf8",
+    deployBlock: 682034,
+    indexerHash: "24bb7454ea5ee4ac9c10f3cb7e504c0c0ae3ad61a7febbc14d086fab4fcdcbee",
+    deployIdentifiers: [
+      "00fc5ae31cffda503048514fa2f3690c4ed4ec53016c8ca7973e926e4d7a9c8625",
+      "003dc4b8e0dc5440d870f5a7be43395ae42e6072010fb6dcad6049c4f052572239",
+    ],
+    handoffBlock: 682044,
+    handoffHash: "97a7bd0b4f196f248fc411d555d7c7e2d41c9c8a7fb6c6b67cc17593c36f6fba",
+    handoffIdentifiers: [
+      "000c129e658b2a8ee62d0e56b4b22a5c3d0a34e1884fc27e745db63898352710e1",
+      "00e9c28119ff4d2b8b9f6f06486909b2636091ff0641b2d4ef23aa804553879126",
+    ],
+    committee: { length: 3, threshold: 2, counter: 1 },
+    run: "51605897464",
+    note: "Schnorr 2-of-3 is indexed. The deploy step did not return for an hour after the handoff, so the run was cancelled. Private state died with the runner. No creating call. On the two runner-written deploys, the wallet id was the second indexer identifier.",
+  },
 ];
 
 function writePublic(body) {
@@ -147,6 +165,36 @@ async function sendMaintenance(handle, update) {
   const signed = await handle.wallet.signRecipe(recipe, (data) => handle.keystore.signDataAsync(data));
   const finalized = await handle.wallet.finalizeRecipe(signed);
   return idOf(await handle.wallet.submitTransaction(handle.wallet.adoptTransaction(finalized.serialize(), "Finalized")));
+}
+
+async function authoritySoon(address) {
+  let timer;
+  try {
+    return await Promise.race([
+      authorityOf(config.indexer, address),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("authority read timed out")), 25_000);
+      }),
+    ]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function sendMaintenanceBounded(handle, update) {
+  let timer;
+  try {
+    return await Promise.race([
+      sendMaintenance(handle, update),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("handoff submit timed out")), 180_000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const { Contract, pureCircuits } = await import(join(ZK, "contract", "index.js"));
@@ -203,7 +251,7 @@ if (!address) {
 const deadline = Date.now() + 20 * 60_000;
 let seen = null;
 while (Date.now() < deadline) {
-  seen = await authorityOf(config.indexer, address).catch(() => null);
+  seen = await authoritySoon(address);
   if (seen) break;
   await sleep(10_000);
 }
@@ -244,14 +292,21 @@ if (!(seen.committee?.length === 3 && Number(seen.threshold) === 2)) {
   let last = "none";
   for (let round = 1; round <= 6 && !handoffTx; round += 1) {
     try {
-      handoffTx = await sendMaintenance(fee, update);
+      handoffTx = await sendMaintenanceBounded(fee, update);
     } catch (error) {
       last = String(error?.message || error);
       log(`handoff attempt ${round} ${last.slice(0, 180)}`);
+      const now = await authoritySoon(address);
+      if (now?.committee?.length === 3 && Number(now.threshold) === 2) {
+        seen = now;
+        handoffTx = "indexed-before-submit-returned";
+        log("indexer already shows the 2-of-3. Continuing without the submit return.");
+        break;
+      }
       try {
         await Promise.race([fee.wallet.waitForSyncedState(), sleep(20_000)]);
       } catch { /* resync is best-effort */ }
-      await sleep(30_000);
+      await sleep(15_000);
     }
   }
   if (!handoffTx) throw new Error(`handoff refused: ${last.slice(0, 300)}`);
@@ -260,7 +315,7 @@ if (!(seen.committee?.length === 3 && Number(seen.threshold) === 2)) {
   log(`handoff submitted ${handoffTx}`);
   const handoffDeadline = Date.now() + 15 * 60_000;
   while (Date.now() < handoffDeadline) {
-    seen = await authorityOf(config.indexer, address).catch(() => null);
+    seen = await authoritySoon(address);
     if (seen?.committee?.length === 3 && Number(seen.threshold) === 2) break;
     await sleep(10_000);
   }
@@ -285,3 +340,4 @@ const evidence = {
 writePublic(evidence);
 log(`hybrid-9 deployed ${address}`);
 log(`committee length ${seen.committee.length} threshold ${seen.threshold}. No issue was sent.`);
+process.exit(0);
