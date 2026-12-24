@@ -316,6 +316,139 @@ The reference repository (`BikramBiswas786/qvitrn-mode1`) also records explorato
 | `intent-pin` | `a44783ba…` | `evidence/gap-close-preview.json`, `evidence/unified-crosschain-receipt.json` | Packed 13-word cross-chain intent commitment and 2-of-3 verifier key rotation (blocks `621932`–`621966`) |
 | `zk-bridge` | `d5b269810c1c7cad7d1642bba8a5958e0e30c640dd2baafa75495c6a352a1215` | `evidence/zk-bridge-preview.json` | `attest` storing RISC Zero journal `f503313e…` (Compact 0.37.0 does not verify RISC Zero receipts on chain) |
 
+## How people build on this
+
+Three kinds of reader. They do not do the same job.
+
+**A community member or a holder** does not deploy and does not send. They open the desk, recompute `keyOf`, and read the Preview indexer. That is enough to see that a contract exists, that a 2-of-3 is seated, and that a spend or a refusal is a real transaction hash. No seed goes in a chat, an issue, or a log.
+
+**An application developer** picks one published profile and integrates that profile's domain. They do not edit a deployed contract to add a later feature. A new behavior is a new address. Mode 1 (`f125cd8d…`) is the compatibility baseline if a wallet already speaks it. Hybrid-7 (`96da9258…` for the rehearsal, `0e088405…` for the Step 1 record) is the contract that already ran fungible, NFT, SFT, and data, then swapped its verifier. hybrid-9 (`9b7d97f6…`, and the second deployment `08bd95c4…`) is the contract that rotates the commitment and is born under a 2-of-3. token-1, nft-1, and sft-et-1 are the single-family contracts when the product is one asset type.
+
+**An issuer who wants the upgrade seat** deploys, then hands maintenance to three Schnorr seats at threshold two before the first creating call. Two of those seats are what later installs a new verifier. An empty committee is a locked product. It is a valid choice only if the issuer has decided the rules never change.
+
+The public checks, still with no transaction:
+
+```sh
+git clone https://github.com/BikramBiswas786/qvitrn-mode1.git && cd qvitrn-mode1
+npm install
+npm test
+npm run keyof
+npm run read-preview
+npm run check-evidence
+npm run hybrid4:deploy-gate
+```
+
+`hybrid4:deploy-gate` exits 2. That exit is correct. hybrid-4 is not a profile to deploy. `npm run keyof` must print `ok c734ab741ad984e219cdc421591e4ac82c10d9f1133167a6c0ff99c56ca139f1`.
+
+A developer who is about to deploy hybrid-9 runs the gate first. It refuses an empty committee and a one-key committee.
+
+```sh
+node scripts/hybrid9-deploy-gate.mjs
+# exits 2
+
+node scripts/hybrid9-deploy-gate.mjs committee.json
+# committee.json is { "length": 3, "threshold": 2 }
+# exits 0 only then
+```
+
+Circuits compile with Compact 0.37.0. `npm run test:circuits` is separate from `npm test`. A green unit run does not mean the circuits ran. The desk is <https://qvitrn-mode1-desk.netlify.app/> and, locally, `npm run desk` at `http://127.0.0.1:8080/`. Send stays off until a separate Preview wallet is used on purpose. [SETUP.md](https://github.com/BikramBiswas786/qvitrn-mode1/blob/main/SETUP.md) steps 1 to 7 send nothing.
+
+## What to use
+
+| If the product needs | Use | Do not use |
+|---|---|---|
+| The wallet baseline already integrated | Mode 1 `f125cd8d…` | hybrid-9, as if it were an edit of Mode 1 |
+| Four asset calls plus a proven verifier swap on one address | Hybrid-7 `96da9258…` (rehearsal) | hybrid-6, which cannot be re-keyed |
+| The same interface, a second verifier, no new address | hybrid-7b, as a verifier on that Hybrid-7 contract | a second token contract |
+| Rotation of the account commitment, 2-of-3 before the first coin, then the envelope | hybrid-9 `9b7d97f6…` or the later envelope `08bd95c4…` | Hybrid-7's commitment (it does not open hybrid-9) |
+| Rotation, then no admin ever | hybrid-6 `58cd0ce8…` | any story that this address can take a later lattice verifier |
+| One fungible family, versioned | token-1 | Hybrid-7 evidence cited as token-1 evidence |
+| One collection | nft-1 | sft-et-1 |
+| Lots and expressed-term records | sft-et-1 | a claim that an SFT close is an ET retire |
+| A hash-only demonstration | hybrid-10 | a cover for hybrid coins |
+| History only | hybrid-1, hybrid-2, hybrid-4, hybrid-4s | a new deployment |
+
+There is no single best row. The best row is the constraint. A builder who already deployed the 10 December Hybrid-7 contract does not migrate to hybrid-9 to "become" post-quantum. That contract already has the envelope and the hatch.
+
+## The concepts, one by one
+
+**The account.** The durable name of a holder is Keccak-256 of a profile domain and a secret. The secret is a witness. It is not written. Shor's algorithm recovers discrete-log keys. It does not invert Keccak-256. That commitment is the post-quantum component, and the chain checks the preimage on spend. When a later profile adds a lattice signature check, it keeps this formula. The secret is not replaced because the signature algorithm changed.
+
+**The gate.** Ed25519 is what Compact 0.37.0 can verify in-circuit today. On a hybrid spend it binds the intent: who sends, what moves, and which commitment comes next. It is the compatibility check, not the account name. A lattice signature in a wallet that the circuit does not verify is not a chain check.
+
+**Rotation.** A rotating profile opens the current commitment and stores a different next one. An empty next key, or a next key equal to the current commitment, is refused. A seen opening is not a second spend. hybrid-6, hybrid-9, and hybrid-10 do this on their own addresses. token-1 does not. `nextSecret` on token-1 is unused.
+
+**The envelope.** One contract can carry more than a balance. On Hybrid-7 the rehearsal issued, transferred, minted an NFT, minted a semi-fungible lot, and set a data record before it touched the verifier. hybrid-9's 24 December deployment did the same five creating calls under a 2-of-3 that was already seated. The families do not share a domain. A fungible authorization is not an NFT authorization.
+
+**The receipt.** Receipt version 1 is Keccak-256 of 16 raw 32-byte blocks: label, then protocol, profile, version, chain, contract, issuer, family, asset, collection, object, schema, holder, state, nonce, verifier. Changing any block changes the hash. A receipt for one family does not authorize another. The client is `scripts/refclient/receipt.mjs`. It does not call a circuit.
+
+**The hatch.** `VerifierKeyInsert` on today's ledger is authorized by classical Schnorr. This standard does not pretend otherwise. It sets three seats at threshold two before issuance, on the profiles that claim a hatch. Two seats can later install the verifier Midnight ships. Holders are not reissued. Balances are not burned. Hybrid-7 proved that on `96da9258…`: the application hash stayed, the swap went to hybrid-7b, the rollback returned to hybrid-7, and the balances moved only when a spend was accepted. hybrid-6's empty committee is the explicit refusal of this seat.
+
+**hybrid-7b.** Same profile, same calls, same ledger layout, one extra witness constraint in `register`, `spend`, and `exit`. It is how a committee changes the checker without a new token and without a new holder list.
+
+## After a lattice upgrade, what still stands
+
+A free upgrade of the chain can replace the proof system or teach the ledger a lattice maintenance signature. It does not, by itself, install a 2-of-3, rotate a hash, or keep a million holder records attached to the same accounts.
+
+What survives on a Q-VITRN contract that already has the hatch:
+
+- The account id. It is the Keccak commitment, not the Ed25519 key. The lattice check replaces the gate. It does not rename the holder.
+- The assets. Fungible balances, NFT owners, semi-fungible lots, and expressed-term records stay on the contract. The rehearsal already showed a verifier change that did not reset them.
+- The committee seat. Two of three insert the new verifier key. The call interface does not have to change for the holders.
+- The receipt format. A receipt bound to profile, chain, and contract still names the same object after the checker changes.
+
+What does not survive unchanged:
+
+- A spend that still requires Ed25519, on the day that check is no longer the one Compact verifies. That day is a new profile, or a verifier insert on a contract that was built to take one. It is not an edit of hybrid-6, and it is not an edit of a one-key Mode 1 address.
+- An empty committee. hybrid-6 stays locked. That was the choice.
+- A hash-approval gate of 32 or 64 bits. Those rows are capacity tests. They are not the lattice standard, and they do not authorize `VerifierKeyInsert`.
+
+The 128-bit and 256-bit keygen numbers are the cost of putting a hash check inside a Compact circuit (prover about 1.31 GiB and 9.48 GiB of RAM at 128 bits; about 2.63 GiB and 14.76 GiB at 256 bits, no swap). They tell the Compact team what a hash-based approval costs. They are not a request to replace the committee with a 64-bit gate.
+
+So the project is post-quantum in the piece that has to outlive the upgrade: the account name the ledger already checks. It is ready for the lattice gate in the piece that has to change: the 2-of-3 seat, already exercised. That is the difference between a contract that migrates and a contract that must be abandoned.
+
+## Use, and why this is not an empty standard
+
+The criticism that a hash account has no use is a criticism of a demo with no asset. These profiles already move assets, and the moves are on the indexer.
+
+- **A community token whose member id survives the next signature.** Issue on Hybrid-7 or hybrid-9. The holder is the commitment. When the chain can check a lattice signature, the issuer inserts that verifier. There is no snapshot, no airdrop, and no second list of holders.
+- **A collection and an inventory on one governed contract.** NFT mint and SFT mint already indexed on Hybrid-7 and on the hybrid-9 envelope. A drop and a semi-fungible run do not need two standards or two migrations.
+- **A record that retires and is still there.** sft-et-1 registers a type, stores a metadata commitment, and retires the record. Retirement is not deletion. Lots on that contract stayed 7, 3, and 4 after the record was retired. That is the shape of a certificate, a warranty, or a lot's terms.
+- **An issuer that must change its checker.** The Hybrid-7 rehearsal is the use. Replace, spend, roll back, balances still there. A dapp that hardcoded one verifier and threw away the deploy key cannot do this.
+- **A receipt another contract can store.** exit-1 writes a receipt id and no balance. It is how a holder leaves a curve-gated contract without pretending a coin moved.
+- **A bound authorization.** The 16-block receipt and the domain map stop a fungible authorization from being replayed as an NFT, and stop a Preview receipt from opening a Preprod contract.
+
+Those are the utilities. They are issuance, transfer, collection, lot, record, governed upgrade, and exit. They are what a business puts on a chain when the thing being sold has to remain the same object after the cryptography changes.
+
+## How a product on this standard earns, without inventing a coin
+
+MIP #462 is a specification. It is not a sale. The reference circuits do not take a protocol fee. No number in this draft is revenue, and no mainnet deployment has been authorized.
+
+A business built on the standard earns the way an issuer earns, once it is on a network where that issuer is allowed to operate:
+
+- **Issuance.** A minter charges for the unit it creates: a membership, a ticket as an NFT, a lot of inventory as an SFT. The standard supplies the account, the rotation, and the hatch. The price is the issuer's, in the asset the chain already uses for fees, or in the token the issuer itself created. This draft does not set that price.
+- **Terms.** An expressed-term record is something a counterparty can pay to register and later pay to retire: a certificate, a service record, a provenance note. The chain stores the commitment. The document stays off the chain.
+- **Migration as a product.** When lattice verification arrives, every contract without a hatch has to reissue. A contract with the hatch does not. An issuer, a wallet, or a marketplace that already sits on Hybrid-7 or hybrid-9 sells continuity: holders stay, the checker changes. That continuity is the thing competitors who must airdrop a new token cannot offer on the same weekend.
+- **Wallets and desks.** A wallet that speaks one profile speaks the domain, the intent, and the receipt. Integration and support are ordinary software work. The desk already reads Preview. It does not custody funds.
+- **Review.** The evidence pack (indexer hashes, refusal codes, keygen sizes) is what a later audit reads. It does not replace the audit. It shortens it.
+
+What this draft does not claim: a treasury, a fee switch, an institutional pilot in progress, or a mainnet volume. Those are later decisions. The $250,000 figure discussed for mainnet, a wallet, and an external audit is an ask. It is not money received, and it is not a valuation.
+
+## How it competes after lattice verification is ordinary
+
+A post-quantum dapp that starts the day Compact can verify ML-DSA or SLH-DSA still has to answer four questions. Q-VITRN answers them with indexed contracts, not with a roadmap slide.
+
+| Question on that day | A fresh lattice token | A Q-VITRN contract that took the hatch |
+|---|---|---|
+| Who is the holder? | Usually a new key. Holders must move. | The same Keccak commitment. The lattice check is the new gate. |
+| Do balances survive the checker change? | Only if the issuer built a migration. | Already shown. Hybrid-7 replace and rollback kept the application hash and the balances. |
+| Can one contract carry a balance, a collection, a lot, and a record? | Often four apps, four migrations. | Hybrid-7 and the hybrid-9 envelope already did those calls under one committee. |
+| Can the issuer change the checker again? | Only if they kept a governed seat. | Three seats, threshold two, set before issuance on Hybrid-7 and hybrid-9. |
+
+It does not compete by claiming to be the only hash on a chain, or by claiming the Compact proof is a lattice proof. Compact 0.37.0 has no lattice verifier. The competition it is built for is the morning after that verifier ships. On that morning the issuers who kept a 2-of-3 keep their holders. The issuers who locked an empty committee, or who named the holder by a curve key, start over.
+
+That is the long-run impact of this MIP, if the editors accept it and if builders deploy the governed rows: a business on Midnight can issue now, on the compiler that exists, and still be the same business when the consensus check becomes a lattice signature. The account was never the curve key. The seat for the new key was reserved before the first coin.
+
 ## What no profile in this draft does
 
 No ML-DSA check. No Pretzel check. No native lattice verifier. No allowance. No claim that the Ed25519 point or the Compact proof is post-quantum. No Preprod walkthrough. No institutional pilot. No mainnet transaction. Not a third-party audit. The 8 December 2026 review at `docs/review/island-ghost-2026-12-08.md` is not an audit opinion. Preview token-1 burn (`af84a5e8…`) is not indexed (Preprod token-1 `b1a55cdb…` issue and burn are indexed separately in `evidence/preprod-suite.json`, run `49734027026`). Updating this text does not accept the proposal.
@@ -361,7 +494,7 @@ Custody rule for a Mode 1 spend, if you ever do one: the next secret is stored b
 ## How to read it
 
 - [Specification](https://github.com/BikramBiswas786/midnight-improvement-proposals/blob/qvitrn-hybrid-token/mips/mip-xxxx-post-quantum-hybrid-token.md)
-- Sources: `contracts/qvitrn-hybrid-6.compact`, `contracts/qvitrn-hybrid-7.compact`, `contracts/qvitrn-token-1.compact`, `contracts/qvitrn-nft-1.compact`, `contracts/qvitrn-sft-et-1.compact`
+- Sources: `contracts/qvitrn-hybrid-6.compact`, `contracts/qvitrn-hybrid-7.compact`, `contracts/qvitrn-hybrid-7b.compact`, `contracts/qvitrn-hybrid-9.compact`, `contracts/qvitrn-token-1.compact`, `contracts/qvitrn-nft-1.compact`, `contracts/qvitrn-sft-et-1.compact`
 - Receipt client: `scripts/refclient/receipt.mjs`
 - Worked vectors: [vectors-hybrid3.json](https://github.com/BikramBiswas786/midnight-improvement-proposals/blob/qvitrn-hybrid-token/mips/mip-xxxx-post-quantum-hybrid-token/vectors-hybrid3.json) and [vectors-grade2.json](https://github.com/BikramBiswas786/midnight-improvement-proposals/blob/qvitrn-hybrid-token/mips/mip-xxxx-post-quantum-hybrid-token/vectors-grade2.json)
 
