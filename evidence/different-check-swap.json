@@ -1,0 +1,22 @@
+{
+  "address": "04e571da94c1d220fc4656112c500e0dae049556c90fd66e65405e292001a6f5",
+  "deployTx": "008b3eb59582b58291090fcb131cc13dd50d366ebcdbaea14193ed6cb7b58f20f2",
+  "deployBlock": 676492,
+  "status": "deployed",
+  "kind": "different-check-verifier-swap",
+  "not": [
+    "not a post-quantum committee",
+    "committee keys remain classical Schnorr",
+    "not end-to-end post-quantum",
+    "not an edit of hybrid-7 96da9258",
+    "not mainnet"
+  ],
+  "updated": "2026-12-24T05:33:17.643Z",
+  "handoffTx": "00b9be31f19d87738379982848839b7474907e5e67b8518a1d38c9c53a1a164802",
+  "committee": {
+    "length": 3,
+    "threshold": 2,
+    "counter": 1,
+    "kinds": "SCHNORR"
+  }
+}

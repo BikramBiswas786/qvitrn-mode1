@@ -1,0 +1,19 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Keccak pay. Same public circuit as qvitrn-swap-ed: pay(amount, commit).
+// The private check is a Keccak-256 preimage of commit. No Ed25519.
+// Inserting this verifier under pay replaces the check, not the committee.
+// Not ML-DSA. Not a post-quantum committee. Not mainnet.
+
+witness preimage(): Bytes<32>;
+
+export ledger bal: Uint<64>;
+
+export circuit pay(amount: Uint<64>, commit: Bytes<32>): [] {
+  assert(disclose(amount) > 0, "amount");
+  assert(disclose(commit) != pad(32, ""), "commit");
+  assert(keccak256<Bytes<32>>(preimage()) == disclose(commit), "hash");
+  bal = disclose((disclose(bal) + disclose(amount)) as Uint<64>);
+}

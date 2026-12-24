@@ -13,7 +13,7 @@
     "Compact proof is an elliptic-curve zk-SNARK",
     "not end-to-end post-quantum"
   ],
-  "updated": "2026-12-24T05:13:36.325Z",
+  "updated": "2026-12-24T05:48:35.436Z",
   "approveTx": "00599f6bdaeb0530e9248b741bc4d32a1e646bda24df9aa119c1de3d09383df22d",
   "approveBlock": 671830,
   "approveHash": "376bde401956f996040697a32d252a8cd1ca5029ceec4a8da5f3170c758288f5",
@@ -25,5 +25,33 @@
   "wrongSignatureResult": "refused",
   "wrongSignatureError": "failed assert: bit0 (corrupted Lamport preimage against current key)",
   "tamperResult": "refused",
-  "tamperError": "failed assert: bit0 (signature no longer matches flipped action)"
+  "tamperError": "failed assert: bit0 (signature no longer matches flipped action)",
+  "laterBits": {
+    "bit17": {
+      "result": "refused",
+      "error": "failed assert: bit17",
+      "layer": "before a proof exists",
+      "what": "valid signature, then only slot 17 replaced"
+    },
+    "bit31": {
+      "result": "refused",
+      "error": "failed assert: bit31",
+      "layer": "before a proof exists",
+      "what": "valid signature, then only slot 31 replaced"
+    }
+  },
+  "actionBit17Flip": {
+    "result": "refused",
+    "error": "failed assert: bit0",
+    "layer": "before a proof exists",
+    "note": "One action bit was flipped after signing. Keccak avalanches, so the assert is the first digest bit that no longer matches, not a claim that only that action bit is checked."
+  },
+  "refusalLayers": {
+    "wrongSignature": "before a proof exists",
+    "tamper": "before a proof exists",
+    "keyReuse": "before a proof exists",
+    "laterBit": "before a proof exists",
+    "replay": "node, after a proof existed, custom error 244 IntentAlreadyExists"
+  },
+  "coverage": "32-bit gate only. Later-bit checks show slots 17 and 31 are bound. This is not the 64-bit gate."
 }

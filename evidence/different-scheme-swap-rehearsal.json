@@ -1,9 +1,12 @@
 {
-  "kind": "different-scheme-verifier-swap-rehearsal",
+  "kind": "different-check-verifier-swap",
+  "status": "blocked / not performed",
   "date": "2026-12-24",
   "indexer": "https://indexer.preview.midnight.network/api/v4/graphql",
   "readAt": "2026-12-24T05:20:00Z",
-  "contracts": {
+  "whatThisFileWas": "An indexer re-read plus a note. It was not a rehearsal. Do not cite it as one.",
+  "correction": "The committee key scheme is Schnorr until Midnight changes it. The verifier being swapped in can be any circuit that compiles. The ledger checks the committee signature on the swap. It does not require the new circuit to be the old Ed25519 check. The earlier hybrid-7 swap reused one compiled relation (hybrid-7 vs hybrid-7b, same Ed25519 check plus one extra constraint). That does not count as a different check.",
+  "contractsRead": {
     "hybrid-9": {
       "address": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e",
       "threshold": 2,
@@ -17,15 +20,11 @@
       "committeeKinds": ["SCHNORR", "SCHNORR", "SCHNORR"]
     }
   },
-  "result": "no different-scheme VerifierKeyInsert was performed or accepted",
-  "reason": "Ledger accepts only Schnorr for VerifierKeyInsert. Compact 0.37.0 has no post-quantum maintenance signature. hybrid-7 same-scheme replace (enforcesVerifierKey false, state preserved) is already recorded and is not a different signature scheme. A Lamport or lattice verifier key was not inserted.",
   "limits": [
     "not a post-quantum committee",
     "not end-to-end post-quantum",
-    "Schnorr still required for VerifierKeyInsert",
-    "hash-approval-gate is a separate contract-level measurement and cannot authorize VerifierKeyInsert",
+    "committee keys remain classical Schnorr",
     "not mainnet",
     "not an external audit"
-  ],
-  "higherValueNote": "The different-scheme swap remains the higher-value open rehearsal for the MIP claim. It is blocked by the ledger rule, not by missing Q-VITRN circuit work."
+  ]
 }

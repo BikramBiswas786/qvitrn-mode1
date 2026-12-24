@@ -1,0 +1,21 @@
+pragma language_version 0.29.0;
+
+import CompactStandardLibrary;
+
+// Ed25519 pay. Same public circuit as qvitrn-swap-hash: pay(amount, commit).
+// The private check is ed25519Verify. The hash file checks a Keccak preimage.
+// A 2-of-3 Schnorr committee can replace this verifier key with the hash one.
+// That is a different check, not a different committee scheme.
+// Not ML-DSA. Not a post-quantum committee. Not mainnet.
+
+witness sig(): Ed25519Signature;
+witness pk(): Curve25519Point;
+
+export ledger bal: Uint<64>;
+
+export circuit pay(amount: Uint<64>, commit: Bytes<32>): [] {
+  assert(disclose(amount) > 0, "amount");
+  assert(disclose(commit) != pad(32, ""), "commit");
+  assert(ed25519Verify<32>(disclose(commit), sig(), pk()), "ed");
+  bal = disclose((disclose(bal) + disclose(amount)) as Uint<64>);
+}
