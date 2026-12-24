@@ -19,7 +19,7 @@ const WALLET = join(homedir(), ".qvitrn", "hybrid9-preview.json");
 const PRIVATE = join(homedir(), ".qvitrn", "hybrid9-private.json");
 const COMMITTEE = join(homedir(), ".qvitrn", "fresh-committee");
 const ZK = join(REPO_ROOT, "managed", "hybrid9");
-const EVIDENCE = join(REPO_ROOT, "evidence", "hybrid9-preview.json");
+const EVIDENCE = process.env.QVITRN_EVIDENCE || join(REPO_ROOT, "evidence", "hybrid9-preview.json");
 
 if (!existsSync(join(ZK, "keys", "spend.prover"))) {
   console.error("managed/hybrid9 has no proving keys. Compile without --skip-zk first.");

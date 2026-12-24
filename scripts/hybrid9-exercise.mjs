@@ -16,7 +16,7 @@ import { openWallet, contractProviders, indexerLookup, log, idOf, balances, slee
 const WALLET = join(homedir(), ".qvitrn", "hybrid9-preview.json");
 const PRIVATE = join(homedir(), ".qvitrn", "hybrid9-private.json");
 const ZK = join(REPO_ROOT, "managed", "hybrid9");
-const EVIDENCE = join(REPO_ROOT, "evidence", "hybrid9-exercise.json");
+const EVIDENCE = process.env.QVITRN_EVIDENCE || join(REPO_ROOT, "evidence", "hybrid9-exercise.json");
 const UNPROVEN = join(homedir(), ".qvitrn", "hybrid9-unproven.bin");
 const UNBOUND = join(homedir(), ".qvitrn", "hybrid9-unbound.bin");
 const PHASE = process.argv[2] || "build";
