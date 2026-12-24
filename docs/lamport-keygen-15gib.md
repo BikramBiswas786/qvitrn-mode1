@@ -1,30 +1,36 @@
-# Lamport-Keccak keygen, 15 GiB host
+# Lamport-Keccak keygen, larger host
 
-Date: 23 December 2026. Compact 0.37.0. GitHub-hosted `ubuntu-latest`, MemTotal about 16,366,600 kB, SwapTotal about 19,922,936 kB.
+Date: 23 December 2026. Compact 0.37.0. GitHub-hosted `ubuntu-latest`. MemTotal about 16,366,600 kB (about 15.6 GiB). SwapTotal about 19,922,936 kB. Peak RSS on every run was below that RAM figure, so these four finishes did not need the swap to complete. The workflow still added swap.
 
-This is a capacity measurement. It is not a committee. The ledger still checks classical Schnorr for `VerifierKeyInsert`. The Compact proof wrapper is still an elliptic-curve zk-SNARK. No proof was produced and no transaction was submitted.
+This is a capacity measurement. It is not a committee. The ledger still checks classical Schnorr for `VerifierKeyInsert`. The Compact proof wrapper is still an elliptic-curve zk-SNARK. No proof was produced and no transaction was submitted. Each width was run once. All four used the same relation source and the same commit, `dcca868`.
 
-The earlier rounds on a 4 GiB host with no swap are in [docs/wots-maint-rounds.json](wots-maint-rounds.json). Typecheck passed through 128 bits. Keygen finished at 8, 16, and 32 bits. 48 and 64 bits reached k=19 and were killed near 3.7 GiB with an empty prover file. 128 was not run. That wall is a sandbox limit, not a Midnight limit.
+The earlier rounds were killed at about 3.7 GiB on a 4 GiB test machine with no swap. That is a limit of that machine, not a measured Midnight limit. Those rounds are in [docs/wots-maint-rounds.json](wots-maint-rounds.json). Typecheck passed through 128 bits on that machine. Keygen finished at 8, 16, and 32 bits. 48 and 64 bits reached k=19 and were killed with an empty prover file.
 
 ## Measured on the larger host
 
-| Bits | Run | Wall | Peak RSS | Prover bytes | Result |
-|---|---|---|---|---|---|
-| 48 | [51402953467](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51402953467) | 364 s | 4,978,868 kB (~4.75 GiB) | 704,679,759 | pass |
-| 64 | [51402959884](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51402959884) | 300 s | 4,979,244 kB (~4.75 GiB) | 704,690,868 | pass |
-| 96 | [51403428439](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51403428439) | 1,174 s | 9,943,912 kB (~9.48 GiB) | 1,409,356,368 | pass |
-| 128 | [51402977272](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51402977272) | 1,332 s | 9,944,272 kB (~9.48 GiB) | 1,409,379,031 | pass |
+| Bits | Run | Wall | Peak RSS | Prover bytes | k | Result |
+|---|---|---|---|---|---|---|
+| 48 | [51402953467](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51402953467) | 364 s | 4,978,868 kB (~4.75 GiB) | 704,679,759 | 19 | pass |
+| 64 | [51402959884](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51402959884) | 300 s | 4,979,244 kB (~4.75 GiB) | 704,690,868 | 19 | pass |
+| 96 | [51403428439](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51403428439) | 1,174 s | 9,943,912 kB (~9.48 GiB) | 1,409,356,368 | 20, inferred | pass |
+| 128 | [51402977272](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51402977272) | 1,332 s | 9,944,272 kB (~9.48 GiB) | 1,409,379,031 | 20, inferred | pass |
 
-The earlier guess of 10–20 GiB for 128 bits was high. The measured peak is about 9.5 GiB. 48 and 64 bits, which died on the 4 GiB host, finish at about 4.75 GiB.
+k=19 for 48 and 64 bits is the value the local compiler recorded for those widths before they were killed. The saved runner logs do not print k. k=20 for 96 and 128 is inferred from the prover-size step (about 705 MB, then about 1.31 GiB), not read from compiler output.
 
-48 and 64 cluster at one prover size. 96 and 128 cluster at the next. The jump is the keygen parameter `k`, not a linear cost in message bits.
+64 bits finished in 300 s and 48 bits in 364 s. Wall time is not exact. One run per width is not a timing study.
+
+A prover key of about 1.31 GiB for one one-time check is heavy for a wallet or a prover.
 
 ## What this does not show
 
 - A node has not accepted a proof of this relation. Keygen is not chain enforcement.
 - Below 128 message bits the relation is not a security level. A 32-bit or 48-bit pass is a capacity test only. Finding another action with the same 32-bit prefix is about 2^32 trials.
+- 128 message bits is about 128-bit classical second-preimage security and about 64-bit quantum second-preimage security. A 256-bit digest, about 256 Keccak checks, would be needed for 128-bit quantum second-preimage security. Its k and memory are unmeasured.
 - The committee key is still Schnorr. A contract-level `approve` can gate a call inside the contract. It cannot authorize `VerifierKeyInsert`.
 - The proof, if one is later produced, is still an elliptic-curve zk-SNARK. A forge of that proof satisfies the in-circuit Keccak checks without the Lamport secret.
+- It stays out of the main claim. It is not the committee, not a post-quantum committee, not a spend, and not a replacement for the Schnorr maintenance key.
+
+A 256-bit action needs 256 Lamport hashes, or 67 Winternitz chains at w=16 (64 message nibbles plus 3 checksum nibbles). That chain count is the figure in docs/MIP-462-PQ-SOUNDNESS.md. Both are past the k=19 wall on the 4 GiB test machine.
 
 A later `hash-approval-gate` test, with a real proof, a valid call, and the four refusals (wrong signature, tampered digest, key reuse, replay), is the next measurement. It stays a contract-level gate. It is not a post-quantum committee.
 

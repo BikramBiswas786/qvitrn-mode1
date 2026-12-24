@@ -1,5 +1,5 @@
 {
-  "recorded": "2026-12-09",
+  "recorded": "2026-12-24",
   "source": "https://indexer.preview.midnight.network/api/v4/graphql",
   "rule": "check-evidence rejects an evidence contract that has no length, threshold, counter, and verifier-key SHA-256 here. A governed lock is at least 3 keys with threshold 2 or more. An immutable lock is an empty committee. A one-key committee is neither.",
   "contracts": {
@@ -24,6 +24,10 @@
           "bytes": 3225,
           "sha256": "f78b4cea3665e9b5d39a36bb760d313a5a1b604f57b91305121584ca893812cb"
         }
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
       ]
     },
     "b458df1847f5b5f07a070f1a01a5e309a50c7c5ce6e0f68aefda01c680880cbc": {
@@ -47,6 +51,10 @@
           "bytes": 3225,
           "sha256": "a2f68e34c0a5c1771b6d458ecc7a8d0a8358dc052c9b9a0d73b45f0101d89780"
         }
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
       ]
     },
     "f125cd8d14d0d13f43e779508ad74a026401c123f09e7493de87a94122a8561c": {
@@ -70,6 +78,10 @@
           "bytes": 3225,
           "sha256": "a2f68e34c0a5c1771b6d458ecc7a8d0a8358dc052c9b9a0d73b45f0101d89780"
         }
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
       ]
     },
     "7e676d25a54e02e9a2861e6ac010c50296412ee557c4ddf1142714527e6133d2": {
@@ -93,6 +105,10 @@
           "bytes": 3369,
           "sha256": "6cd24186756c28538e4ddfad4da3eb18f9057d469ead29e7672ef05e05347a39"
         }
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
       ]
     },
     "2cfa360b1f11af206668a7fcbde90aa86a4f5b14e5a5313aa7c5b48b99f06ab6": {
@@ -127,6 +143,10 @@
           "bytes": 3225,
           "sha256": "f67204ea92d358615646e8a51a54ed3e9770ce04236803d4d99e62d3aa98e848"
         }
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
       ]
     },
     "17e5377d9d9f4bab239c85769cd47fb94af7e1780784447a92701f78e2bc1668": {
@@ -161,6 +181,10 @@
           "bytes": 3225,
           "sha256": "f67204ea92d358615646e8a51a54ed3e9770ce04236803d4d99e62d3aa98e848"
         }
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
       ]
     },
     "8d15ef411a2824bb37010c69198bb32af60508b92dfc635edd182ef80faf8a0a": {
@@ -194,7 +218,9 @@
           "bytes": 3225,
           "sha256": "f67204ea92d358615646e8a51a54ed3e9770ce04236803d4d99e62d3aa98e848"
         }
-      ]
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": []
     },
     "a2f93b275e557bf7f7ccc6e74f721eeac1f1a906af1564c6b31ecdfb36aae31f": {
       "profile": "hash-only",
@@ -217,6 +243,10 @@
           "bytes": 2121,
           "sha256": "046b34cea360bc51c7c5d2c298937ab2bebe97039befb889ecd5ee5b26874453"
         }
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
       ]
     },
     "ca9d320d58383b9d78caf4eb16b212620749a229e93d65a568739a82fc7d5b39": {
@@ -240,6 +270,10 @@
           "bytes": 3225,
           "sha256": "44b675869c5caedbe6db39a00955701c173ee7d921e0b8a5b1382e99fb5b932f"
         }
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
       ]
     },
     "36b1f29bad7d3b02cc753bfea3104269dfbc0f636bbd3d51a6890dcd6704b78a": {
@@ -263,6 +297,10 @@
           "bytes": 3225,
           "sha256": "44b675869c5caedbe6db39a00955701c173ee7d921e0b8a5b1382e99fb5b932f"
         }
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
       ]
     },
     "8b6b569da070f3ce2709cf275eee1ea1c02fa88fc278495efcf9f6a83498759e": {
@@ -290,7 +328,9 @@
           "bytes": 3225,
           "sha256": "442706937581f6110720f63f533d3999a0193acc0671667ec0cb1bb30e5eb9b0"
         }
-      ]
+      ],
+      "liveRead": "2026-12-24",
+      "kinds": []
     },
     "949d4b7abd0008f71413d4d95c240e061faa168c69a052a4419fd7d29b42e5b6": {
       "profile": "grade2s",
@@ -323,7 +363,11 @@
           "sha256": "172e08039c41d5782a685a0c6571baa170b25070b98fab11c3625b19728884a8"
         }
       ],
-      "note": "Indexer returned committee kind SCHNORR and did not return key bytes on this query, so no committee-key SHA-256 is claimed."
+      "note": "Indexer returned committee kind SCHNORR and did not return key bytes on this query, so no committee-key SHA-256 is claimed.",
+      "liveRead": "2026-12-24",
+      "kinds": [
+        "SCHNORR"
+      ]
     },
     "58cd0ce8382a5deec409cd81c26ca4162ac7567d0b2fb4dc87ae9e0011c342df": {
       "profile": "hybrid-6",
@@ -348,7 +392,115 @@
         }
       ],
       "registerIndexerHash": "019d7dcf1bc17a03030b5272a54d8fa977da31b996ce0a8f66e3a5d51319c9e2",
-      "issueIndexerHash": "4f96e43ebd7db73f2307e428871b8259e6ee7e9f2ea19a6e3a2cbf5da0ba68f4"
+      "issueIndexerHash": "4f96e43ebd7db73f2307e428871b8259e6ee7e9f2ea19a6e3a2cbf5da0ba68f4",
+      "liveRead": "2026-12-24",
+      "kinds": []
     }
-  }
+  },
+  "liveRead": "2026-12-24T07:00:00Z",
+  "priorFile": "evidence/maintenance-2026-12-09.json",
+  "indexer": "https://indexer.preview.midnight.network/api/v4/graphql",
+  "named": {
+    "move-pin": {
+      "address": "c8e63dc6f422c39cc189c28cf320a03325151ea0e16ce916f0a60be5018d16bd",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "kinds": [
+        "SCHNORR"
+      ]
+    },
+    "reader-7": {
+      "address": "91c9370fe6b65e7ddcbeafebad6e399879f6f9ce8a18b513c707e80c5cc1d8ff",
+      "length": 3,
+      "threshold": 2,
+      "counter": 2,
+      "kinds": [
+        "SCHNORR",
+        "SCHNORR",
+        "SCHNORR"
+      ]
+    },
+    "hybrid-8": {
+      "address": "a23fa62f3ed27ef8be872024d5ee19b5060bfc794a5f51be085a605c16b21591",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "kinds": [
+        "SCHNORR"
+      ]
+    },
+    "hybrid-9": {
+      "address": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e",
+      "length": 3,
+      "threshold": 2,
+      "counter": 1,
+      "kinds": [
+        "SCHNORR",
+        "SCHNORR",
+        "SCHNORR"
+      ]
+    },
+    "token-1": {
+      "address": "af84a5e83ee804e6d8c78bb1aa0f7ed7c8a7ac395c39ec014ba6ad620c6533ef",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "kinds": [
+        "SCHNORR"
+      ]
+    },
+    "nft-1": {
+      "address": "915fdc5da9c2d5f7497e352507e90b699554a5526553d576e37c2cb3209145b0",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "kinds": [
+        "SCHNORR"
+      ]
+    },
+    "sft-et-1": {
+      "address": "33d10e687610a82af42fa7d8e8ac1d2ea97f661f82698fb51379201a49e867fb",
+      "length": 1,
+      "threshold": 1,
+      "counter": 0,
+      "kinds": [
+        "SCHNORR"
+      ]
+    },
+    "exit1-receipt": {
+      "address": "97f47baf09d551ef20ee5c69cb706eac80d164db2729a426cd1ea36e947a97ce",
+      "length": 3,
+      "threshold": 2,
+      "counter": 1,
+      "kinds": [
+        "SCHNORR",
+        "SCHNORR",
+        "SCHNORR"
+      ]
+    },
+    "different-check-test": {
+      "address": "04e571da94c1d220fc4656112c500e0dae049556c90fd66e65405e292001a6f5",
+      "length": 3,
+      "threshold": 2,
+      "counter": 2,
+      "kinds": [
+        "SCHNORR",
+        "SCHNORR",
+        "SCHNORR"
+      ],
+      "note": "new test contract, not a hybrid profile after the swap"
+    }
+  },
+  "preprod": {
+    "fungible-1": "UNKNOWN. Preprod indexer returned HTTP 410 on 2026-12-24. Address acd5bc20 from evidence/preprod-suite-49734027026.json. Length not invented.",
+    "nft-auth-1": "UNKNOWN. Preprod indexer returned HTTP 410. Address 74c7bd3e. Length not invented.",
+    "governance-1": "UNKNOWN. Preprod indexer returned HTTP 410. Address 2b463b81. Length not invented."
+  },
+  "not_claimed": [
+    "not post-quantum end to end",
+    "not a post-quantum committee",
+    "not audited",
+    "not mainnet"
+  ]
 }

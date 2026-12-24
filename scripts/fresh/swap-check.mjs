@@ -23,18 +23,19 @@ import { buildReplaceUpdate, committeeAuthority, circuitVerifierDigests, safeErr
 import { REPO_ROOT } from "../tester/wallet-file.mjs";
 
 const HOME = join(homedir(), ".qvitrn");
-const PRIVATE = join(HOME, "swap-check.json");
-const EVIDENCE = join(REPO_ROOT, "evidence", "different-check-swap.json");
+const CASE = process.env.QVITRN_CASE === "refusal" ? "refusal" : "swap";
+const PRIVATE = join(HOME, CASE === "refusal" ? "old-circuit-refusal.json" : "swap-check.json");
+const EVIDENCE = join(REPO_ROOT, "evidence", CASE === "refusal" ? "old-circuit-node-refusal.json" : "different-check-swap.json");
 const ED_DIR = join(REPO_ROOT, "managed", "swap-ed");
 const HASH_DIR = join(REPO_ROOT, "managed", "swap-hash");
 const config = previewConfigFromEnv();
 const PHASE = process.argv[2] || "run";
-const ED_UNPROVEN = join(HOME, "swap-ed-unproven.bin");
-const ED_PROVEN = join(HOME, "swap-ed-proven.bin");
-const OLD_UNPROVEN = join(HOME, "swap-old-unproven.bin");
-const OLD_PROVEN = join(HOME, "swap-old-proven.bin");
-const HASH_UNPROVEN = join(HOME, "swap-hash-unproven.bin");
-const HASH_PROVEN = join(HOME, "swap-hash-proven.bin");
+const ED_UNPROVEN = join(HOME, CASE === "refusal" ? "refusal-ed-unproven.bin" : "swap-ed-unproven.bin");
+const ED_PROVEN = join(HOME, CASE === "refusal" ? "refusal-ed-proven.bin" : "swap-ed-proven.bin");
+const OLD_UNPROVEN = join(HOME, CASE === "refusal" ? "refusal-second-unproven.bin" : "swap-old-unproven.bin");
+const OLD_PROVEN = join(HOME, CASE === "refusal" ? "refusal-second-proven.bin" : "swap-old-proven.bin");
+const HASH_UNPROVEN = join(HOME, CASE === "refusal" ? "refusal-hash-unproven.bin" : "swap-hash-unproven.bin");
+const HASH_PROVEN = join(HOME, CASE === "refusal" ? "refusal-hash-proven.bin" : "swap-hash-proven.bin");
 
 function hexOf(bytes) {
   return Buffer.from(bytes).toString("hex");
@@ -58,7 +59,7 @@ function writeEvidence(patch) {
   const next = {
     ...prior,
     ...patch,
-    kind: "different-check-verifier-swap",
+    kind: CASE === "refusal" ? "old-circuit-node-refusal" : "different-check-verifier-swap",
     not: [
       "not a post-quantum committee",
       "committee keys remain classical Schnorr",
@@ -158,7 +159,7 @@ const edMod = await import(join(ED_DIR, "contract", "index.js"));
 const hashMod = await import(join(HASH_DIR, "contract", "index.js"));
 log("opening swap-check");
 const fee = await openWallet(feeBody.seed, config, "swap-check");
-const providers = contractProviders(fee, config, ED_DIR, "qvitrn-swap-check");
+const providers = contractProviders(fee, config, ED_DIR, CASE === "refusal" ? "qvitrn-refusal" : "qvitrn-swap-check");
 if (bag.deployKey && bag.address) await providers.privateStateProvider.setSigningKey(bag.address, bag.deployKey);
 const stored = providers.privateStateProvider.forContract(bag.address);
 if (bag.address && !(await stored.get("swap"))) await stored.set("swap", {});
@@ -289,6 +290,11 @@ if (PHASE === "submit-ed") {
     });
     log(`ed pay indexed at block ${found.block.height} balance ${bag.balanceAfterEd}`);
   }
+  if (CASE === "refusal") {
+    await writeUnproven(edMod, ED_DIR, edWitnesses, 1n, OLD_UNPROVEN);
+    log("second ed unproven written before the swap");
+    process.exit(0);
+  }
 }
 
 if (!bag.edPayTx) throw new Error("ed pay is not indexed. Prove the unproven pay away from the wallet, then submit-ed.");
@@ -363,6 +369,31 @@ if (!bag.swapTx) {
   });
   log(`swap read back balance ${bag.balanceAfterSwap}`);
 }
+
+if (CASE === "refusal" && PHASE === "submit-saved") {
+  try {
+    const tx = await submitProven(OLD_PROVEN);
+    bag.savedOldTx = tx;
+    save(bag);
+    writeEvidence({ savedOldResult: "accepted-unexpected", savedOldTx: tx });
+    throw new Error(`saved old circuit was accepted ${tx}`);
+  } catch (error) {
+    const text = safeError(error);
+    if (text.includes("accepted-unexpected")) throw error;
+    bag.savedOldError = text.slice(0, 500);
+    save(bag);
+    writeEvidence({
+      savedOldResult: "node refused",
+      savedOldError: bag.savedOldError,
+      savedOldLayer: "node, after a proof of the old circuit existed",
+      status: "node-refusal-recorded",
+    });
+    log(`node refused saved old circuit: ${text.slice(0, 200)}`);
+    process.exit(0);
+  }
+}
+
+if (CASE === "refusal" && (PHASE === "swap" || PHASE === "submit-ed")) process.exit(0);
 
 if (PHASE === "submit-ed" || PHASE === "swap") {
   await writeUnproven(edMod, ED_DIR, edWitnesses, 1n, OLD_UNPROVEN);

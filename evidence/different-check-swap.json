@@ -2,14 +2,16 @@
   "address": "04e571da94c1d220fc4656112c500e0dae049556c90fd66e65405e292001a6f5",
   "deployTx": "008b3eb59582b58291090fcb131cc13dd50d366ebcdbaea14193ed6cb7b58f20f2",
   "deployBlock": 676492,
-  "status": "passed",
+  "status": "swap indexed; old circuit not node-tested",
   "kind": "different-check-verifier-swap",
   "not": [
     "not a post-quantum committee",
     "committee keys remain classical Schnorr",
     "not end-to-end post-quantum",
     "not an edit of hybrid-7 96da9258",
-    "not mainnet"
+    "not a hybrid profile after the swap",
+    "not mainnet",
+    "old circuit node rejection not recorded"
   ],
   "updated": "2026-12-24T06:44:37.648Z",
   "handoffTx": "00b9be31f19d87738379982848839b7474907e5e67b8518a1d38c9c53a1a164802",
@@ -31,11 +33,14 @@
   "balanceAfterEd": "5",
   "balanceAfterSwap": "5",
   "balancesUnchanged": true,
-  "oldCircuitResult": "refused",
+  "oldCircuitResult": "could not be proved locally",
   "oldCircuitLayer": "before a proof exists",
   "oldCircuitError": "ZKArtifactNotFoundError: local Ed25519 pay artifacts do not match the deployed Keccak verifier for circuit pay",
   "oldCircuitRun": "51527518450",
   "hashPayTx": "00ba7c295632c30c02c07a51596a80a6b0d15969e7c524f29f9dcb1ed461ddd69a",
   "hashPayBlock": 677263,
-  "balanceAfterHash": "6"
+  "balanceAfterHash": "6",
+  "contractRole": "New test contract 04e571da94c1d220fc4656112c500e0dae049556c90fd66e65405e292001a6f5. Not hybrid-7 96da9258. Not a hybrid profile: after the swap the spend path checks Keccak only. Hybrid means both checks.",
+  "oldCircuitNodeRejection": "not recorded",
+  "oldCircuitWording": "The old circuit could no longer be proved locally (ZKArtifactNotFoundError). No node rejection has been recorded yet."
 }
