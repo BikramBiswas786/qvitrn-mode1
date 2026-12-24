@@ -5,7 +5,7 @@
   "status": "swap indexed; old circuit not node-tested",
   "kind": "different-check-verifier-swap",
   "not": [
-    "not a post-quantum committee",
+    "committee keys remain classical Schnorr",
     "committee keys remain classical Schnorr",
     "not end-to-end post-quantum",
     "not an edit of hybrid-7 96da9258",

@@ -493,13 +493,13 @@
     }
   },
   "preprod": {
-    "fungible-1": "UNKNOWN. Preprod indexer returned HTTP 410 on 2026-12-24. Address acd5bc20 from evidence/preprod-suite-49734027026.json. Length not invented.",
-    "nft-auth-1": "UNKNOWN. Preprod indexer returned HTTP 410. Address 74c7bd3e. Length not invented.",
-    "governance-1": "UNKNOWN. Preprod indexer returned HTTP 410. Address 2b463b81. Length not invented."
+    "fungible-1": "unreadable: Preprod indexer decommissioned (HTTP 410), read on 2026-12-24. Address acd5bc20. Length not invented.",
+    "nft-auth-1": "unreadable: Preprod indexer decommissioned (HTTP 410), read on 2026-12-24. Address 74c7bd3e. Length not invented.",
+    "governance-1": "unreadable: Preprod indexer decommissioned (HTTP 410), read on 2026-12-24. Address 2b463b81. Length not invented."
   },
   "not_claimed": [
     "not post-quantum end to end",
-    "not a post-quantum committee",
+    "committee keys remain classical Schnorr",
     "not audited",
     "not mainnet"
   ]

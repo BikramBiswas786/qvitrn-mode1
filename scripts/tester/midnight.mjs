@@ -77,7 +77,9 @@ export async function openWallet(seedHex, config, label = "wallet") {
     unshielded: async (resolved) => await sdk.UnshieldedWallet(resolved).startWithPublicKey(unshieldedKey),
     dust: async (resolved) => await fastDustWallet(resolved).startWithSeed(seeds.dust),
   });
+  log(`${label} facade ready`);
   await wallet.start(seeds);
+  log(`${label} started, waiting for sync`);
   const synced = await within(wallet.waitForSyncedState(), 2_400_000, `${label} sync`);
   const coinPublicKey = keyText(synced.shielded.coinPublicKey?.data ?? synced.shielded.coinPublicKey);
   const encryptionPublicKey = keyText(synced.shielded.encryptionPublicKey?.data ?? synced.shielded.encryptionPublicKey);

@@ -1,0 +1,162 @@
+name: old-circuit node refusal
+# One Preview job. Fresh contract. Ed25519 pay, saved second proof, Schnorr
+# 2-of-3 insert of the Keccak verifier, then the saved proof is submitted.
+# Fees are paid by the repository fee wallet. Contract secrets and the
+# committee signing keys are generated in the job and are not uploaded.
+# Committee keys remain classical Schnorr. Not mainnet.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type preview
+        required: true
+        default: ""
+permissions:
+  contents: write
+jobs:
+  refuse:
+    if: ${{ inputs.confirm == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: host and swap
+        run: |
+          set -euo pipefail
+          free -h
+          nproc
+          df -h /
+          sudo fallocate -l 24G /swap2
+          sudo chmod 600 /swap2
+          sudo mkswap /swap2
+          sudo swapon /swap2
+          free -h
+          grep -E 'MemTotal|SwapTotal' /proc/meminfo
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install
+        run: npm ci
+      - name: proof server 9.0.2
+        run: |
+          set -euo pipefail
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
+          curl -sf http://127.0.0.1:6300/version
+      - name: preview reachability
+        run: |
+          set -euo pipefail
+          ok=0
+          for i in 1 2 3 4 5; do
+            if curl -sf --max-time 25 -H 'content-type: application/json' \
+              -d '{"query":"{ __typename }"}' \
+              https://indexer.preview.midnight.network/api/v4/graphql >/tmp/indexer-ok.json; then
+              ok=1
+              break
+            fi
+            echo "indexer attempt $i failed"
+            sleep $((30 * i))
+          done
+          test "$ok" = 1
+          echo "indexer reachable"
+      - name: compile both circuits
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact --version
+          mkdir -p managed/ed25519-v1 managed/keccak-v2
+          compact compile contracts/qvitrn-swap-ed.compact managed/ed25519-v1
+          compact compile contracts/qvitrn-swap-hash.compact managed/keccak-v2
+          test -f managed/ed25519-v1/keys/pay.verifier
+          test -f managed/keccak-v2/keys/pay.verifier
+          sha256sum managed/ed25519-v1/keys/pay.verifier managed/keccak-v2/keys/pay.verifier
+      - name: fee file and committee
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: |
+          set +x
+          set -euo pipefail
+          if [ -z "${QVITRN_WALLET_SEED:-}" ]; then
+            echo "Missing repository secret: QVITRN_WALLET_SEED"
+            exit 1
+          fi
+          node --input-type=module -e '
+            import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+            import { homedir } from "node:os";
+            import { join } from "node:path";
+            const home = join(homedir(), ".qvitrn");
+            mkdirSync(home, { recursive: true, mode: 0o700 });
+            const path = join(home, "hybrid9-preview.json");
+            const seed = process.env.QVITRN_WALLET_SEED.trim().toLowerCase();
+            if (!/^[0-9a-f]{64}$/.test(seed)) throw new Error("fee seed is not 32 bytes");
+            writeFileSync(path, JSON.stringify({ network: "preview", seed }), { mode: 0o600 });
+            chmodSync(path, 0o600);
+            console.log("fee file written");
+          '
+          node scripts/fresh/mint-committee.mjs
+      - name: deploy, handoff, first unproven pay
+        env:
+          QVITRN_CASE: refusal
+          QVITRN_ED_DIR: ${{ github.workspace }}/managed/ed25519-v1
+          QVITRN_HASH_DIR: ${{ github.workspace }}/managed/keccak-v2
+        run: node scripts/fresh/swap-check.mjs build-ed
+      - name: prove first pay
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v node prove-file.mjs \
+            "$HOME/.qvitrn/refusal-ed-unproven.bin" \
+            "$HOME/.qvitrn/refusal-ed-proven.bin" \
+            managed/ed25519-v1
+      - name: submit first pay and save the second unproven
+        env:
+          QVITRN_CASE: refusal
+          QVITRN_ED_DIR: ${{ github.workspace }}/managed/ed25519-v1
+          QVITRN_HASH_DIR: ${{ github.workspace }}/managed/keccak-v2
+        run: node scripts/fresh/swap-check.mjs submit-ed
+      - name: prove the saved old-circuit pay
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v node prove-file.mjs \
+            "$HOME/.qvitrn/refusal-second-unproven.bin" \
+            "$HOME/.qvitrn/refusal-second-proven.bin" \
+            managed/ed25519-v1
+      - name: swap the verifier
+        env:
+          QVITRN_CASE: refusal
+          QVITRN_ED_DIR: ${{ github.workspace }}/managed/ed25519-v1
+          QVITRN_HASH_DIR: ${{ github.workspace }}/managed/keccak-v2
+        run: node scripts/fresh/swap-check.mjs swap
+      - name: submit the saved old circuit
+        env:
+          QVITRN_CASE: refusal
+          QVITRN_ED_DIR: ${{ github.workspace }}/managed/ed25519-v1
+          QVITRN_HASH_DIR: ${{ github.workspace }}/managed/keccak-v2
+        run: node scripts/fresh/swap-check.mjs submit-saved
+      - name: commit evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f evidence/old-circuit-node-refusal.json
+          git config user.email "106413198+BikramBiswas786@users.noreply.github.com"
+          git config user.name "BikramBiswas786"
+          git add evidence/old-circuit-node-refusal.json
+          git diff --cached --quiet && echo "no evidence change" && exit 0
+          git commit -m "Record the old-circuit node refusal."
+          git push origin HEAD:main
+      - name: upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: old-circuit-node-refusal
+          path: evidence/old-circuit-node-refusal.json
+          if-no-files-found: warn

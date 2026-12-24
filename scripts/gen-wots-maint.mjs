@@ -6,9 +6,13 @@ import { writeFileSync } from "node:fs";
 
 const bits = Number(process.argv[2] || "32");
 const out = process.argv[3] || `contracts/qvitrn-wots-maint-${bits}.compact`;
+const circuit = process.argv[4] || "maintain";
+const domain = process.argv[5] || "qvitrn-wots-maint";
 if (!Number.isInteger(bits) || bits < 1 || bits > 256 || bits % 8 !== 0) {
   throw new Error("bits must be a multiple of 8 between 8 and 256");
 }
+if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(circuit)) throw new Error("bad circuit name");
+if (!/^[a-z0-9-]{1,31}$/.test(domain)) throw new Error("bad domain");
 
 const lines = [];
 lines.push("pragma language_version 0.29.0;");
@@ -32,10 +36,16 @@ lines.push("  lastAction = default<Bytes<32>>;");
 lines.push("}");
 lines.push("");
 lines.push("export pure circuit actionDigest(action: Bytes<32>, nextCommit: Bytes<32>): Bytes<32> {");
-lines.push('  return keccak256<Vector<3, Bytes<32>>>([pad(32, "qvitrn-wots-maint"), action, nextCommit]);');
+lines.push(`  return keccak256<Vector<3, Bytes<32>>>([pad(32, "${domain}"), action, nextCommit]);`);
 lines.push("}");
 lines.push("");
-lines.push("export circuit maintain(");
+const halves = [];
+for (let i = 0; i < bits; i++) halves.push(`pk0[${i}]`, `pk1[${i}]`);
+lines.push(`export pure circuit keyCommit(pk0: Vector<${bits}, Bytes<32>>, pk1: Vector<${bits}, Bytes<32>>): Bytes<32> {`);
+lines.push(`  return keccak256<Vector<${bits * 2}, Bytes<32>>>([${halves.join(", ")}]);`);
+lines.push("}");
+lines.push("");
+lines.push(`export circuit ${circuit}(`);
 lines.push("  action: Bytes<32>,");
 lines.push(`  pk0: Vector<${bits}, Bytes<32>>,`);
 lines.push(`  pk1: Vector<${bits}, Bytes<32>>,`);
@@ -73,9 +83,7 @@ for (let i = 0; i < bits; i++) {
   lines.push(`  assert(keccak256<Bytes<32>>(s${i}) == chosen${i}, "bit${i}");`);
 }
 
-const parts = [];
-for (let i = 0; i < bits; i++) parts.push(`a0_${i}`, `a1_${i}`);
-lines.push(`  const commit = keccak256<Vector<${bits * 2}, Bytes<32>>>([${parts.join(", ")}]);`);
+lines.push(`  const commit = keyCommit(pk0, pk1);`);
 lines.push('  assert(commit == pkCommit, "commit");');
 lines.push("  lastAction = act;");
 lines.push("  pkCommit = nxt;");

@@ -6,7 +6,7 @@ import CompactStandardLibrary;
 // The private check is ed25519Verify. The hash file checks a Keccak preimage.
 // A 2-of-3 Schnorr committee can replace this verifier key with the hash one.
 // That is a different check, not a different committee scheme.
-// Not ML-DSA. Not a post-quantum committee. Not mainnet.
+// Not ML-DSA. Committee keys remain classical Schnorr. Not mainnet.
 
 witness sig(): Ed25519Signature;
 witness pk(): Curve25519Point;

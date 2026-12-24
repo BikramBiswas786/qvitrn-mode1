@@ -1,6 +1,7 @@
-// Node's built-in WebSocket is closed by the Preview RPC. The `ws` package is not.
-// perMessageDeflate makes that same RPC close the socket with code 1000 before metadata loads.
-// This module must be imported before @polkadot/x-ws is loaded.
+// Node's built-in WebSocket is what @polkadot/x-ws captures if it loads first.
+// The Preview RPC closes that socket. Launch every wallet script with
+// `node --import ./scripts/tester/use-ws.mjs` so this class is already global.
+// perMessageDeflate also makes that RPC close with code 1000 before metadata loads.
 import Ws from "ws";
 
 class MidnightWebSocket extends Ws {

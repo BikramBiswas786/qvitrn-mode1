@@ -5,7 +5,7 @@ import CompactStandardLibrary;
 // Keccak pay. Same public circuit as qvitrn-swap-ed: pay(amount, commit).
 // The private check is a Keccak-256 preimage of commit. No Ed25519.
 // Inserting this verifier under pay replaces the check, not the committee.
-// Not ML-DSA. Not a post-quantum committee. Not mainnet.
+// Not ML-DSA. Committee keys remain classical Schnorr. Not mainnet.
 
 witness preimage(): Bytes<32>;
 

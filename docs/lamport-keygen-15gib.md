@@ -28,10 +28,10 @@ A prover key of about 1.31 GiB for one one-time check is heavy for a wallet or a
 - 128 message bits is about 128-bit classical second-preimage security and about 64-bit quantum second-preimage security. A 256-bit digest, about 256 Keccak checks, would be needed for 128-bit quantum second-preimage security. Its k and memory are unmeasured.
 - The committee key is still Schnorr. A contract-level `approve` can gate a call inside the contract. It cannot authorize `VerifierKeyInsert`.
 - The proof, if one is later produced, is still an elliptic-curve zk-SNARK. A forge of that proof satisfies the in-circuit Keccak checks without the Lamport secret.
-- It stays out of the main claim. It is not the committee, not a post-quantum committee, not a spend, and not a replacement for the Schnorr maintenance key.
+- It stays out of the main claim. It is not the committee. Committee keys remain classical Schnorr. It is not a spend and not a replacement for the Schnorr maintenance key.
 
 A 256-bit action needs 256 Lamport hashes, or 67 Winternitz chains at w=16 (64 message nibbles plus 3 checksum nibbles). That chain count is the figure in docs/MIP-462-PQ-SOUNDNESS.md. Both are past the k=19 wall on the 4 GiB test machine.
 
-A later `hash-approval-gate` test, with a real proof, a valid call, and the four refusals (wrong signature, tampered digest, key reuse, replay), is the next measurement. It stays a contract-level gate. It is not a post-quantum committee.
+A later `hash-approval-gate` test, with a real proof, a valid call, and the four refusals (wrong signature, tampered digest, key reuse, replay), is the next measurement. It stays a contract-level gate. Committee keys remain classical Schnorr.
 
 Numbers: [docs/lamport-keygen-15gib.json](lamport-keygen-15gib.json).

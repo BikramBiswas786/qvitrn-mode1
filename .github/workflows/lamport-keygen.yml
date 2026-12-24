@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$BITS" in
-            48|64|96|128) ;;
+            48|64|96|128|256) ;;
             *) echo "refused bits"; exit 1 ;;
           esac
           node scripts/gen-wots-maint.mjs "$BITS" "/tmp/wots-${BITS}.compact"

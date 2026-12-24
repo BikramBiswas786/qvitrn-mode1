@@ -21,7 +21,7 @@
     }
   },
   "limits": [
-    "not a post-quantum committee",
+    "committee keys remain classical Schnorr",
     "not end-to-end post-quantum",
     "committee keys remain classical Schnorr",
     "not mainnet",

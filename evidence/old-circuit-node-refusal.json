@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-24",
+  "sourceCommit": "ced91ed",
+  "compact": "0.37.0",
+  "status": "blocked",
+  "kind": "old-circuit-node-refusal",
+  "reason": "Not performed. The earlier test contract 6b1b829d7f4abd9f6d75ab0846e496ca566738279d86fda9693999938881f152 (deploy block 678294) is orphaned: its private state was lost on a sandbox reset and was not recovered. A fresh contract, proved and submitted inside one runner job, is required before a node rejection can be cited.",
+  "orphanedAddress": "6b1b829d7f4abd9f6d75ab0846e496ca566738279d86fda9693999938881f152",
+  "orphanedDeployBlock": 678294,
+  "nodeRejection": "UNKNOWN",
+  "not_claimed": [
+    "not post-quantum end to end",
+    "committee keys remain classical Schnorr",
+    "not a committee change of hybrid-7",
+    "not audited",
+    "not mainnet"
+  ]
+}

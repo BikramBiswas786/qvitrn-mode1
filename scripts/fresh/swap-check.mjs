@@ -2,7 +2,7 @@
 // Deploy an Ed25519 pay, hand it to a Schnorr 2-of-3, then insert the
 // Keccak pay verifier under the same circuit name. Committee stays Schnorr.
 // Does not print seeds, preimages, or signing keys. Does not touch hybrid-7
-// 96da9258 or hybrid-9. Not a post-quantum committee. Not mainnet.
+// 96da9258 or hybrid-9. Committee keys remain classical Schnorr. Not mainnet.
 import { createHash, randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -26,8 +26,8 @@ const HOME = join(homedir(), ".qvitrn");
 const CASE = process.env.QVITRN_CASE === "refusal" ? "refusal" : "swap";
 const PRIVATE = join(HOME, CASE === "refusal" ? "old-circuit-refusal.json" : "swap-check.json");
 const EVIDENCE = join(REPO_ROOT, "evidence", CASE === "refusal" ? "old-circuit-node-refusal.json" : "different-check-swap.json");
-const ED_DIR = join(REPO_ROOT, "managed", "swap-ed");
-const HASH_DIR = join(REPO_ROOT, "managed", "swap-hash");
+const ED_DIR = process.env.QVITRN_ED_DIR || join(REPO_ROOT, "managed", "swap-ed");
+const HASH_DIR = process.env.QVITRN_HASH_DIR || join(REPO_ROOT, "managed", "swap-hash");
 const config = previewConfigFromEnv();
 const PHASE = process.argv[2] || "run";
 const ED_UNPROVEN = join(HOME, CASE === "refusal" ? "refusal-ed-unproven.bin" : "swap-ed-unproven.bin");
@@ -61,7 +61,7 @@ function writeEvidence(patch) {
     ...patch,
     kind: CASE === "refusal" ? "old-circuit-node-refusal" : "different-check-verifier-swap",
     not: [
-      "not a post-quantum committee",
+      "committee keys remain classical Schnorr",
       "committee keys remain classical Schnorr",
       "not end-to-end post-quantum",
       "not an edit of hybrid-7 96da9258",
@@ -158,11 +158,23 @@ const edSeed = Uint8Array.from(Buffer.from(bag.edSeed, "hex"));
 const edMod = await import(join(ED_DIR, "contract", "index.js"));
 const hashMod = await import(join(HASH_DIR, "contract", "index.js"));
 log("opening swap-check");
-const fee = await openWallet(feeBody.seed, config, "swap-check");
+let fee;
+for (let attempt = 1; attempt <= 5; attempt++) {
+  try {
+    fee = await openWallet(feeBody.seed, config, "swap-check");
+    break;
+  } catch (e) {
+    log(`open attempt ${attempt} failed: ${e.message?.slice(0, 120)}`);
+    if (attempt === 5) throw e;
+    await sleep(5000);
+  }
+}
 const providers = contractProviders(fee, config, ED_DIR, CASE === "refusal" ? "qvitrn-refusal" : "qvitrn-swap-check");
-if (bag.deployKey && bag.address) await providers.privateStateProvider.setSigningKey(bag.address, bag.deployKey);
-const stored = providers.privateStateProvider.forContract(bag.address);
-if (bag.address && !(await stored.get("swap"))) await stored.set("swap", {});
+if (bag.address) {
+  if (bag.deployKey) await providers.privateStateProvider.setSigningKey(bag.address, bag.deployKey);
+  const stored = providers.privateStateProvider.forContract(bag.address);
+  if (!(await stored.get("swap"))) await stored.set("swap", {});
+}
 
 if (!bag.address) {
   bind(providers, ED_DIR);
@@ -185,6 +197,8 @@ if (!bag.address) {
   save(bag);
   writeEvidence({ address: bag.address, deployTx: bag.deployTx, deployBlock: found.block.height, status: "deployed" });
   log(`deploy indexed at block ${found.block.height}`);
+  const storedAfter = providers.privateStateProvider.forContract(bag.address);
+  if (!(await storedAfter.get("swap"))) await storedAfter.set("swap", {});
 }
 
 let seen = await authorityOf(config.indexer, bag.address);

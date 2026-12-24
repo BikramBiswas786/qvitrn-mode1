@@ -1,0 +1,165 @@
+name: hash-approval-gate 64
+# Contract-level 64-bit Lamport-Keccak gate. Capacity test, not a committee.
+# One Preview job: compile, deploy, valid approve, then refusals.
+# Fees are paid by the repository fee wallet. Lamport secrets stay on the runner.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type preview
+        required: true
+        default: ""
+permissions:
+  contents: write
+jobs:
+  gate:
+    if: ${{ inputs.confirm == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: host and swap
+        run: |
+          set -euo pipefail
+          free -h
+          nproc
+          df -h /
+          sudo fallocate -l 24G /swap2
+          sudo chmod 600 /swap2
+          sudo mkswap /swap2
+          sudo swapon /swap2
+          free -h
+          grep -E 'MemTotal|SwapTotal' /proc/meminfo
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install
+        run: npm ci
+      - name: proof server 9.0.2
+        run: |
+          set -euo pipefail
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
+          curl -sf http://127.0.0.1:6300/version
+      - name: preview reachability
+        run: |
+          set -euo pipefail
+          ok=0
+          for i in 1 2 3 4 5; do
+            if curl -sf --max-time 25 -H 'content-type: application/json' \
+              -d '{"query":"{ __typename }"}' \
+              https://indexer.preview.midnight.network/api/v4/graphql >/tmp/indexer-ok.json; then
+              ok=1
+              break
+            fi
+            echo "indexer attempt $i failed"
+            sleep $((30 * i))
+          done
+          test "$ok" = 1
+      - name: compile 64-bit gate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact --version
+          mkdir -p managed/hash-approval-gate-64
+          set +e
+          /usr/bin/time -v compact compile contracts/qvitrn-hash-approval-gate-64.compact managed/hash-approval-gate-64 > /tmp/compile64.log 2>&1
+          RC=$?
+          set -e
+          echo "compile_rc=$RC" | tee /tmp/measure64.txt
+          PROVER=$(find managed/hash-approval-gate-64 -name '*.prover' -o -name 'prover*.bin' | head -1 || true)
+          if [ -n "${PROVER:-}" ] && [ -f "$PROVER" ]; then
+            echo "prover_bytes=$(wc -c < "$PROVER")" | tee -a /tmp/measure64.txt
+          fi
+          grep -E 'k =|k=' /tmp/compile64.log | head -5 | tee -a /tmp/measure64.txt || true
+          tail -30 /tmp/compile64.log
+          test "$RC" = 0
+          test -f managed/hash-approval-gate-64/contract/index.js
+      - name: fee file
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: |
+          set +x
+          set -euo pipefail
+          if [ -z "${QVITRN_WALLET_SEED:-}" ]; then
+            echo "Missing repository secret: QVITRN_WALLET_SEED"
+            exit 1
+          fi
+          node --input-type=module -e '
+            import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+            import { homedir } from "node:os";
+            import { join } from "node:path";
+            const home = join(homedir(), ".qvitrn");
+            mkdirSync(home, { recursive: true, mode: 0o700 });
+            const path = join(home, "hybrid9-preview.json");
+            const seed = process.env.QVITRN_WALLET_SEED.trim().toLowerCase();
+            if (!/^[0-9a-f]{64}$/.test(seed)) throw new Error("fee seed is not 32 bytes");
+            writeFileSync(path, JSON.stringify({ network: "preview", seed }), { mode: 0o600 });
+            chmodSync(path, 0o600);
+            console.log("fee file written");
+          '
+      - name: init and deploy
+        run: |
+          set -euo pipefail
+          node scripts/fresh/hash-approval-gate-64.mjs init
+          node scripts/fresh/hash-approval-gate-64.mjs deploy
+      - name: prove approve
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          set -euo pipefail
+          node scripts/fresh/hash-approval-gate-64.mjs build-approve
+          /usr/bin/time -v node prove-file.mjs \
+            "$HOME/.qvitrn/gate64-approve-unproven.bin" \
+            "$HOME/.qvitrn/gate64-approve-proven.bin" \
+            managed/hash-approval-gate-64
+      - name: submit approve and refusals
+        run: |
+          set -euo pipefail
+          node scripts/fresh/hash-approval-gate-64.mjs submit-approve
+          node scripts/fresh/hash-approval-gate-64.mjs build-wrong
+          node scripts/fresh/hash-approval-gate-64.mjs build-tamper
+          node scripts/fresh/hash-approval-gate-64.mjs build-late
+          node scripts/fresh/hash-approval-gate-64.mjs build-reuse
+          node scripts/fresh/hash-approval-gate-64.mjs submit-replay
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            const path = "evidence/hash-approval-gate-64.json";
+            const body = JSON.parse(readFileSync(path, "utf8"));
+            const measure = readFileSync("/tmp/measure64.txt", "utf8");
+            body.measure = measure;
+            body.status = body.replayResult === "refused" && body.approveTx ? "passed" : body.status;
+            body.kind = "hash-approval-gate";
+            body.bits = 64;
+            writeFileSync(path, JSON.stringify(body, null, 2) + "\n");
+            console.log("evidence status", body.status);
+          '
+      - name: commit evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -f evidence/hash-approval-gate-64.json ]; then
+            echo '{"status":"blocked","reason":"job ended before evidence was written","bits":64}' > evidence/hash-approval-gate-64.json
+          fi
+          git config user.email "106413198+BikramBiswas786@users.noreply.github.com"
+          git config user.name "BikramBiswas786"
+          git add evidence/hash-approval-gate-64.json
+          git diff --cached --quiet && echo "no evidence change" && exit 0
+          git commit -m "Record the 64-bit hash-approval-gate run."
+          git push origin HEAD:main
+      - name: upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hash-approval-gate-64
+          path: |
+            evidence/hash-approval-gate-64.json
+            /tmp/measure64.txt
+            /tmp/compile64.log
+          if-no-files-found: warn
