@@ -9,6 +9,8 @@
     "committee keys remain classical Schnorr",
     "not audited",
     "not mainnet",
-    "not a result that build-on-hybrid-9 is done"
-  ]
+    "not an edit of 9b7d97f6 or the four older asset addresses"
+  ],
+  "stepsDone": [],
+  "olderHybrid9": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e was not used"
 }
