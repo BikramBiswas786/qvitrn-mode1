@@ -10,7 +10,7 @@ import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact
 import { createUnprovenCallTx, createUnprovenDeployTx, submitTxAsync } from "@midnightntwrk/midnight-js-contracts";
 import { REPO_ROOT } from "../tester/wallet-file.mjs";
 import { previewConfigFromEnv } from "../tester/preview.mjs";
-import { openWallet, contractProviders, indexerLookup, log, idOf, sleep } from "../tester/midnight.mjs";
+import { openWallet, contractProviders, indexerLookup, log, idOf, sleep, balances, registerForDust, waitForDust } from "../tester/midnight.mjs";
 
 const HOME = join(homedir(), ".qvitrn");
 const WALLET = join(HOME, "hybrid9-preview.json");
@@ -95,6 +95,15 @@ function loadSeed() {
   return String(body.seed).trim().toLowerCase();
 }
 const fee = await openWallet(loadSeed(), config, "hash-gate-64");
+const bal = await balances(fee);
+log(`NIGHT ${bal.night} Dust ${bal.dust}`);
+if (bal.night === 0n) throw new Error("fee wallet has no NIGHT. Nothing was deployed.");
+if (bal.dust === 0n) {
+  log("registering NIGHT for Dust");
+  await registerForDust(fee);
+  if (!(await waitForDust(fee, 1n, 25 * 60_000))) throw new Error("Dust was not generated. Nothing was deployed.");
+  log("Dust is available");
+}
 const bag = loadPrivate();
 const providers = contractProviders(fee, config, ZK, "qvitrn-hash-gate-64");
 function compiled() {

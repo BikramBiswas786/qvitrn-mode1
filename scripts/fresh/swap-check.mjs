@@ -16,7 +16,7 @@ import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-
 import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-proof-provider";
 import * as ledger from "@midnightntwrk/ledger-v9";
 import { LedgerTransaction } from "@midnightntwrk/midnight-js-types";
-import { openWallet, contractProviders, indexerLookup, log, idOf, sleep } from "../tester/midnight.mjs";
+import { openWallet, contractProviders, indexerLookup, log, idOf, sleep, balances, registerForDust, waitForDust } from "../tester/midnight.mjs";
 import { previewConfigFromEnv, assertLocalProofServer } from "../tester/preview.mjs";
 import { authorityOf } from "../tester/authority.mjs";
 import { buildReplaceUpdate, committeeAuthority, circuitVerifierDigests, safeError } from "../committee/handoff.mjs";
@@ -168,6 +168,15 @@ for (let attempt = 1; attempt <= 5; attempt++) {
     if (attempt === 5) throw e;
     await sleep(5000);
   }
+}
+const bal = await balances(fee);
+log(`NIGHT ${bal.night} Dust ${bal.dust}`);
+if (bal.night === 0n) throw new Error("fee wallet has no NIGHT. Nothing was deployed.");
+if (bal.dust === 0n) {
+  log("registering NIGHT for Dust");
+  await registerForDust(fee);
+  if (!(await waitForDust(fee, 1n, 25 * 60_000))) throw new Error("Dust was not generated. Nothing was deployed.");
+  log("Dust is available");
 }
 const providers = contractProviders(fee, config, ED_DIR, CASE === "refusal" ? "qvitrn-refusal" : "qvitrn-swap-check");
 if (bag.address) {
