@@ -1,11 +1,11 @@
 {
   "profile": "hybrid-9",
   "network": "preview",
-  "contract": "da73eccfd223e90203e7222b5bf944eebd6153165b8790e6784cb440fb8125dc",
-  "deployTx": "00e728132b2eb0da5beae731bcfc34bee719c4362d3ba28fd738edcddb190a5c88",
-  "handoffTx": "00185b2c19e46e232e4a8ad6a6f76a5571dee7ca85d03454c0fbb87621f38b8692",
-  "indexerHash": "168acc0be5dbe8adce288c65c41facc3d9bced64cda128d9b30300b59c26d9bf",
-  "block": 681435,
+  "contract": "8f87867a937310b809be23badfc1160e690c27649684d37fc48da64eb317fcf8",
+  "deployTx": "003dc4b8e0dc5440d870f5a7be43395ae42e6072010fb6dcad6049c4f052572239",
+  "handoffTx": "00e9c28119ff4d2b8b9f6f06486909b2636091ff0641b2d4ef23aa804553879126",
+  "indexerHash": "24bb7454ea5ee4ac9c10f3cb7e504c0c0ae3ad61a7febbc14d086fab4fcdcbee",
+  "block": 682034,
   "committee": {
     "length": 3,
     "threshold": 2,
@@ -13,31 +13,54 @@
   },
   "issued": false,
   "claims": "New address. Rotating spend. Committee is 2-of-3 before any creating operation. Committee keys are classical. Not an edit of hybrid-6 or the four asset profiles. Not an audit. Not mainnet. Not post-quantum end to end.",
-  "kind": "hybrid-9-envelopes",
-  "date": "2026-12-24",
-  "status": "partial",
-  "reason": "Deploy block 681435 and the Schnorr 2-of-3 handoff are indexed. No creating call was sent. The run was cancelled after this file was written and before the envelope proves, so the private state died with the runner. This address cannot be continued. a7ea0afe is an earlier one-key deploy and was not used.",
-  "stepsDone": [],
-  "run": "51595935740",
-  "not_claimed": [
-    "not post-quantum end to end",
-    "committee keys remain classical Schnorr",
-    "not audited",
-    "not mainnet",
-    "not an edit of 9b7d97f6 or the four older asset addresses",
-    "not a completed envelope exercise"
-  ],
-  "olderHybrid9": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e was not used",
   "earlierAttempts": [
     {
       "address": "a7ea0afef560d7f0f55c447543ab09b375efb9bb1fa7693bda57f6f56c6874a2",
       "deployTx": "004c7589e084019f1edc81954331888795384514db6b422d928a6c77301bd93e2c",
       "deployBlock": 681347,
       "indexerHash": "16a18ab964f1827cae9e2bc256f174fba746613f970be7a868a9f73320ccf6a1",
-      "committee": { "length": 1, "threshold": 1, "counter": 0 },
+      "committee": {
+        "length": 1,
+        "threshold": 1,
+        "counter": 0
+      },
       "handoff": "not sent",
       "run": "51594677969",
       "note": "Dust was spent by the deploy. Handoff was not sent. The deploy key died with the runner. No creating call."
+    },
+    {
+      "address": "da73eccfd223e90203e7222b5bf944eebd6153165b8790e6784cb440fb8125dc",
+      "deployBlock": 681435,
+      "indexerHash": "168acc0be5dbe8adce288c65c41facc3d9bced64cda128d9b30300b59c26d9bf",
+      "deployIdentifiers": [
+        "00c26b671a5088b247abedce86487e63194e9452aa7b4d87d6d63c162e1a97e4cf",
+        "00e728132b2eb0da5beae731bcfc34bee719c4362d3ba28fd738edcddb190a5c88"
+      ],
+      "handoffBlock": 681443,
+      "handoffHash": "81b389205af2b8876ec58c2e4300b9b50a5a99fd00c187c74e277e290cf8427f",
+      "handoffIdentifiers": [
+        "00fa7c384ac9747fc74df2f5670b4eabae29171636a3f76b2e21732af185978998",
+        "00185b2c19e46e232e4a8ad6a6f76a5571dee7ca85d03454c0fbb87621f38b8692"
+      ],
+      "committee": {
+        "length": 3,
+        "threshold": 2,
+        "counter": 1
+      },
+      "run": "51595935740",
+      "note": "Schnorr 2-of-3 is indexed. Deploy tx 00e72813… and handoff tx 00185b2c… were written by the runner. The run was cancelled before any envelope prove. Private state died with the runner. No creating call."
     }
-  ]
+  ],
+  "kind": "hybrid-9-envelopes",
+  "date": "2026-12-24",
+  "stepsDone": [],
+  "status": "blocked",
+  "not_claimed": [
+    "not post-quantum end to end",
+    "committee keys remain classical Schnorr",
+    "not audited",
+    "not mainnet",
+    "not an edit of 9b7d97f6 or the four older asset addresses"
+  ],
+  "olderHybrid9": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e was not used"
 }
