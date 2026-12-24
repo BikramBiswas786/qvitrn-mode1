@@ -1,11 +1,11 @@
 {
   "profile": "hybrid-9",
   "network": "preview",
-  "contract": "8f87867a937310b809be23badfc1160e690c27649684d37fc48da64eb317fcf8",
-  "deployTx": "003dc4b8e0dc5440d870f5a7be43395ae42e6072010fb6dcad6049c4f052572239",
-  "handoffTx": "00e9c28119ff4d2b8b9f6f06486909b2636091ff0641b2d4ef23aa804553879126",
-  "indexerHash": "24bb7454ea5ee4ac9c10f3cb7e504c0c0ae3ad61a7febbc14d086fab4fcdcbee",
-  "block": 682034,
+  "contract": "08bd95c49056b9139f78ef873954e3d40571270f49547ab36dcdbdd6962f701e",
+  "deployTx": "000907f5571e27ff13384ff4527d17506ae49d4995f6f0c20e93c7fbf11a9f6806",
+  "handoffTx": "000d3557f89f8071cea86d171bf1c21a6109be0559ef6f104a6131f36d554d6ce7",
+  "indexerHash": "453f4129a5f77a6851e54f72c0b731c95ae99a46fbcdba8170c7a2f9bc32e2f1",
+  "block": 682694,
   "committee": {
     "length": 3,
     "threshold": 2,
@@ -49,12 +49,72 @@
       },
       "run": "51595935740",
       "note": "Schnorr 2-of-3 is indexed. Deploy tx 00e72813… and handoff tx 00185b2c… were written by the runner. The run was cancelled before any envelope prove. Private state died with the runner. No creating call."
+    },
+    {
+      "address": "8f87867a937310b809be23badfc1160e690c27649684d37fc48da64eb317fcf8",
+      "deployBlock": 682034,
+      "indexerHash": "24bb7454ea5ee4ac9c10f3cb7e504c0c0ae3ad61a7febbc14d086fab4fcdcbee",
+      "deployIdentifiers": [
+        "00fc5ae31cffda503048514fa2f3690c4ed4ec53016c8ca7973e926e4d7a9c8625",
+        "003dc4b8e0dc5440d870f5a7be43395ae42e6072010fb6dcad6049c4f052572239"
+      ],
+      "handoffBlock": 682044,
+      "handoffHash": "97a7bd0b4f196f248fc411d555d7c7e2d41c9c8a7fb6c6b67cc17593c36f6fba",
+      "handoffIdentifiers": [
+        "000c129e658b2a8ee62d0e56b4b22a5c3d0a34e1884fc27e745db63898352710e1",
+        "00e9c28119ff4d2b8b9f6f06486909b2636091ff0641b2d4ef23aa804553879126"
+      ],
+      "committee": {
+        "length": 3,
+        "threshold": 2,
+        "counter": 1
+      },
+      "run": "51605897464",
+      "note": "Schnorr 2-of-3 is indexed. The deploy step did not return for an hour after the handoff, so the run was cancelled. Private state died with the runner. No creating call. On the two runner-written deploys, the wallet id was the second indexer identifier."
     }
   ],
+  "steps": {
+    "register-minter": {
+      "tx": "00937e2a30fc2fcdd34849a1c7c239a2b2ce7551dc741e036eccce7bd0c85937d2",
+      "block": 682767,
+      "hash": "9d0164d141613232b92c5e14ff239ac3a538bd67788ed9cc73d1cf3eef52df15"
+    },
+    "issue": {
+      "tx": "00c8e1ab5fb24019e3d39bbca59ef0c148698a7e64fe7c06d3b2cbf2136a9cc3a2",
+      "block": 682844,
+      "hash": "d64b305c22f2ae1348c29c88da7cc4bfd808c9d5e070bf20f4466069cb6cc232"
+    },
+    "nft-mint": {
+      "tx": "0013f5aa272cfbca008fbe889c5efaef6bc14df182d10a1de63a67fcf5feb620c3",
+      "block": 682924,
+      "hash": "469c296c4c05c0a63cbad567a315a656047fe6f004275abe1f9d9f1c23b478ea"
+    },
+    "sft-mint": {
+      "tx": "00299713e01d5950c5ce79c0b2d201c46d03c495a2233946f36d564de2ee86f5cc",
+      "block": 683023,
+      "hash": "15d60c83087332d826a99b96301b86f4de9e1ad9a542f45a9ad96ce5eea5ffb5"
+    },
+    "data-set": {
+      "tx": "0084f0759078acde33dfc2976cc939df93107a9d8fab35e8b3f4e7bf5b4c28e853",
+      "block": 683114,
+      "hash": "c47c40faf9480e2749acdc801405022eaacbcc05a50b7ecac7e25124382012a9"
+    }
+  },
+  "reads": {
+    "minterBalance": "25",
+    "holderBalance": "0"
+  },
+  "updated": "2026-12-24T16:30:36.922Z",
   "kind": "hybrid-9-envelopes",
   "date": "2026-12-24",
-  "stepsDone": [],
-  "status": "blocked",
+  "stepsDone": [
+    "register-minter",
+    "issue",
+    "nft-mint",
+    "sft-mint",
+    "data-set"
+  ],
+  "status": "passed",
   "not_claimed": [
     "not post-quantum end to end",
     "committee keys remain classical Schnorr",
