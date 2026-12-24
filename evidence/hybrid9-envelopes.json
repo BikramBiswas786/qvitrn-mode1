@@ -11,7 +11,7 @@
     "threshold": 2,
     "counter": 1
   },
-  "issued": false,
+  "issued": true,
   "claims": "New address. Rotating spend. Committee is 2-of-3 before any creating operation. Committee keys are classical. Not an edit of hybrid-6 or the four asset profiles. Not an audit. Not mainnet. Not post-quantum end to end.",
   "earlierAttempts": [
     {
@@ -115,6 +115,7 @@
     "data-set"
   ],
   "status": "passed",
+  "run": "51617196388",
   "not_claimed": [
     "not post-quantum end to end",
     "committee keys remain classical Schnorr",
