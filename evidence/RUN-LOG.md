@@ -12,4 +12,4 @@ Checkpoint file for the 24 December 2026 autonomous run. One line per finished t
 | 2026-12-24T09:30:00Z | T9 lamport note | 64-bit recompile added, k not printed | f59e862 |
 | 2026-12-24T09:32:00Z | T4 retry | blocked, same missing secret, run 51555035220 | c582921 |
 | 2026-12-24T09:30:00Z | T7 envelopes | blocked, not started, same missing secret | c582921 |
-| 2026-12-24T10:08:00Z | T8 256-bit keygen | pass, keygen only, run 51553406737, prover 2818756165, k not printed | pending |
+| 2026-12-24T10:08:00Z | T8 256-bit keygen | pass, keygen only, run 51553406737, prover 2818756165, k not printed | 3cf271f |
