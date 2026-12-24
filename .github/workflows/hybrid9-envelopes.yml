@@ -145,6 +145,7 @@ jobs:
           git add evidence/hybrid9-envelopes.json
           git diff --cached --quiet && echo "no evidence change" && exit 0
           git commit -m "Record the hybrid-9 envelope calls on a fresh contract."
+          git pull --rebase origin main
           git push origin HEAD:main
       - name: upload evidence
         if: always()

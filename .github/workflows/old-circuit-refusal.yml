@@ -152,6 +152,7 @@ jobs:
           git add evidence/old-circuit-node-refusal.json
           git diff --cached --quiet && echo "no evidence change" && exit 0
           git commit -m "Record the old-circuit node refusal."
+          git pull --rebase origin main
           git push origin HEAD:main
       - name: upload evidence
         if: always()

@@ -152,6 +152,7 @@ jobs:
           git add evidence/hash-approval-gate-64.json
           git diff --cached --quiet && echo "no evidence change" && exit 0
           git commit -m "Record the 64-bit hash-approval-gate run."
+          git pull --rebase origin main
           git push origin HEAD:main
       - name: upload evidence
         if: always()

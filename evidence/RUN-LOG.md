@@ -13,3 +13,6 @@ Checkpoint file for the 24 December 2026 autonomous run. One line per finished t
 | 2026-12-24T09:32:00Z | T4 retry | blocked, same missing secret, run 51555035220 | c582921 |
 | 2026-12-24T09:30:00Z | T7 envelopes | blocked, not started, same missing secret | c582921 |
 | 2026-12-24T10:08:00Z | T8 256-bit keygen | pass, keygen only, run 51553406737, prover 2818756165, k not printed | 3cf271f |
+| 2026-12-24T12:45:00Z | T4 retry | partial, secret present, deploy failed, no Dust yet, run 51587108776 | 863fcac |
+| 2026-12-24T13:00:00Z | T4 retry | partial, deploy 680927, handoff indexed, ed pay 680974 balance 5, verifier insert got node 196 dust double-spend, old circuit not submitted, run 51588027852 | 46cc711 |
+| 2026-12-24T13:07:00Z | T5 64-bit gate | pass on the log, deploy 680947, approve 681008, four circuit refusals, node replay 244, evidence push rejected then recorded, run 51588033274 | this commit |

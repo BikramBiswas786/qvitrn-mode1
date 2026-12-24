@@ -235,9 +235,15 @@ if (PHASE === "submit-approve" || PHASE === "submit-replay") {
     log(`approve indexed at block ${found.block.height}`);
     process.exit(0);
   } catch (error) {
-    const text = String(error?.message || error);
+    const parts = [];
+    let cur = error;
+    for (let i = 0; i < 6 && cur; i += 1) {
+      parts.push(cur instanceof Error ? cur.message : String(cur));
+      cur = cur.cause;
+    }
+    const text = parts.join(" | ");
     if (PHASE === "submit-replay" && (text.includes("244") || text.includes("IntentAlreadyExists") || text.includes("Replay"))) {
-      writeEvidence({ replayResult: "refused", replayError: text.slice(0, 400), replayCode: text.includes("244") ? "244" : "UNKNOWN" });
+      writeEvidence({ replay: "refused", replayResult: "refused", replayError: text.slice(0, 400), replayCode: text.includes("244") ? "244" : "UNKNOWN", replayLayer: "node" });
       log("replay refused");
       process.exit(0);
     }
