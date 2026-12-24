@@ -2,7 +2,7 @@
   "date": "2026-12-24",
   "sourceCommit": "a46a103",
   "compact": "0.37.0",
-  "status": "partial",
+  "status": "node-refusal-recorded",
   "kind": "old-circuit-node-refusal",
   "run": "51588027852",
   "host": "ubuntu-latest, 24 GB swap added, proof server 9.0.2 started, Preview indexer reachable",
@@ -20,9 +20,9 @@
     "not audited",
     "not mainnet"
   ],
-  "address": "1ad1eb1804008c3caa519729381434c2a4e6d8ac7862353fca244ed5ec0d078c",
-  "deployTx": "0031f67698599020fb0bf9e541c9db811a51b8153038a0e2e6efc2001358b9db3a",
-  "deployBlock": 680927,
+  "address": "f29d194b6301264766f25e8279900ea9570406e1fcbf902a6aa21c38c965251b",
+  "deployTx": "00c9e2417c731b4244249cb0c447e05f316f59e536b1d68fb26c15ace09e587430",
+  "deployBlock": 681177,
   "not": [
     "committee keys remain classical Schnorr",
     "committee keys remain classical Schnorr",
@@ -30,16 +30,26 @@
     "not an edit of hybrid-7 96da9258",
     "not mainnet"
   ],
-  "updated": "2026-12-24T12:56:36.407Z",
-  "handoffTx": "00561277324cf895634aefec82b1aaa63898d69493ebfd49c296bd78d445d1b8b1",
+  "updated": "2026-12-24T13:24:51.411Z",
+  "handoffTx": "0066ac4b6818c4b596d5e192cba3877b83bf1a44c814f1a3a79eab255d9b5fa6b4",
   "committee": {
     "length": 3,
     "threshold": 2,
     "counter": 1,
     "kinds": "SCHNORR"
   },
-  "edPayTx": "00a337891bd0b0d35700dfd763c39cb97d065bb8eb63feb5ea4369c3fd9f100c01",
-  "edPayBlock": 680974,
+  "edPayTx": "00c2b01b49489db6673f00f76f591910e4e5724259d597a5786772ba77841eb18c",
+  "edPayBlock": 681214,
   "balanceBeforeSwap": "5",
-  "balanceBeforeEdPay": "0"
+  "balanceBeforeEdPay": "0",
+  "swapTx": "00d8d991892de164ff855f756b31cd8bfdcff4be04269887d09489965a81a3ee46",
+  "swapBlock": 681240,
+  "payVerifierBefore": "3aae2f55907992d2e6c192c7f7d7e3f3f39cf7dffd91cef36159d2fbca9deef3",
+  "payVerifierAfter": "51daf2930a4686c71a7a2765c7085c7352a83bde8164650a642c7a46c5ce8e68",
+  "balanceAfterEd": "5",
+  "balanceAfterSwap": "5",
+  "balancesUnchanged": true,
+  "savedOldResult": "node refused",
+  "savedOldError": "Transaction submission error",
+  "savedOldLayer": "node, after a proof of the old circuit existed"
 }
