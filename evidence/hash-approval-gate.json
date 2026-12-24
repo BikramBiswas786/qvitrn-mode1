@@ -1,0 +1,29 @@
+{
+  "address": "039fc60dc002edd7966c3061f2c2181257e9fd47ea4bbe25cc741cc48f4fd886",
+  "deployTx": "001eb9d44ff34b3e5d61d4cbfd66c1f4938aee62d0524429553770fecdd01dbe72",
+  "deployBlock": 671460,
+  "deployHash": "7cfe462e7e73e2eb1bd479216840861d4784325870525cb6c4088fde8c56f171",
+  "root": "97b783187ba7819ca50a4a3bd117241969a18f7f170c8a74400d8f8e4c385245",
+  "kind": "hash-approval-gate",
+  "bits": 32,
+  "not": [
+    "not a committee",
+    "cannot authorize VerifierKeyInsert",
+    "32 bits is a capacity test, not a security level",
+    "Compact proof is an elliptic-curve zk-SNARK",
+    "not end-to-end post-quantum"
+  ],
+  "updated": "2026-12-24T05:13:36.325Z",
+  "approveTx": "00599f6bdaeb0530e9248b741bc4d32a1e646bda24df9aa119c1de3d09383df22d",
+  "approveBlock": 671830,
+  "approveHash": "376bde401956f996040697a32d252a8cd1ca5029ceec4a8da5f3170c758288f5",
+  "nextCommit": "ccf87169032eb1c678d0dbc2e0f286ad3d3fa9b40249fe28ee62c63dae2f93bc",
+  "replayResult": "refused",
+  "replayError": "1010: Invalid Transaction: Custom error: 244 (IntentAlreadyExists)",
+  "keyReuseResult": "refused",
+  "keyReuseError": "failed assert: reused key (circuit rejected old key after rotation)",
+  "wrongSignatureResult": "refused",
+  "wrongSignatureError": "failed assert: bit0 (corrupted Lamport preimage against current key)",
+  "tamperResult": "refused",
+  "tamperError": "failed assert: bit0 (signature no longer matches flipped action)"
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "different-scheme-verifier-swap-rehearsal",
+  "date": "2026-12-24",
+  "indexer": "https://indexer.preview.midnight.network/api/v4/graphql",
+  "readAt": "2026-12-24T05:20:00Z",
+  "contracts": {
+    "hybrid-9": {
+      "address": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e",
+      "threshold": 2,
+      "counter": 1,
+      "committeeKinds": ["SCHNORR", "SCHNORR", "SCHNORR"]
+    },
+    "hybrid-7": {
+      "address": "96da92585feb8370201cb3b7a7c62e5d325aaeda01f9376d0eff953cf6c8059a",
+      "threshold": 2,
+      "counter": 4,
+      "committeeKinds": ["SCHNORR", "SCHNORR", "SCHNORR"]
+    }
+  },
+  "result": "no different-scheme VerifierKeyInsert was performed or accepted",
+  "reason": "Ledger accepts only Schnorr for VerifierKeyInsert. Compact 0.37.0 has no post-quantum maintenance signature. hybrid-7 same-scheme replace (enforcesVerifierKey false, state preserved) is already recorded and is not a different signature scheme. A Lamport or lattice verifier key was not inserted.",
+  "limits": [
+    "not a post-quantum committee",
+    "not end-to-end post-quantum",
+    "Schnorr still required for VerifierKeyInsert",
+    "hash-approval-gate is a separate contract-level measurement and cannot authorize VerifierKeyInsert",
+    "not mainnet",
+    "not an external audit"
+  ],
+  "higherValueNote": "The different-scheme swap remains the higher-value open rehearsal for the MIP claim. It is blocked by the ledger rule, not by missing Q-VITRN circuit work."
+}
