@@ -10,3 +10,6 @@ Checkpoint file for the 24 December 2026 autonomous run. One line per finished t
 | 2026-12-24T09:23:00Z | T5 64-bit gate | blocked after compile, same missing secret, run 51553400754, prover 704690870 | f59e862 |
 | 2026-12-24T09:30:00Z | T6 spec facts | pass on fork branch qvitrn-hybrid-token-2026-12-24, no PR to midnightntwrk | 74c9e35 |
 | 2026-12-24T09:30:00Z | T9 lamport note | 64-bit recompile added, k not printed | f59e862 |
+| 2026-12-24T09:32:00Z | T4 retry | blocked, same missing secret, run 51555035220 | c582921 |
+| 2026-12-24T09:30:00Z | T7 envelopes | blocked, not started, same missing secret | c582921 |
+| 2026-12-24T10:08:00Z | T8 256-bit keygen | pass, keygen only, run 51553406737, prover 2818756165, k not printed | pending |

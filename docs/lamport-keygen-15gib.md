@@ -25,7 +25,7 @@ A prover key of about 1.31 GiB for one one-time check is heavy for a wallet or a
 
 - A node has not accepted a proof of this relation. Keygen is not chain enforcement.
 - Below 128 message bits the relation is not a security level. A 32-bit or 48-bit pass is a capacity test only. Finding another action with the same 32-bit prefix is about 2^32 trials.
-- 128 message bits is about 128-bit classical second-preimage security and about 64-bit quantum second-preimage security. A 256-bit digest, about 256 Keccak checks, would be needed for 128-bit quantum second-preimage security. Its k and memory are unmeasured.
+- 128 message bits is about 128-bit classical second-preimage security and about 64-bit quantum second-preimage security. A 256-bit digest, about 256 Keccak checks, is what that note named for 128-bit quantum second-preimage security. Keygen of that width is now measured below. It is still not a proof and not a spend.
 - The committee key is still Schnorr. A contract-level `approve` can gate a call inside the contract. It cannot authorize `VerifierKeyInsert`.
 - The proof, if one is later produced, is still an elliptic-curve zk-SNARK. A forge of that proof satisfies the in-circuit Keccak checks without the Lamport secret.
 - It stays out of the main claim. It is not the committee. Committee keys remain classical Schnorr. It is not a spend and not a replacement for the Schnorr maintenance key.
@@ -37,5 +37,9 @@ A later `hash-approval-gate` test, with a real proof, a valid call, and the four
 ## 24 December 2026 recompile of the 64-bit gate
 
 Run [51553400754](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51553400754). Compact 0.37.0. Same source `contracts/qvitrn-hash-approval-gate-64.compact`. Compile exit 0. Wall 4:58.25. Peak RSS 4,979,172 kB. Prover 704,690,870 bytes. The log does not print k. Swap was not required to finish (`Swaps: 0` in `/usr/bin/time`). Deploy, approve, and the refusals did not run: the repository fee secret was missing. This row is a capacity measurement. It is not a committee and not a spend.
+
+## 256-bit keygen
+
+Run [51553406737](https://github.com/BikramBiswas786/qvitrn-mode1/actions/runs/51553406737). Compact 0.37.0. Keygen only. Exit 0. Wall 42:32.80. `/usr/bin/time` maximum resident set 15,483,924 kB. The in-job sampler peak was 15,445,688 kB. Prover 2,818,756,165 bytes. Host MemTotal 16,365,584 kB. SwapTotal 19,922,936 kB. `Swaps: 0`, so this finish fit in RAM. The log does not print k. k=21 is inferred from the prover-size step (about 1.31 GiB at the inferred k=20 width, then about 2.63 GiB), not read from compiler output. One run. Not a timing study. Not a committee. Not a spend.
 
 Numbers: [docs/lamport-keygen-15gib.json](lamport-keygen-15gib.json).
