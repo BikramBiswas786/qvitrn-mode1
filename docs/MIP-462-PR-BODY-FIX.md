@@ -15,7 +15,7 @@ Rotation is live on hybrid-3, hybrid-6, Hybrid-7, Grade 2, nft-auth-1 attach and
 - hybrid-9 exercise: 4e004c8
 - exit-1 receipt-id admit indexed: f1a440f (block 668194)
 - hash-approval-gate (32-bit contract-level measurement only): 039fc60d… deploy 671460, approve 671830. Wrong signature, tamper, and key reuse fail before a proof exists. Replay is the node, code 244, after a proof existed. Slot 17 fails `bit17` and slot 31 fails `bit31`. Not a committee. Not the 64-bit gate. Evidence evidence/hash-approval-gate.json
-- different-check verifier swap: the 24 December indexer note was a finding, not a rehearsal. Status in evidence/different-scheme-swap-rehearsal.json is "blocked / not performed". The committee is Schnorr. The verifier circuit being inserted can differ. A fresh-contract rehearsal is evidence/different-check-swap.json when that file says passed.
+- different-check verifier swap: passed on a fresh Preview contract `04e571da94c1d220fc4656112c500e0dae049556c90fd66e65405e292001a6f5`, not on hybrid-7 `96da9258`. Deploy block 676492. Schnorr 2-of-3. Ed25519 pay of 5 indexed at block 677022 (balance 0 to 5). The same Schnorr committee inserted the Keccak pay verifier at block 677134. Balance stayed 5. The old Ed25519 circuit was refused before a proof existed, because the deployed verifier no longer matched it. Keccak pay of 1 indexed at block 677263 (balance 6). Committee keys stayed classical Schnorr. Not a post-quantum committee. The 24 December indexer note remains a finding, status blocked / not performed, in evidence/different-scheme-swap-rehearsal.json. The rehearsal is evidence/different-check-swap.json.
 
 ## Limits that must stay in the description
 

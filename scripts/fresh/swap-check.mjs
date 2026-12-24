@@ -254,7 +254,7 @@ async function writeUnproven(mod, dir, witnesses, amount, path) {
 async function submitProven(path) {
   const proven = LedgerTransaction.fromBytes("v9", "Unbound", new Uint8Array(readFileSync(path)));
   const finalized = await providers.walletProvider.balanceTx(proven, new Date(Date.now() + 3_600_000));
-  return idOf(await fee.wallet.submitTransaction(fee.wallet.adoptTransaction(finalized, "Finalized")));
+  return idOf(await providers.midnightProvider.submitTx(finalized));
 }
 const edWitnesses = { sig: hold(signCommit(commit, edSeed)), pk: hold(pointOf(edSeed)) };
 const hashWitnesses = { preimage: hold(preimage) };
@@ -289,7 +289,6 @@ if (PHASE === "submit-ed") {
     });
     log(`ed pay indexed at block ${found.block.height} balance ${bag.balanceAfterEd}`);
   }
-  process.exit(0);
 }
 
 if (!bag.edPayTx) throw new Error("ed pay is not indexed. Prove the unproven pay away from the wallet, then submit-ed.");
@@ -305,17 +304,24 @@ if (!bag.swapTx) {
   seen = await authorityOf(config.indexer, bag.address);
   let tx = null;
   let last = "none";
-  for (const counter of [BigInt(seen.counter), BigInt(seen.counter) + 1n]) {
-    let update = new ledger.MaintenanceUpdate(bag.address, updates, counter);
-    for (const signer of signers) {
-      update = update.addSignature(BigInt(signer.index), ledger.signData(signer.signingKey, update.dataToSign));
+  for (let round = 1; round <= 8 && !tx; round += 1) {
+    for (const counter of [BigInt(seen.counter), BigInt(seen.counter) + 1n]) {
+      let update = new ledger.MaintenanceUpdate(bag.address, updates, counter);
+      for (const signer of signers) {
+        update = update.addSignature(BigInt(signer.index), ledger.signData(signer.signingKey, update.dataToSign));
+      }
+      try {
+        tx = await sendUpdate(fee, update);
+        break;
+      } catch (error) {
+        last = safeError(error);
+        log(`swap ${counter} ${last.slice(0, 200)}`);
+      }
     }
-    try {
-      tx = await sendUpdate(fee, update);
-      break;
-    } catch (error) {
-      last = safeError(error);
-      log(`swap ${counter} ${last.slice(0, 200)}`);
+    if (!tx && /dust|Insufficient/i.test(last)) {
+      log(`dust wait ${round}`);
+      await sleep(45_000);
+      seen = await authorityOf(config.indexer, bag.address);
     }
   }
   if (!tx) throw new Error(`verifier insert refused: ${last.slice(0, 400)}`);
@@ -358,9 +364,18 @@ if (!bag.swapTx) {
   log(`swap read back balance ${bag.balanceAfterSwap}`);
 }
 
+if (PHASE === "submit-ed" || PHASE === "swap") {
+  await writeUnproven(edMod, ED_DIR, edWitnesses, 1n, OLD_UNPROVEN);
+  await writeUnproven(hashMod, HASH_DIR, hashWitnesses, 1n, HASH_UNPROVEN);
+  log("old and hash unproven written");
+  process.exit(0);
+}
+
+if (PHASE !== "finish") throw new Error(`phase ${PHASE} does not prove locally`);
+
 if (!bag.oldRefused) {
   try {
-    const tx = await pay(edMod, ED_DIR, edWitnesses, 1n);
+    const tx = await submitProven(OLD_PROVEN);
     bag.oldRefused = `accepted-unexpected ${tx}`;
     save(bag);
     throw new Error(bag.oldRefused);
@@ -369,13 +384,13 @@ if (!bag.oldRefused) {
     if (text.includes("accepted-unexpected")) throw error;
     bag.oldRefused = text.slice(0, 400);
     save(bag);
-    writeEvidence({ oldCircuitResult: "refused", oldCircuitError: bag.oldRefused });
+    writeEvidence({ oldCircuitResult: "refused", oldCircuitError: bag.oldRefused, oldCircuitLayer: "node, after a proof of the old circuit existed" });
     log(`old ed pay refused: ${bag.oldRefused.slice(0, 160)}`);
   }
 }
 
 if (!bag.hashPayTx) {
-  const tx = await pay(hashMod, HASH_DIR, hashWitnesses, 1n);
+  const tx = await submitProven(HASH_PROVEN);
   const found = await waitIndexed(tx);
   bag.hashPayTx = tx;
   bag.hashPayBlock = found.block.height;
