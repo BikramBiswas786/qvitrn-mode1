@@ -272,8 +272,57 @@ Full note: `docs/MIP-462-Q-VITRN.md` and `docs/QVITRN-RESEARCH-NOTE-25-DEC.md` i
 
 ---
 
-## 10. Status
+## 10. Choosing a hybrid: purpose, differences, and which to use
+
+Every row is a different tool. None is a replacement for another. The question is what the builder needs.
+
+| Profile | Purpose | Best when you want | What you give up |
+|---|---|---|---|
+| hybrid-1 / hybrid-2 | Archived / legacy test notes | Nothing. History only. | — |
+| Mode 1 / hybrid-3 `f125cd8d…` | Compatibility baseline. Keccak `qvitrn-hybrid-key3` + Ed25519. Fungible, NFT, SFT, data. | A wallet that already speaks Mode 1. | One-key committee. No rotation in the published row. Cannot take a later verifier without a new profile. |
+| Mode 2 / rev-3 | Same families, different hash (`persistentHash`). | A separate authorization domain. | A Mode 1 commitment does not open it. One-key. |
+| Grade 2 | Two officer preimages on one mint, supply cap. | An experiment with two openings in one proof. | Two keys in one prover are not two institutions. Empty committee. |
+| hybrid-4 / hybrid-4s | Experimental / legacy measurement. | Nothing for production. | hybrid-4 does not compile. hybrid-4s is register/issue only, one-key. |
+| hybrid-5 | Legacy. Scheme word on intent. | Historical comparison. | Empty committee. Self-move not refused on the live copy. |
+| hybrid-6 `58cd0ce8…` | Locked rotating account. | No future admin. Rotate, then freeze the checker forever. | Cannot take a later verifier. Empty committee is the point. |
+| Hybrid-7 `96da9258…` / `0e088405…` | Verifier agility. Proven replace and rollback. | A governed contract that can change its checker later without reissuing holders. | The published Hybrid-7 row is the agility record, not the full rotating multi-asset envelope under a hatch set before issuance. |
+| hybrid-9 `9b7d97f6…` / `08bd95c4…` | Rotating hybrid born with the hatch. Both checks. Full asset envelope. | Rotation on every spend + 2-of-3 from the first block + fungible, NFT, SFT, and data under that hatch. | Committee seats are classical Schnorr until Compact checks something else. |
+| hybrid-10 | Hash-only rotating fungible. | A published counter-example so nobody confuses pure hash with a hybrid. | No Ed25519. Do not use if you need a signature check. |
+| token-1 / nft-1 / sft-et-1 | Single-family fixed-preimage. | One asset type, versioned, with Preprod evidence. | No rotation. Not a hybrid spend. |
+
+**Which is best?**  
+There is no single best. The best is the one that matches the constraint.
+
+- Need the proven replace/rollback path and already have a 2-of-3: Hybrid-7 (10 December). Those contracts already get the migration benefit.
+- Need rotation on every spend, both checks, and the hatch before any coin exists, then a full envelope: hybrid-9.
+- Need a locked rotating account with no future admin: hybrid-6.
+- Need the compatibility baseline a wallet already integrated: Mode 1.
+- Need one asset family with fixed preimage and Preprod records: token-1, nft-1, or sft-et-1.
+
+A builder who selected only the 10 December Hybrid-7 contracts is not left behind. Those contracts have the hatch. They can take a future verifier. They do not automatically get hybrid-9’s rotation behavior, because they are a different source. Both remain valid choices.
+
+---
+
+## 11. 10 December breakthrough versus 24 December work
+
+| | 10 December (Hybrid-7) | 24 December (hybrid-9 + supporting tests) |
+|---|---|---|
+| Contract | `96da9258…` (live) and Step 1 `0e088405…` | hybrid-9 first `9b7d97f6…`; envelope `08bd95c4…`; node-115 `f29d194b…`; 64-bit gate `d8d2ab53…` |
+| What was proven | Replace and rollback on a live 2-of-3. Application hash stayed. Balances stayed. One-key and empty refused. | Rotating spend under a 2-of-3 set before issue; full envelope (register, issue, nft, sft, data); node refused saved old circuit as 115; 64-bit hash gate on chain with refusals. |
+| Account | Hybrid-4s formula, hybrid-7 domains, Ed25519 gate. | Explicit open-current + check-Ed25519 + store-next. |
+| Hatch | Present. Exercised. | Present. Set before any creating call. Confirmed on indexer. |
+| Does it replace the other? | No. | No. |
+| Migration help | Already has it. | Already has it. |
+
+The 10 December work showed that a governed contract can change its checker without stranding holders. The 24 December work showed that the same hatch can sit on a profile that also rotates, that the node refuses an old circuit after a real swap, and that a hash check inside a Compact circuit has a measured cost through 256-bit keygen. Both are part of the standard. Neither deletes the other.
+
+---
+
+## 12. Status
 
 The hash account, the rotating spend, the hatch, the refusal of an old circuit, and the cost of a hash check through 256-bit key generation are measured and, where a proof was submitted, indexed. Hybrid-7 remains the agility record. hybrid-9 remains the rotating hybrid born under the hatch. Mode 1 remains the baseline. hybrid-6 remains the locked choice. The earlier experiments remain in the matrix so the history is visible. MIP #462 is open. It is ready for editors to read, re-query, and discuss.
 
 The 2-of-3 hatch is already on the contracts that chose it. That is the help a free chain upgrade does not give by itself.
+
+The long PR body that includes every hybrid, the rehearsal evidence, and the onboarding commands is `docs/MIP-462-PR-BODY.md`.
+
