@@ -10,7 +10,7 @@ import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact
 import { createUnprovenDeployTx, submitTxAsync } from "@midnightntwrk/midnight-js-contracts";
 import { REPO_ROOT } from "./tester/wallet-file.mjs";
 import { previewConfigFromEnv } from "./tester/preview.mjs";
-import { openWallet, contractProviders, indexerLookup, log, idOf, balances, registerForDust, waitForDust, sleep } from "./tester/midnight.mjs";
+import { openWallet, contractProviders, indexerLookup, log, idOf, balances, registerForDust, sleep } from "./tester/midnight.mjs";
 import { authorityOf } from "./tester/authority.mjs";
 import { buildReplaceUpdate, committeeAuthority } from "./committee/handoff.mjs";
 import { assertNotFrozen } from "./committee/deploy-final.mjs";
@@ -76,6 +76,63 @@ function members() {
   });
 }
 
+async function dustReady(handle, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    let timer;
+    try {
+      const state = await Promise.race([
+        handle.wallet.waitForSyncedState(),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error("wallet sync timed out")), 20_000);
+        }),
+      ]);
+      if (state.dust.balance(new Date()) >= 1n) return true;
+    } catch (error) {
+      log(`dust sync ${String(error?.message || error).slice(0, 140)}`);
+    } finally {
+      clearTimeout(timer);
+    }
+    await sleep(10_000);
+  }
+  return false;
+}
+
+const EARLIER = [
+  {
+    address: "a7ea0afef560d7f0f55c447543ab09b375efb9bb1fa7693bda57f6f56c6874a2",
+    deployTx: "004c7589e084019f1edc81954331888795384514db6b422d928a6c77301bd93e2c",
+    deployBlock: 681347,
+    indexerHash: "16a18ab964f1827cae9e2bc256f174fba746613f970be7a868a9f73320ccf6a1",
+    committee: { length: 1, threshold: 1, counter: 0 },
+    handoff: "not sent",
+    run: "51594677969",
+    note: "Dust was spent by the deploy. Handoff was not sent. The deploy key died with the runner. No creating call.",
+  },
+  {
+    address: "da73eccfd223e90203e7222b5bf944eebd6153165b8790e6784cb440fb8125dc",
+    deployBlock: 681435,
+    indexerHash: "168acc0be5dbe8adce288c65c41facc3d9bced64cda128d9b30300b59c26d9bf",
+    deployIdentifiers: [
+      "00c26b671a5088b247abedce86487e63194e9452aa7b4d87d6d63c162e1a97e4cf",
+      "00e728132b2eb0da5beae731bcfc34bee719c4362d3ba28fd738edcddb190a5c88",
+    ],
+    handoffBlock: 681443,
+    handoffHash: "81b389205af2b8876ec58c2e4300b9b50a5a99fd00c187c74e277e290cf8427f",
+    handoffIdentifiers: [
+      "00fa7c384ac9747fc74df2f5670b4eabae29171636a3f76b2e21732af185978998",
+      "00185b2c19e46e232e4a8ad6a6f76a5571dee7ca85d03454c0fbb87621f38b8692",
+    ],
+    committee: { length: 3, threshold: 2, counter: 1 },
+    run: "51595935740",
+    note: "Schnorr 2-of-3 is indexed. The deploy step never returned after that handoff. The run was cancelled. Private state died with the runner. No creating call. On the previous deploy, the wallet id was the second indexer identifier.",
+  },
+];
+
+function writePublic(body) {
+  writeFileSync(EVIDENCE, JSON.stringify({ ...body, earlierAttempts: EARLIER }, null, 2) + "\n");
+}
+
 async function sendMaintenance(handle, update) {
   const noProof = { check: async () => [], prove: async () => new Uint8Array(), lookupKey: async () => undefined };
   const unproven = ledger.Transaction.fromParts(
@@ -100,8 +157,8 @@ log(`fee ${bal.unshieldedAddress} NIGHT ${bal.night} Dust ${bal.dust}`);
 if (bal.night === 0n) throw new Error("fee wallet has no NIGHT. Nothing was deployed.");
 if (bal.dust === 0n) {
   log("registering NIGHT for Dust");
-  await registerForDust(fee);
-  if (!(await waitForDust(fee, 1n, 25 * 60_000))) throw new Error("Dust was not generated. Nothing was deployed.");
+  await registerForDust(fee).catch((error) => log(`dust register ${String(error?.message || error).slice(0, 140)}`));
+  if (!(await dustReady(fee, 25 * 60_000))) throw new Error("Dust was not generated. Nothing was deployed.");
 }
 
 const bag = loadPrivate();
@@ -152,6 +209,22 @@ while (Date.now() < deadline) {
 }
 if (!seen) throw new Error(`submitted ${deployTx} but the indexer has not shown the contract`);
 log(`indexed committee length ${seen.committee?.length} threshold ${seen.threshold} counter ${seen.counter}`);
+writePublic({
+  profile: "hybrid-9",
+  network: "preview",
+  status: "partial",
+  contract: address,
+  deployTx,
+  handoffTx: bag.handoffTx ?? null,
+  committee: {
+    length: seen.committee?.length ?? null,
+    threshold: Number(seen.threshold),
+    counter: Number(seen.counter),
+  },
+  issued: false,
+  claims: "Indexed. The handoff is not confirmed by this write. Committee keys are classical Schnorr. Not an edit of 9b7d97f6 or the four asset addresses. Not an audit. Not mainnet. Not post-quantum end to end.",
+});
+log("public evidence written before handoff");
 
 if (!(seen.committee?.length === 3 && Number(seen.threshold) === 2)) {
   if (seen.committee?.length !== 1) throw new Error(`unexpected committee length ${seen.committee?.length}. Not handing off.`);
@@ -163,9 +236,9 @@ if (!(seen.committee?.length === 3 && Number(seen.threshold) === 2)) {
     signers: [{ index: 0, signingKey: bag.deployKey }],
   });
   log("waiting for Dust before the handoff");
-  if (!(await waitForDust(fee, 1n, 8 * 60_000))) {
+  if (!(await dustReady(fee, 8 * 60_000))) {
     await registerForDust(fee).catch((error) => log(`dust register ${String(error?.message || error).slice(0, 140)}`));
-    if (!(await waitForDust(fee, 1n, 12 * 60_000))) throw new Error("Dust was not available for the handoff. Nothing further was sent.");
+    if (!(await dustReady(fee, 12 * 60_000))) throw new Error("Dust was not available for the handoff. Nothing further was sent.");
   }
   let handoffTx = null;
   let last = "none";
@@ -175,7 +248,9 @@ if (!(seen.committee?.length === 3 && Number(seen.threshold) === 2)) {
     } catch (error) {
       last = String(error?.message || error);
       log(`handoff attempt ${round} ${last.slice(0, 180)}`);
-      try { await fee.wallet.waitForSyncedState(); } catch { /* resync is best-effort */ }
+      try {
+        await Promise.race([fee.wallet.waitForSyncedState(), sleep(20_000)]);
+      } catch { /* resync is best-effort */ }
       await sleep(30_000);
     }
   }
@@ -207,6 +282,6 @@ const evidence = {
   issued: false,
   claims: "New address. Rotating spend. Committee is 2-of-3 before any creating operation. Committee keys are classical. Not an edit of hybrid-6 or the four asset profiles. Not an audit. Not mainnet. Not post-quantum end to end.",
 };
-writeFileSync(EVIDENCE, JSON.stringify(evidence, null, 2) + "\n");
+writePublic(evidence);
 log(`hybrid-9 deployed ${address}`);
 log(`committee length ${seen.committee.length} threshold ${seen.threshold}. No issue was sent.`);

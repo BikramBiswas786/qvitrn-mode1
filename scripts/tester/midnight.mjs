@@ -175,6 +175,7 @@ export async function indexerLookup(identifier, indexer, fetchImpl = fetch) {
   const response = await fetchImpl(indexer, {
     method: "POST",
     headers: { "content-type": "application/json" },
+    signal: AbortSignal.timeout(20_000),
     body: JSON.stringify({
       query:
         "query($i: HexEncoded!) { transactions(offset: { identifier: $i }) { hash block { height hash timestamp } contractActions { __typename address } } }",

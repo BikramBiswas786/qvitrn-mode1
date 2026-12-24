@@ -15,14 +15,29 @@
   "claims": "New address. Rotating spend. Committee is 2-of-3 before any creating operation. Committee keys are classical. Not an edit of hybrid-6 or the four asset profiles. Not an audit. Not mainnet. Not post-quantum end to end.",
   "kind": "hybrid-9-envelopes",
   "date": "2026-12-24",
+  "status": "partial",
+  "reason": "Deploy block 681435 and the Schnorr 2-of-3 handoff are indexed. No creating call was sent. The run was cancelled after this file was written and before the envelope proves, so the private state died with the runner. This address cannot be continued. a7ea0afe is an earlier one-key deploy and was not used.",
   "stepsDone": [],
-  "status": "blocked",
+  "run": "51595935740",
   "not_claimed": [
     "not post-quantum end to end",
     "committee keys remain classical Schnorr",
     "not audited",
     "not mainnet",
-    "not an edit of 9b7d97f6 or the four older asset addresses"
+    "not an edit of 9b7d97f6 or the four older asset addresses",
+    "not a completed envelope exercise"
   ],
-  "olderHybrid9": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e was not used"
+  "olderHybrid9": "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e was not used",
+  "earlierAttempts": [
+    {
+      "address": "a7ea0afef560d7f0f55c447543ab09b375efb9bb1fa7693bda57f6f56c6874a2",
+      "deployTx": "004c7589e084019f1edc81954331888795384514db6b422d928a6c77301bd93e2c",
+      "deployBlock": 681347,
+      "indexerHash": "16a18ab964f1827cae9e2bc256f174fba746613f970be7a868a9f73320ccf6a1",
+      "committee": { "length": 1, "threshold": 1, "counter": 0 },
+      "handoff": "not sent",
+      "run": "51594677969",
+      "note": "Dust was spent by the deploy. Handoff was not sent. The deploy key died with the runner. No creating call."
+    }
+  ]
 }

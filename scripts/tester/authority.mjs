@@ -11,6 +11,7 @@ export async function authorityOf(indexer, address, fetchImpl = fetch) {
   const res = await fetchImpl(indexer, {
     method: "POST",
     headers: { "content-type": "application/json" },
+    signal: AbortSignal.timeout(20_000),
     body: JSON.stringify({
       query: "query($a: HexEncoded!){ contract(address:$a){ maintenanceAuthority { threshold counter committee { kind key } } } }",
       variables: { a: address },
