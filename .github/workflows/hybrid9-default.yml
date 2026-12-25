@@ -1,0 +1,165 @@
+name: hybrid-9 default
+# Fresh Preview hybrid-9 with the holder exit circuit.
+# 2-of-3 before any creating call, then register, issue, transfer, exit,
+# and the envelope. Does not edit 9b7d97f6 or 08bd95c4. Those stay as the
+# records that had no exit. This address is the default once exit is indexed.
+# Secrets stay on the runner. Committee keys stay classical Schnorr.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type preview
+        required: true
+        default: ""
+permissions:
+  contents: write
+jobs:
+  default:
+    if: ${{ inputs.confirm == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: host and swap
+        run: |
+          set -euo pipefail
+          free -h
+          nproc
+          df -h /
+          sudo fallocate -l 24G /swap2
+          sudo chmod 600 /swap2
+          sudo mkswap /swap2
+          sudo swapon /swap2
+          free -h
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install
+        run: npm ci
+      - name: proof server 9.0.2
+        run: |
+          set -euo pipefail
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
+          curl -sf http://127.0.0.1:6300/version
+      - name: compile hybrid-9 with keys
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact --version
+          mkdir -p managed/hybrid9
+          /usr/bin/time -v compact compile contracts/qvitrn-hybrid-9.compact managed/hybrid9
+          test -f managed/hybrid9/keys/spend.prover
+          test -f managed/hybrid9/keys/register.prover
+          test -f managed/hybrid9/keys/exit.prover
+      - name: fee file and committee
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: |
+          set +x
+          set -euo pipefail
+          if [ -z "${QVITRN_WALLET_SEED:-}" ]; then
+            echo "Missing repository secret: QVITRN_WALLET_SEED"
+            exit 1
+          fi
+          node --input-type=module -e '
+            import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+            import { homedir } from "node:os";
+            import { join } from "node:path";
+            const home = join(homedir(), ".qvitrn");
+            mkdirSync(home, { recursive: true, mode: 0o700 });
+            const seed = process.env.QVITRN_WALLET_SEED.trim().toLowerCase();
+            if (!/^[0-9a-f]{64}$/.test(seed)) throw new Error("fee seed is not 32 bytes");
+            const path = join(home, "hybrid9-preview.json");
+            writeFileSync(path, JSON.stringify({ network: "preview", seed }), { mode: 0o600 });
+            chmodSync(path, 0o600);
+            console.log("fee file written");
+          '
+          node scripts/fresh/mint-committee.mjs
+      - name: deploy and handoff
+        env:
+          QVITRN_EVIDENCE: evidence/hybrid9-default.json
+        run: node scripts/hybrid9-deploy.mjs
+      - name: default calls
+        env:
+          QVITRN_EVIDENCE: evidence/hybrid9-default.json
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          set -euo pipefail
+          prove_step() {
+            step="$1"
+            set +e
+            node scripts/hybrid9-exercise.mjs build "$step"
+            rc=$?
+            set -e
+            if [ "$rc" != "80" ]; then
+              echo "build $step exited $rc"
+              exit "$rc"
+            fi
+            /usr/bin/time -v node prove-file.mjs \
+              "$HOME/.qvitrn/hybrid9-unproven.bin" \
+              "$HOME/.qvitrn/hybrid9-unbound.bin" \
+              managed/hybrid9
+            node scripts/hybrid9-exercise.mjs submit "$step"
+          }
+          prove_step register-minter
+          prove_step register-holder
+          prove_step issue
+          prove_step transfer
+          prove_step exit
+          prove_step nft-mint
+          prove_step sft-mint
+          prove_step data-set
+      - name: mark evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import { existsSync, readFileSync, writeFileSync } from "node:fs";
+            const path = "evidence/hybrid9-default.json";
+            const body = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { status: "blocked" };
+            const steps = body.steps || {};
+            const need = ["register-minter", "register-holder", "issue", "transfer", "exit", "nft-mint", "sft-mint", "data-set"];
+            const done = need.filter((s) => steps[s]);
+            body.kind = "hybrid-9-default";
+            body.date = "2026-12-25";
+            body.role = "default";
+            body.stepsDone = done;
+            body.supersedes = [
+              "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e had no exit circuit",
+              "08bd95c49056b9139f78ef873954e3d40571270f49547ab36dcdbdd6962f701e had no exit circuit"
+            ];
+            body.status = done.length === need.length ? "passed" : (done.length ? "partial" : (body.status || "blocked"));
+            body.not_claimed = [
+              "not post-quantum end to end",
+              "committee keys remain classical Schnorr",
+              "not audited",
+              "not mainnet",
+              "not an edit of 9b7d97f6 or 08bd95c4",
+              "Hybrid-7 96da9258 remains the proved replace and rollback record"
+            ];
+            writeFileSync(path, JSON.stringify(body, null, 2) + "\n");
+            console.log("default status", body.status, done.join(","));
+          '
+      - name: commit evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.email "106413198+BikramBiswas786@users.noreply.github.com"
+          git config user.name "BikramBiswas786"
+          git add evidence/hybrid9-default.json
+          git diff --cached --quiet && echo "no evidence change" && exit 0
+          git commit -m "Record the hybrid-9 default contract with holder exit."
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hybrid9-default
+          path: evidence/hybrid9-default.json
+          if-no-files-found: warn

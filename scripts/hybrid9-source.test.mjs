@@ -19,6 +19,10 @@ test("hybrid-9 rotates on spend and does not reuse hybrid-6 domains", () => {
   assert.match(hybrid9, /ed25519Verify<32>\(intent, sig, pk\)/);
   assert.match(hybrid9, /keyHash\.insert\(accountPublic, disclose\(nextKeyPublic\)\)/);
   assert.match(hybrid9, /recipientPublic != accountPublic, "same account"/);
+  assert.match(hybrid9, /export circuit exit\(/);
+  assert.match(hybrid9, /qvitrn-hybrid-exit9/);
+  assert.match(hybrid9, /export ledger exitReceipt/);
+  assert.match(hybrid9, /export ledger accountExit/);
 });
 
 test("token-1 still does not rotate: nextSecret is declared and never called", () => {

@@ -21,7 +21,7 @@ const UNPROVEN = join(homedir(), ".qvitrn", "hybrid9-unproven.bin");
 const UNBOUND = join(homedir(), ".qvitrn", "hybrid9-unbound.bin");
 const PHASE = process.argv[2] || "build";
 const STEP = process.argv[3];
-const STEPS = ["register-minter", "register-holder", "issue", "transfer", "nft-mint", "sft-mint", "data-set"];
+const STEPS = ["register-minter", "register-holder", "issue", "transfer", "exit", "nft-mint", "sft-mint", "data-set"];
 
 function loadSeed() {
   const body = JSON.parse(readFileSync(WALLET, "utf8"));
@@ -186,6 +186,9 @@ if (PHASE === "submit") {
     const after = await readAccount(minterAccount);
     const expectNext = hexOf(pureCircuits.keyOf(here, minterAccount, bytesOf(bag.pendingNext)));
     if (after?.key !== expectNext) throw new Error(`${wanted} indexed but the commitment did not rotate.`);
+    if (wanted === "exit" && after?.balance !== "0") {
+      throw new Error("exit indexed but the fungible balance was not zero");
+    }
     bag.minterCurrent = bag.pendingNext;
     bag.pendingNext = null;
     bag.pendingStep = null;
@@ -227,6 +230,33 @@ if (wanted === "register-minter" || wanted === "register-holder") {
   const expect = hexOf(pureCircuits.keyOf(here, account, bytesOf(currentHex)));
   if (before.key !== expect) throw new Error("chain commitment does not match the current secret. Nothing was spent.");
   const cursor = bytesOf(before.cursor);
+  if (wanted === "exit") {
+    const held = BigInt(before.balance ?? "0");
+    if (held <= 0n) throw new Error("fungible balance is already zero. Nothing was exited.");
+    const destination = pad("h9-exit-dest");
+    const commitment = pad("h9-exit-cmt");
+    const asset = pad("fungible");
+    const token = pad("");
+    const scheme = pad("ed25519");
+    const chain = pad("midnight-preview");
+    const nextKey = pureCircuits.keyOf(here, account, next);
+    const intent = pureCircuits.intentOf(
+      chain, here, account, asset, token, cursor, commitment, destination,
+      pad("exit"), pureCircuits.wordOf(0n), cursor, nextKey, scheme,
+    );
+    bag.pendingNext = nextHex;
+    bag.pendingStep = wanted;
+    savePrivate(bag);
+    log("building exit");
+    await unprovenCall(
+      "exit",
+      [chain, here, account, destination, commitment, asset, token, nextKey, scheme, sign(intent, ed), pointOf(ed)],
+      currentHex,
+      nextHex,
+    );
+    log("exit unproven stored. Wallet is exiting so the prover can use the memory.");
+    process.exit(80);
+  }
   const ops = {
     issue: { asset: pad("fungible"), token: empty, recipient: empty, data: empty, op: pad("issue"), amount: 25n },
     transfer: { asset: pad("fungible"), token: empty, recipient: holderAccount, data: empty, op: pad("transfer"), amount: 10n },
