@@ -1,0 +1,88 @@
+{
+  "profile": "standard",
+  "network": "preview",
+  "contract": "0622b930c9649965517b06b2de28f18fb5978db85661a4cebf5299ff53fa5ce4",
+  "deployTx": "00f72861b6adea14986445bf605e8c8a458d9a9925695132ee7215203a75ca461c",
+  "handoffTx": "001768a7214d042bdb899580fe4624d8715710691c7cf24461d2324cdbde7a09b6",
+  "indexerHash": "d63733be0c27c4725a91a3cefb287b24d91ffb37b516392ed13806f39a121ced",
+  "block": 695726,
+  "committee": {
+    "length": 3,
+    "threshold": 2,
+    "counter": 1
+  },
+  "issued": false,
+  "claims": "Q-VITRN standard. Rotating spend, envelope, and holder exit. Committee is 2-of-3 before any creating operation. Not a proved verifier swap until replace and rollback are indexed on this address. Hybrid-7 96da9258 remains that record. Committee keys are classical Schnorr. Not post-quantum end to end. Not an audit. Not mainnet.",
+  "earlierAttempts": [],
+  "steps": {
+    "register-minter": {
+      "tx": "00a115bd8b7f04c627bb7287725cdf06e3d93d2da55b5b30c7e90ccbe510f4181f",
+      "block": 695855,
+      "hash": "41613f50618dc2a5b5788534046cb8ac905c74612411d0b87eafe4027da8524f"
+    },
+    "register-holder": {
+      "tx": "00a4914726052c1ca61d8d7633fac4720cd57eb68e4fae19ba1a7c41205603b104",
+      "block": 695970,
+      "hash": "0bc3e2efaa7eb3fbc7b7e985f9bae02c06afc0f5d0ec5138d0487bdb0107ad0f"
+    },
+    "issue": {
+      "tx": "0088c04450fa253d93fe0cbc4f4bcd8a498f663cabd2aa5a78e99074d38bfd2c2c",
+      "block": 696080,
+      "hash": "5bbe0ec8d33bdea7e658627f9aa47913dca7d2385a98758f1aba4a33c40ee63d"
+    },
+    "transfer": {
+      "tx": "00b48defe88f6b965feb8d5cf2842f047d900f3363ea7417f16b86e2ebff0a704a",
+      "block": 696237,
+      "hash": "384748d7a03b24b11669db76186274e3a8d58a5f836edf35ec90a1714e67824e"
+    },
+    "exit": {
+      "tx": "008da5aefc81cad4e54817336655537be5fbb89bad2429e327b3db8572a978f4a5",
+      "block": 696373,
+      "hash": "40a0aac19ca782fbf74a64389f7fe34271a9723be78e7200b1e26d3b41736006"
+    },
+    "nft-mint": {
+      "tx": "0019ffdafde315feaedd0e634cccc029528b1f5ac3630ced5ec1ead5db43ca9210",
+      "block": 696506,
+      "hash": "4ba3600c7041fc5244ebcc4e7d1c8bc1a7c48c4a969aa6a5c591a4a7c4e77935"
+    },
+    "sft-mint": {
+      "tx": "00b5206f9adb8060cafa056f9c2b956c82c22c8ebd616b3847527adf3d89666be0",
+      "block": 696638,
+      "hash": "3a71dbb1bc3de51e8bcc74978d5384f6edc000d8299cd862a2ec14d940e6f5da"
+    },
+    "data-set": {
+      "tx": "001e73e5d7e76e9e6cdd31822fc71da3be79e3962bba253a25eff3895c3ab447ab",
+      "block": 696763,
+      "hash": "4447f5c0b9b4c06f15f5580aa8d106067a027702ea84cd3aab2e79eded635bd6"
+    }
+  },
+  "reads": {
+    "minterBalance": "0",
+    "holderBalance": "10"
+  },
+  "updated": "2026-12-25T15:16:02.242Z",
+  "kind": "qvitrn-standard",
+  "date": "2026-12-25",
+  "role": "mip-462-standard",
+  "stepsDone": [
+    "register-minter",
+    "register-holder",
+    "issue",
+    "transfer",
+    "exit",
+    "nft-mint",
+    "sft-mint",
+    "data-set"
+  ],
+  "note": "Envelope and exit on the standard domain. Not a proved verifier swap. Hybrid-7 96da9258 remains that record.",
+  "not_a_swap": true,
+  "status": "passed",
+  "not_claimed": [
+    "not post-quantum end to end",
+    "committee keys remain classical Schnorr",
+    "not audited",
+    "not mainnet",
+    "not an edit of 9b7d97f6 or 08bd95c4",
+    "Hybrid-7 96da9258 remains the proved replace and rollback record"
+  ]
+}
