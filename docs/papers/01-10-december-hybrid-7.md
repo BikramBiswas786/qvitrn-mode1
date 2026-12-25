@@ -48,7 +48,7 @@ Use Hybrid-7 when the product is more than a balance and the issuer must be able
 
 Do not use Hybrid-7 for these jobs:
 
-- You need the account commitment itself to rotate on every spend. That is hybrid-9, a different contract. A Hybrid-7 commitment does not spend hybrid-9, because the key domain is different (`qvitrn-hybrid-key9` against the hybrid-7 account formula).
+- You need a different key domain. hybrid-9 uses `qvitrn-hybrid-key9`. Hybrid-7 uses `qvitrn-hybrid-key7`. Both rotate. A Hybrid-7 commitment does not spend hybrid-9. Pick hybrid-9 when you also want the deploy gate that refuses a one-key or empty committee before the first coin, and you do not need the `exit` circuit. Hybrid-7 has `exit`. hybrid-9 does not.
 - You want the rules frozen forever. That is hybrid-6, empty committee, and it cannot take this hatch.
 - You want one asset family with its own versioned contract. That is token-1, nft-1, or sft-et-1.
 - You want a hash-only spend with no Ed25519 gate. That is hybrid-10.

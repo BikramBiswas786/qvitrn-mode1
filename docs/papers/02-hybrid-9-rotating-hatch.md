@@ -77,7 +77,7 @@ The record is `08bd95c4…` only.
 |---|---|---|
 | Envelope | Yes, on 10 December, then the swap | Yes, on `08bd95c4…`, on 24 December |
 | Verifier replace and rollback | Done on that address, to hybrid-7b and back | Not the claim of either hybrid-9 file |
-| Commitment rotation on spend | Not the published rule of that rehearsal | Yes. Issue and transfer both rotated on `9b7d97f6…` |
+| Commitment rotation on spend | Yes, in `contracts/qvitrn-hybrid-7.compact`. The 10 December paper's new fact was the swap, not an absence of rotation. | Yes. Issue and transfer both rotated on `9b7d97f6…`, and the source stores the next commitment. |
 | Committee | 2-of-3, exercised (counter went to 4) | 2-of-3 before the first creating call |
 | Key domain | Hybrid-7 account formula | `qvitrn-hybrid-key9`. A Hybrid-7 secret does not spend it |
 | Wrong secret | Refused in the hybrid-7 circuit tests | `pq rejected` before a proof, on the live exercise |
@@ -93,7 +93,7 @@ Use hybrid-9 when all three of these are requirements:
 2. The issuer must be able to install a future checker without reissuing holders.
 3. The first coin must be impossible until that seat exists.
 
-Use Hybrid-7 instead when the product is the already-indexed swap plus the four asset calls, and rotation is not the rule you want.
+Use Hybrid-7 instead when the product needs the `exit` circuit, or the already-indexed replace and rollback. Hybrid-7 also rotates. You do not give rotation up by choosing it. The domains still do not open each other.
 
 Use hybrid-6 instead only when you want rotation and you want to destroy the admin seat on purpose. hybrid-6 cannot take a later lattice verifier.
 
