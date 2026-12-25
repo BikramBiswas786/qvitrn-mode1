@@ -1,0 +1,149 @@
+{
+  "profile": "hybrid-9",
+  "network": "preview",
+  "contract": "a88424f269424c2b8260cbbd57f94c68f8b8d88a6a6cf468c7cff9300d5b2410",
+  "deployTx": "0095e78b9f46895b3ddaff130c5d1d8dac5fccbe4dd573d7987f9c72d31a1955b4",
+  "handoffTx": "0031cf8e52a0c22c3986e14f8fe08b651c0658e5f57f23b050a60b63cdf6c0ddb1",
+  "indexerHash": "ef6f21b64ca670a8e8050b7e96abb8c055eeeed7a65b3a4e9b5a826609f798d2",
+  "block": 693729,
+  "committee": {
+    "length": 3,
+    "threshold": 2,
+    "counter": 1
+  },
+  "issued": false,
+  "claims": "New address. Rotating spend. Committee is 2-of-3 before any creating operation. Committee keys are classical. Not an edit of hybrid-6 or the four asset profiles. Not an audit. Not mainnet. Not post-quantum end to end.",
+  "earlierAttempts": [
+    {
+      "address": "a7ea0afef560d7f0f55c447543ab09b375efb9bb1fa7693bda57f6f56c6874a2",
+      "deployTx": "004c7589e084019f1edc81954331888795384514db6b422d928a6c77301bd93e2c",
+      "deployBlock": 681347,
+      "indexerHash": "16a18ab964f1827cae9e2bc256f174fba746613f970be7a868a9f73320ccf6a1",
+      "committee": {
+        "length": 1,
+        "threshold": 1,
+        "counter": 0
+      },
+      "handoff": "not sent",
+      "run": "51594677969",
+      "note": "Dust was spent by the deploy. Handoff was not sent. The deploy key died with the runner. No creating call."
+    },
+    {
+      "address": "da73eccfd223e90203e7222b5bf944eebd6153165b8790e6784cb440fb8125dc",
+      "deployBlock": 681435,
+      "indexerHash": "168acc0be5dbe8adce288c65c41facc3d9bced64cda128d9b30300b59c26d9bf",
+      "deployIdentifiers": [
+        "00c26b671a5088b247abedce86487e63194e9452aa7b4d87d6d63c162e1a97e4cf",
+        "00e728132b2eb0da5beae731bcfc34bee719c4362d3ba28fd738edcddb190a5c88"
+      ],
+      "handoffBlock": 681443,
+      "handoffHash": "81b389205af2b8876ec58c2e4300b9b50a5a99fd00c187c74e277e290cf8427f",
+      "handoffIdentifiers": [
+        "00fa7c384ac9747fc74df2f5670b4eabae29171636a3f76b2e21732af185978998",
+        "00185b2c19e46e232e4a8ad6a6f76a5571dee7ca85d03454c0fbb87621f38b8692"
+      ],
+      "committee": {
+        "length": 3,
+        "threshold": 2,
+        "counter": 1
+      },
+      "run": "51595935740",
+      "note": "Schnorr 2-of-3 is indexed. Deploy tx 00e72813… and handoff tx 00185b2c… were written by the runner. The run was cancelled before any envelope prove. Private state died with the runner. No creating call."
+    },
+    {
+      "address": "8f87867a937310b809be23badfc1160e690c27649684d37fc48da64eb317fcf8",
+      "deployBlock": 682034,
+      "indexerHash": "24bb7454ea5ee4ac9c10f3cb7e504c0c0ae3ad61a7febbc14d086fab4fcdcbee",
+      "deployIdentifiers": [
+        "00fc5ae31cffda503048514fa2f3690c4ed4ec53016c8ca7973e926e4d7a9c8625",
+        "003dc4b8e0dc5440d870f5a7be43395ae42e6072010fb6dcad6049c4f052572239"
+      ],
+      "handoffBlock": 682044,
+      "handoffHash": "97a7bd0b4f196f248fc411d555d7c7e2d41c9c8a7fb6c6b67cc17593c36f6fba",
+      "handoffIdentifiers": [
+        "000c129e658b2a8ee62d0e56b4b22a5c3d0a34e1884fc27e745db63898352710e1",
+        "00e9c28119ff4d2b8b9f6f06486909b2636091ff0641b2d4ef23aa804553879126"
+      ],
+      "committee": {
+        "length": 3,
+        "threshold": 2,
+        "counter": 1
+      },
+      "run": "51605897464",
+      "note": "Schnorr 2-of-3 is indexed. The deploy step did not return for an hour after the handoff, so the run was cancelled. Private state died with the runner. No creating call. On the two runner-written deploys, the wallet id was the second indexer identifier."
+    }
+  ],
+  "steps": {
+    "register-minter": {
+      "tx": "006047f2ad91d5d873e182c6b46dccca822b93ee7c456e6590295ae514d75e5db8",
+      "block": 693825,
+      "hash": "493c23074c16f6a50b08ed14affdc4b9399f3647236ee995b5efe37da9b2a84d"
+    },
+    "register-holder": {
+      "tx": "00dd244f0602b48f7c54ff02d19858adff1d13b606b56f8fcf8eb7ebe77b042733",
+      "block": 693914,
+      "hash": "974ab362b76dcf40f7e05ec33d2f50cc90156e1e55853a60ee5664dbd108f16e"
+    },
+    "issue": {
+      "tx": "0079b95ab63eb8727e83edb0f178ebc9b01bbdce23e51cf4bbef60f12ba862a8b6",
+      "block": 694025,
+      "hash": "41c0fa438d90ebbcf931ff796d39c6898d29bee72947cf47a0053b9ce40886fc"
+    },
+    "transfer": {
+      "tx": "0077adc4302f8bc3be0ed8e43474971e48ddd720dc0d9d816b273dd0973f804004",
+      "block": 694123,
+      "hash": "6e406769d4190b8936e6eccd0eb4171a09380fe4418cbdb85871fc5a4f9a6bdf"
+    },
+    "exit": {
+      "tx": "00507394ff37797b76cf994c0eda5e1b004bceb0029f40e4ef5e4fc465f3512e13",
+      "block": 694234,
+      "hash": "ab28121b11b7ca635c16ba14d345032002d15da33038d9a84230c261bb1670d3"
+    },
+    "nft-mint": {
+      "tx": "00f6180441c0f239120d21b921ff55a1b355b24bbbe16cd49fbdd6b504c16db033",
+      "block": 694336,
+      "hash": "eba77e629efa494dae2cfd2b0aafa9fc1338a3ecb24d2694a1faee443d6363c4"
+    },
+    "sft-mint": {
+      "tx": "001788da78345196fd7e3f449d0443b1c572f21ac3d3d9e52ba26aa40c8d4add95",
+      "block": 694458,
+      "hash": "f1f0f4b2c01b4a3b4c6092a62580ee3c543a0c5e68b25aa92c1b0d1c0df092c1"
+    },
+    "data-set": {
+      "tx": "000c22c5c222c17df857634c006594c280fd835de8b8754009986d7141ab94349b",
+      "block": 694595,
+      "hash": "669db8183359fc91bce46e751846f741cdec6a70f7f8f89c937d83f319e4465a"
+    }
+  },
+  "reads": {
+    "minterBalance": "0",
+    "holderBalance": "10"
+  },
+  "updated": "2026-12-25T11:39:09.881Z",
+  "kind": "hybrid-9-default",
+  "date": "2026-12-25",
+  "role": "default",
+  "stepsDone": [
+    "register-minter",
+    "register-holder",
+    "issue",
+    "transfer",
+    "exit",
+    "nft-mint",
+    "sft-mint",
+    "data-set"
+  ],
+  "supersedes": [
+    "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e had no exit circuit",
+    "08bd95c49056b9139f78ef873954e3d40571270f49547ab36dcdbdd6962f701e had no exit circuit"
+  ],
+  "status": "passed",
+  "not_claimed": [
+    "not post-quantum end to end",
+    "committee keys remain classical Schnorr",
+    "not audited",
+    "not mainnet",
+    "not an edit of 9b7d97f6 or 08bd95c4",
+    "Hybrid-7 96da9258 remains the proved replace and rollback record"
+  ]
+}
