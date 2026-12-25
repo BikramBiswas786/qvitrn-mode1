@@ -49,7 +49,10 @@
     "surviving:deploy-gate": "node scripts/surviving-deploy-gate.mjs",
     "compile:approval7": "compact compile --skip-zk contracts/qvitrn-approval-7.compact managed/approval7",
     "verify:shield": "node scripts/verify-shield.mjs",
-    "hybrid8:vectors": "node fuzz/make-hybrid8-vectors.mjs"
+    "hybrid8:vectors": "node fuzz/make-hybrid8-vectors.mjs",
+    "compile:standard": "compact compile --skip-zk contracts/qvitrn-standard.compact managed/standard",
+    "compile:standard-b": "compact compile --skip-zk contracts/qvitrn-standard-b.compact managed/standard-b",
+    "standard:deploy-gate": "node scripts/standard-deploy-gate.mjs"
   },
   "dependencies": {
     "@midnight-ntwrk/compact-runtime": "0.22.0",
