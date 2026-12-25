@@ -19,7 +19,7 @@ Every hybrid below is a different answer to four questions. If two rows answer a
    - Two of three. Hybrid-7 and hybrid-9. Two seats must agree. One seat was refused on Hybrid-7, node error 136. This is the seat you use when Compact can later check a lattice signature: you insert that verifier, you do not reissue the holders.
    - Zero seats. hybrid-6, Grade 2, and the empty-committee contrast. The rules are frozen. A later lattice upgrade cannot be installed. Holders need a new contract. Node error 134 is that refusal.
 
-4. **Which things the contract can hold, and whether a holder can exit.** Fungible balance, NFT, semi-fungible lot, data record, and a holder exit that writes a receipt. Hybrid-7 has all five, including `exit`. hybrid-9 has the four asset calls and does not have `exit`. token-1 has a balance only. nft-1 has a collection only.
+4. **Which things the contract can hold, and whether a holder can exit.** Fungible balance, NFT, semi-fungible lot, data record, and a holder exit that writes a receipt. Hybrid-7 has all five. The hybrid-9 source now has `exit` too. The indexed hybrid-9 exercise `9b7d97f6…` and the envelope `08bd95c4…` were deployed before that circuit, so those two addresses have no exit. token-1 has a balance only. nft-1 has a collection only.
 
 Building on a hybrid means compiling that source and deploying a **new address**. It does not mean sending your users' coins to `96da9258…` or `08bd95c4…`. Those addresses are the public evidence. Your deployment starts empty, with your committee, on the same rules.
 
@@ -42,7 +42,7 @@ A secret from one domain does not spend another domain. A Preview receipt does n
 | hybrid-6 | key6 | Yes | Empty, frozen | Same four, self-move fixed in source | No | `58cd0ce8…` register and issue 25. No spend submitted |
 | Hybrid-7 | key7 | Yes | 2 of 3 | Same four | Yes, `exit` | `96da9258…` envelope, then replace and rollback |
 | hybrid-7b | key7 | Same profile | The verifier Hybrid-7 swapped to | Same | Yes | Not its own address |
-| hybrid-9 | key9 | Yes | 2 of 3, required before the first coin | Same four | No `exit` circuit | `9b7d97f6…` rotation; `08bd95c4…` envelope |
+| hybrid-9 | key9 | Yes | 2 of 3, required before the first coin | Same four | In the current source. Not on `9b7d97f6…` or `08bd95c4…` | `9b7d97f6…` rotation; `08bd95c4…` envelope |
 | hybrid-10 | key10 | Yes | Source says 2 of 3 | Balance only | No | `0bece586…`. No Ed25519 |
 | token-1 | its own label | No | Not a hybrid hatch | Balance only | Burn is not exit | Preview `af84a5e8…` has no indexed burn. Preprod `b1a55cdb…` does |
 
@@ -187,17 +187,19 @@ Select one of these when the product is exactly that family and you do not want 
 
 Build: `npm run compile:token1`, `npm run compile:nft1`, `npm run compile:sftet1`.
 
-## The rows you do not build on
+## Modes and grades, which are not hybrids
+
+Mode 2 is not a hybrid and not a failed hybrid. Source `contracts/qvitrn-rev-3.compact`. Preview `7e676d25…`. Preprod `5c795446…`. The commitment is Compact `persistentHash` under `qvitrn-rev-key3`, not Keccak-256. Published vector `8d050c138f0a1efbbcbdb993ad82ac343eafb95379bf095fa8d5b8f44b764f6b`. One maintenance key. Select it when the product wants that REV path. A Keccak wallet does not open it. Do not describe it as Mode 1 upgraded, and do not delete it because the default hybrid is Keccak.
+
+Grade 2 is not a hybrid. Source `contracts/qvitrn-grade2.compact`. Preview `8d15ef41…`. Preprod `7f08387a…`, mint block 3857455. Two officer preimages, domains `qvitrn-g2-*`, a supply cap, then an empty committee. Select it when two officers must mint and the rules must then freeze. It is not a company, not a 2-of-3, and after the lock there is no hatch. Two keys are not two institutions.
+
+Grade 1 is a reserved name. No contract. Grade 3 and Grade 4 do not exist. Keccak and REV are not grades. Do not invent those contracts.
+
+## The rows you do not start a product on
 
 hybrid-1, `7ee02b4c…`. First hash-lock. Issue of 25, then the next secret was lost. The account is frozen. It is the reason every later profile tells you to store the next secret before the proof.
 
 hybrid-2, `926856bd…`. Older formula. Legacy.
-
-Mode 2, `contracts/qvitrn-rev-3.compact`, address `7e676d25…`. The commitment is Compact `persistentHash` under `qvitrn-rev-key3`, not Keccak. A Keccak wallet cannot open it. Published vector `8d050c138f0a1efbbcbdb993ad82ac343eafb95379bf095fa8d5b8f44b764f6b`. Select it only to test that second mode.
-
-Grade 2, `8d15ef41…`. Two officer preimages in one mint, then an empty committee. It is not a company and not a 2-of-3. After the lock there is no hatch.
-
-Grade 1. A name with no contract.
 
 governance-1, fungible-1, nft-auth-1. Preprod suite rows in `evidence/preprod-suite.json`. They show those entry points indexed. They are not a substitute for the Hybrid-7 committee.
 
@@ -207,25 +209,31 @@ The 24 December old-circuit refusal, `f29d194b…`, run 51592364150. A fresh con
 
 ## Recommended
 
-Pick one row for one deployment. Do not stack them. Do not tell holders that a hybrid-9 coin is a Hybrid-7 coin.
+One deployment, one row. Do not stack domains. Do not tell holders that a coin on one address is a coin on another.
 
-**Deploy hybrid-9** when you are starting now and the product is a governed community asset: a balance, and if you need them an NFT, a lot, and a record, with the commitment rotating, and with three seats in place before the first coin. This is the default. The deploy gate is what stops a one-key or an empty committee from shipping. You follow Hybrid-7's insert when the checker has to change. You accept that this file has no `exit`.
+**Compile `contracts/qvitrn-standard.compact`** when you are starting a new Keccak hybrid now. That is the default. Rotation, the envelope, and holder exit come from Hybrid-7. The deploy gate that refuses one key or an empty committee comes from hybrid-9. Domain `qvitrn-standard-key`. Preview `0622b930…` indexed register, issue, transfer, exit, nft-mint, sft-mint, and data-set under a 2-of-3 seated first (run 51791309280). It does not replace Hybrid-7's proved swap. A key7 secret does not open it. A key9 secret does not open it. A Mode 2 secret does not open it.
 
-**Deploy Hybrid-7** when a holder must be able to exit to a receipt, or when you need the circuit family whose verifier replacement is already on the indexer. Seat 2-of-3 yourself before the first register. The gate script will not do it for you. Rotation is already in this circuit. You are not giving it up by choosing Hybrid-7.
+**Stay on Hybrid-7** when the holders are already on `96da9258…` or Preprod `4118b4ae…`, or when you need the address whose verifier replace and rollback are already indexed. Do not ask those holders to re-register on the standard. That would be a new account.
+
+**Deploy hybrid-9** only to read or extend that record (`9b7d97f6…`, `08bd95c4…`). The standard is the file that has the same idea plus exit, on its own domain.
 
 **Deploy hybrid-6** only for a frozen specimen: rotation, self-move closed, no admin, no future lattice insert. Say that in the product, or do not ship it.
 
-**Stay on Mode 1** only to read and extend the published desk and the published `keyOf`. Do not start a new holder community on one maintenance key.
+**Stay on Mode 1** when a wallet or the published desk already checks `keyOf` `c734ab74…`. One maintenance key. Do not start a new community on that one key.
+
+**Select Mode 2** when you want REV `persistentHash`, not Keccak. It is an option. It is not the default hybrid.
+
+**Select Grade 2** when two officers mint once and the committee must then be empty. It is an option. It is not the default hybrid.
 
 **Deploy token-1, nft-1, or sft-et-1** when you want that one family, a fixed preimage, and no hatch. Do not describe them as the hybrid.
 
-**Do not deploy** hybrid-1, hybrid-2, hybrid-4, hybrid-4s, hybrid-5, Mode 2, or Grade 2 as a new product.
+**Do not deploy** hybrid-1, hybrid-2, hybrid-4, hybrid-4s, or hybrid-5 as a new product. Their lessons stay in the matrix. The contracts stay in the repo.
 
-If you already deployed the 10 December Hybrid-7 rehearsal for a real community, leave those holders there. They already have the envelope and the hatch. Do not ask them to move to hybrid-9. A hybrid-9 registration is a different account.
+If you already deployed the 10 December Hybrid-7 rehearsal for a real community, leave those holders there. They already have the envelope, the exit, and the proved hatch.
 
 ## What your users do, and what you do
 
-A holder does not compile and does not deploy. They keep the seed that derives the current secret and the next one. They do not paste it into a chat, an issue, or a log. On a rotating profile they cannot pay with yesterday's secret. On Hybrid-7 they can exit. On hybrid-9 they cannot. On hybrid-6 nobody, including you, can change the checker under them.
+A holder does not compile and does not deploy. They keep the seed that derives the current secret and the next one. They do not paste it into a chat, an issue, or a log. On a rotating profile they cannot pay with yesterday's secret. On Hybrid-7 and on the standard they can exit. On the older hybrid-9 addresses `9b7d97f6…` and `08bd95c4…` they cannot, because those deployments predate the exit circuit. On hybrid-6 nobody, including you, can change the checker under them. On Mode 2 the hash is REV, not Keccak. On Grade 2 nobody can insert a later verifier.
 
 You compile the one source you selected. You deploy a new address. You hand the committee over before any coin, except on hybrid-6 where the handoff is the lock and there is no committee. You keep two of three seats offline from each other if you selected Hybrid-7 or hybrid-9. You do not keep the third in the same file as the first two. You record the public contract address and the public transaction ids. You point people at the indexer, not at a screenshot.
 
