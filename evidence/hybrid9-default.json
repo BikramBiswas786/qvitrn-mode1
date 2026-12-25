@@ -48,7 +48,7 @@
         "counter": 1
       },
       "run": "51595935740",
-      "note": "Schnorr 2-of-3 is indexed. Deploy tx 00e72813… and handoff tx 00185b2c… were written by the runner. The run was cancelled before any envelope prove. Private state died with the runner. No creating call."
+      "note": "Schnorr 2-of-3 is indexed. Deploy tx 00e72813\u2026 and handoff tx 00185b2c\u2026 were written by the runner. The run was cancelled before any envelope prove. Private state died with the runner. No creating call."
     },
     {
       "address": "8f87867a937310b809be23badfc1160e690c27649684d37fc48da64eb317fcf8",
@@ -122,7 +122,7 @@
   "updated": "2026-12-25T11:39:09.881Z",
   "kind": "hybrid-9-default",
   "date": "2026-12-25",
-  "role": "default",
+  "role": "hybrid-9-with-exit record, not the default",
   "stepsDone": [
     "register-minter",
     "register-holder",
@@ -133,10 +133,6 @@
     "sft-mint",
     "data-set"
   ],
-  "supersedes": [
-    "9b7d97f6d117a90afef9f1459dae73f994df087150d807585b9b2a300215d93e had no exit circuit",
-    "08bd95c49056b9139f78ef873954e3d40571270f49547ab36dcdbdd6962f701e had no exit circuit"
-  ],
   "status": "passed",
   "not_claimed": [
     "not post-quantum end to end",
@@ -145,5 +141,11 @@
     "not mainnet",
     "not an edit of 9b7d97f6 or 08bd95c4",
     "Hybrid-7 96da9258 remains the proved replace and rollback record"
+  ],
+  "not_a_default": true,
+  "why_not_default": "No verifier replace or rollback on this address. Hybrid-7 96da9258 is the proved swap. Domains differ, so this address is not a Hybrid-7 account.",
+  "missing_relative_to_hybrid7": [
+    "proved replace",
+    "proved rollback"
   ]
 }
