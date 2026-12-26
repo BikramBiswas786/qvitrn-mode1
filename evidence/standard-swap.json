@@ -1,9 +1,9 @@
 {
   "profile": "standard-swap",
   "network": "preview",
-  "contract": "e1af1a5e117cc38c9f4824d005464de0770c61006e262192a9047b9f308610d2",
-  "replaceTx": "000a9d7f7edf389a61e95aac60128ede571b402af01fc951a9c98932bab88f614e",
-  "rollbackTx": "00ed37334e595512e816a641553da034a39094e0746e409aadd91eb8cb76ee8f9b",
+  "contract": "5daa61c3ef2e4686b5c2ae893f0d3133fad0c40d97d66dd124e6764ba68a0d94",
+  "replaceTx": "00c89cee7b322d05beda88e80dc38d424b523b682299d3bbecc0089e8d2d51f4cb",
+  "rollbackTx": "000c8da5440b318ae4791543d1661727ab16398f731b9569f701548ab13ee7b922",
   "status": "passed",
   "note": "Verifier replace and rollback on the standard domain. Application hash and balances stayed.",
   "claims": "Not post-quantum end to end. Committee Schnorr. Not an audit. Not mainnet. Not an edit of Hybrid-7.",
