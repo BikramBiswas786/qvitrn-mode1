@@ -3,10 +3,11 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 import * as ledger from "@midnightntwrk/ledger-v9";
 import { REPO_ROOT } from "./tester/wallet-file.mjs";
 import { previewConfigFromEnv } from "./tester/preview.mjs";
-import { openWallet, log, idOf, sleep } from "./tester/midnight.mjs";
+import { openWallet, log, idOf, sleep, waitForDust, balances, registerForDust } from "./tester/midnight.mjs";
 import { authorityOf } from "./tester/authority.mjs";
 import { circuitVerifierDigests, safeError } from "./committee/handoff.mjs";
 
@@ -36,7 +37,6 @@ function vkFile(dir, op) {
 function sha256Hex(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
-import { createHash } from "node:crypto";
 
 async function contractQuery(indexer, address) {
   const res = await fetch(indexer, {
@@ -71,7 +71,18 @@ function signedUpdate(address, updates, counter, signers) {
   for (const signer of signers) update = update.addSignature(BigInt(signer.index), ledger.signData(signer.signingKey, payload));
   return update;
 }
+async function ensureDust(handle, label) {
+  const bal = await balances(handle).catch(() => ({ dust: 0n }));
+  log(`${label} dust ${bal.dust}`);
+  if (bal.dust > 0n) return;
+  log(`${label} registering for Dust`);
+  await registerForDust(handle).catch((error) => log(`dust register ${String(error?.message || error).slice(0, 140)}`));
+  if (!(await waitForDust(handle, 1n, 12 * 60_000))) {
+    throw new Error(`${label} Dust was not available`);
+  }
+}
 async function replaceKeys(fee, indexer, address, dir, signers) {
+  await ensureDust(fee, "before replace");
   const updates = OPS.flatMap((op) => [
     new ledger.VerifierKeyRemove(op, new ledger.ContractOperationVersion("v4")),
     new ledger.VerifierKeyInsert(op, new ledger.ContractOperationVersionedVerifierKey("v4", vkFile(dir, op))),
@@ -86,6 +97,10 @@ async function replaceKeys(fee, indexer, address, dir, signers) {
     } catch (error) {
       last = safeError(error);
       log(`replace ${counter} ${last.slice(0, 200)}`);
+      if (last.includes("Insufficient Funds") || last.includes("dust")) {
+        await ensureDust(fee, "retry after dust fail");
+        await sleep(15_000);
+      }
     }
   }
   if (!tx) throw new Error(`verifier replace refused: ${last.slice(0, 300)}`);
@@ -112,6 +127,9 @@ async function main() {
   log("replacing to standard-b");
   const replaceTx = await replaceKeys(fee, config.indexer, address, B_DIR, signers);
   log(`replaced ${replaceTx}`);
+  log("waiting for Dust before rollback");
+  await ensureDust(fee, "before rollback");
+  await sleep(30_000);
   log("rolling back to standard");
   const rollbackTx = await replaceKeys(fee, config.indexer, address, A_DIR, signers);
   log(`rolled back ${rollbackTx}`);
