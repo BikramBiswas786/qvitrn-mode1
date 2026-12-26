@@ -1,0 +1,128 @@
+name: Q-VITRN standard swap
+# Fresh Preview deploy of qvitrn-standard + standard-b, seat 2-of-3, envelope, then replace and rollback.
+# Records application hash and balances stayed. Not an edit of Hybrid-7 addresses.
+# Secrets stay on the runner. Committee keys stay classical Schnorr.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type preview
+        required: true
+        default: ""
+permissions:
+  contents: write
+jobs:
+  swap:
+    if: ${{ inputs.confirm == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: host and swap
+        run: |
+          set -euo pipefail
+          free -h
+          sudo fallocate -l 24G /swap2
+          sudo chmod 600 /swap2
+          sudo mkswap /swap2
+          sudo swapon /swap2
+          free -h
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install
+        run: npm ci
+      - name: proof server 9.0.2
+        run: |
+          set -euo pipefail
+          docker run -d --name proof-server -p 127.0.0.1:6300:6300 \
+            -e MIDNIGHT_PROOF_SERVER_NUM_WORKERS=1 -e MIDNIGHT_PROOF_SERVER_JOB_CAPACITY=1 \
+            midnightntwrk/proof-server:9.0.2
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:6300/version && break; sleep 2; done
+          curl -sf http://127.0.0.1:6300/version
+      - name: compile standard with keys
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/latest/download/compact-installer.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          compact update 0.37.0
+          compact --version
+          mkdir -p managed/standard managed/standard-b
+          /usr/bin/time -v compact compile contracts/qvitrn-standard.compact managed/standard
+          compact compile contracts/qvitrn-standard-b.compact managed/standard-b
+          test -f managed/standard/keys/spend.prover
+          test -f managed/standard-b/keys/spend.prover
+      - name: fee file and committee
+        env:
+          QVITRN_WALLET_SEED: ${{ secrets.QVITRN_WALLET_SEED }}
+        run: |
+          set +x
+          set -euo pipefail
+          if [ -z "${QVITRN_WALLET_SEED:-}" ]; then
+            echo "Missing repository secret: QVITRN_WALLET_SEED"
+            exit 1
+          fi
+          node --input-type=module -e '
+            import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+            import { homedir } from "node:os";
+            import { join } from "node:path";
+            const home = join(homedir(), ".qvitrn");
+            mkdirSync(home, { recursive: true, mode: 0o700 });
+            const seed = process.env.QVITRN_WALLET_SEED.trim().toLowerCase();
+            if (!/^[0-9a-f]{64}$/.test(seed)) throw new Error("fee seed is not 32 bytes");
+            const path = join(home, "standard-preview.json");
+            writeFileSync(path, JSON.stringify({ network: "preview", seed }), { mode: 0o600 });
+            chmodSync(path, 0o600);
+            console.log("fee file written");
+          '
+          node scripts/fresh/mint-committee.mjs
+      - name: deploy handoff envelope
+        env:
+          QVITRN_EVIDENCE: evidence/standard-swap.json
+        run: node scripts/standard-deploy.mjs
+      - name: replace and rollback
+        env:
+          QVITRN_EVIDENCE: evidence/standard-swap.json
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: node scripts/standard-swap.mjs
+      - name: mark evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import { existsSync, readFileSync, writeFileSync } from "node:fs";
+            const path = "evidence/standard-swap.json";
+            const body = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { status: "blocked" };
+            body.kind = "qvitrn-standard-swap";
+            body.date = "2026-12-26";
+            body.role = "mip-462-standard-swap";
+            body.note = "Verifier replace and rollback on the standard domain. Application hash and balances stayed.";
+            body.status = body.replaceTx && body.rollbackTx ? "passed" : (body.status || "failed");
+            body.not_claimed = [
+              "not post-quantum end to end",
+              "committee keys remain classical Schnorr",
+              "not audited",
+              "not mainnet",
+              "not an edit of Hybrid-7 addresses"
+            ];
+            writeFileSync(path, JSON.stringify(body, null, 2) + "\n");
+            console.log("swap status", body.status);
+          '
+      - name: commit evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.email "106413198+BikramBiswas786@users.noreply.github.com"
+          git config user.name "BikramBiswas786"
+          git add evidence/standard-swap.json
+          git diff --cached --quiet && echo "no evidence change" && exit 0
+          git commit -m "Record standard verifier replace and rollback."
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: standard-swap
+          path: evidence/standard-swap.json
+          if-no-files-found: warn
