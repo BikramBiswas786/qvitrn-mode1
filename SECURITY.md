@@ -16,6 +16,12 @@ So:
 
 A Preview account has already frozen this way: Mode 1 at `b458df18…` (per MIP #462, `custody-note.md`), where the next secret of an issue was not kept.
 
+## Post-quantum scope
+
+- **Holds against a quantum attacker:** the Keccak-256 preimage lock. Recovering the Ed25519 key alone does not open an account.
+- **Does not:** the Ed25519 signature, the elliptic-curve zk-SNARK, and the one-key maintenance committee on Mode 1 and Mode 2.
+- **ML-DSA-65** is the default signature in the Q-VITRN hub and its browser signing. This contract does not use it and it is not verified on chain. `successor.ts` keeps a sealed ML-DSA-65 key off chain for a future exit; the contract does not check it.
+
 ## The desktop gate (`src/mode1/custody.ts`)
 
 `prepareSpendCustody({ account, passphrase })` must succeed before a sender proves:
