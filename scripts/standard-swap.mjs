@@ -160,6 +160,11 @@ async function main() {
   };
   writeFileSync(EVIDENCE, JSON.stringify(evidence, null, 2) + "\n");
   log("standard swap recorded");
+  // WalletFacade + indexer WS keep the event loop alive. Force exit so the job ends.
+  try {
+    if (fee?.wallet?.stop) await fee.wallet.stop().catch(() => {});
+  } catch {}
+  process.exit(0);
 }
 main().catch((error) => {
   console.error(error?.stack || error);
