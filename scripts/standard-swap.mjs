@@ -72,16 +72,23 @@ function signedUpdate(address, updates, counter, signers) {
   return update;
 }
 async function ensureDust(handle, label) {
-  const bal = await balances(handle).catch(() => ({ dust: 0n }));
+  log(`${label} checking dust`);
+  const bal = await balances(handle).catch((e) => {
+    log(`${label} balance error ${String(e?.message || e).slice(0, 120)}`);
+    return { dust: 0n };
+  });
   log(`${label} dust ${bal.dust}`);
   if (bal.dust > 0n) return;
   log(`${label} registering for Dust`);
   await registerForDust(handle).catch((error) => log(`dust register ${String(error?.message || error).slice(0, 140)}`));
-  if (!(await waitForDust(handle, 1n, 12 * 60_000))) {
-    throw new Error(`${label} Dust was not available`);
+  log(`${label} waiting up to 8 min for Dust`);
+  if (!(await waitForDust(handle, 1n, 8 * 60_000))) {
+    throw new Error(`${label} Dust was not available after 8 min`);
   }
+  log(`${label} Dust ready`);
 }
 async function replaceKeys(fee, indexer, address, dir, signers) {
+  log(`replaceKeys start ${dir.split("/").pop()}`);
   await ensureDust(fee, "before replace");
   const updates = OPS.flatMap((op) => [
     new ledger.VerifierKeyRemove(op, new ledger.ContractOperationVersion("v4")),
@@ -92,6 +99,7 @@ async function replaceKeys(fee, indexer, address, dir, signers) {
   let last = "none";
   for (const counter of [BigInt(current.maintenanceAuthority.counter), BigInt(current.maintenanceAuthority.counter) + 1n]) {
     try {
+      log(`trying counter ${counter}`);
       tx = await sendMaintenance(fee, signedUpdate(address, updates, counter, signers));
       break;
     } catch (error) {
@@ -99,27 +107,34 @@ async function replaceKeys(fee, indexer, address, dir, signers) {
       log(`replace ${counter} ${last.slice(0, 200)}`);
       if (last.includes("Insufficient Funds") || last.includes("dust")) {
         await ensureDust(fee, "retry after dust fail");
-        await sleep(15_000);
+        await sleep(10_000);
       }
     }
   }
   if (!tx) throw new Error(`verifier replace refused: ${last.slice(0, 300)}`);
   const want = Object.fromEntries(OPS.map((op) => [op, sha256Hex(vkFile(dir, op))]));
-  for (let attempt = 1; attempt <= 16; attempt += 1) {
-    await sleep(10_000);
+  log("waiting for indexer to show new keys");
+  for (let attempt = 1; attempt <= 12; attempt += 1) {
+    await sleep(8_000);
     const now = await contractQuery(indexer, address);
     const got = Object.fromEntries(circuitVerifierDigests(now?.state).map((row) => [String(row.op), row.sha256]));
-    if (OPS.every((op) => got[op] === want[op])) return tx;
+    if (OPS.every((op) => got[op] === want[op])) {
+      log(`keys matched on attempt ${attempt}`);
+      return tx;
+    }
   }
   throw new Error("verifier keys were not read back");
 }
 
 async function main() {
+  log("standard-swap main start");
   const config = previewConfigFromEnv();
   const bag = loadPrivate();
   if (!bag.address) throw new Error("no address in private file");
   const address = bag.address;
+  log(`address ${String(address).slice(0, 8)}...`);
   const fee = await openWallet(loadSeed(), config, "standard swap");
+  log("wallet open");
   const signers = [
     { index: 0, signingKey: members()[0].signingKey },
     { index: 1, signingKey: members()[1].signingKey },
@@ -129,7 +144,7 @@ async function main() {
   log(`replaced ${replaceTx}`);
   log("waiting for Dust before rollback");
   await ensureDust(fee, "before rollback");
-  await sleep(30_000);
+  await sleep(15_000);
   log("rolling back to standard");
   const rollbackTx = await replaceKeys(fee, config.indexer, address, A_DIR, signers);
   log(`rolled back ${rollbackTx}`);
